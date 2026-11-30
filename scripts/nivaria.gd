@@ -503,18 +503,18 @@ func _slope_draw(rng: RandomNumberGenerator, poly: PackedVector2Array, surf: Arr
 
 ## Camada de neve sobre uma superfície (reta ou inclinada): borda ondulada, sombra azulada e beiral nas pontas.
 func _snow_cap(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
-	var len := a.distance_to(b)
-	if len < 1.0:
+	var comp := a.distance_to(b)
+	if comp < 1.0:
 		return
-	var dir := (b - a) / len
+	var dir := (b - a) / comp
 	var nrm := Vector2(-dir.y, dir.x)          # aponta para dentro do terreno (para baixo)
 	var top := PackedVector2Array()
 	var bottom := PackedVector2Array()
-	var steps := maxi(2, int(len / 26.0))
+	var steps := maxi(2, int(comp / 26.0))
 	for i in steps + 1:
 		var t := float(i) / steps
 		var p := a.lerp(b, t)
-		var edge := 1.0 - smoothstep(0.0, 14.0, minf(t * len, (1.0 - t) * len))   # afina nas pontas
+		var edge := 1.0 - smoothstep(0.0, 14.0, minf(t * comp, (1.0 - t) * comp))   # afina nas pontas
 		top.append(p - nrm * (2.0 + rng.randf_range(0, 3)))
 		bottom.append(p + nrm * ((14.0 + rng.randf_range(-3, 6)) * (1.0 - edge * 0.5)))
 	var shade := PackedVector2Array()

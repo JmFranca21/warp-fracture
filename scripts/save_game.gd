@@ -95,4 +95,5 @@ static func summary() -> String:
 		return ""
 	var lv: String = LevelData.get_level(String(d.get("level", "lab")))["name"]
 	var secs := int(d.get("play_time", 0.0))
+	@warning_ignore("integer_division")
 	return "%s  ·  %02d:%02d  ·  %d/4 fragmentos" % [lv.capitalize(), secs / 60, secs % 60, fragment_set(d).size()]

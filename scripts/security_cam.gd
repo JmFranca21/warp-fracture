@@ -69,8 +69,8 @@ func _draw() -> void:
 	for poly in Geometry2D.intersect_polygons(pts, clip):
 		draw_colored_polygon(poly, c)
 	var dirv := Vector2.from_angle(a)
-	var len := range_px
+	var comp := range_px
 	if dirv.y > 0.01:
-		len = minf(range_px, (fy - eye.y) / dirv.y)
-	draw_line(eye, eye + dirv * len, Color(1.0, 0.3, 0.25, 0.25), 1.0, true)
+		comp = minf(range_px, (fy - eye.y) / dirv.y)
+	draw_line(eye, eye + dirv * comp, Color(1.0, 0.3, 0.25, 0.25), 1.0, true)
 	draw_circle(eye, 3.5, Color(1.0, 0.3, 0.25, 0.9))

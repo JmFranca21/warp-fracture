@@ -69,6 +69,7 @@ func _physics_process(dt: float) -> void:
 		spr.modulate = flash_mod(base)
 	if state == "sleep" or dead:
 		return
+	@warning_ignore("integer_division")
 	if not phase2 and hp <= max_hp / 2:
 		phase2 = true
 		level.main.add_shake(16.0)

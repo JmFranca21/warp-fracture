@@ -232,6 +232,7 @@ func atlas(path: String, grid: Vector2i, i: int, anchor: Vector2, pos: Vector2, 
 	var cell := t.get_size() / Vector2(grid)
 	var a := AtlasTexture.new()
 	a.atlas = t
+	@warning_ignore("integer_division")
 	a.region = Rect2(Vector2(i % grid.x, i / grid.x) * cell, cell)
 	var sprite := Sprite2D.new()
 	sprite.texture = a
@@ -272,7 +273,7 @@ func halo_v2(pos: Vector2) -> Sprite2D:
 
 
 ## Animação de uma folha DF209 (células 256 × 256 em 4 colunas, âncora no centro), escala 0,5.
-func anim_v2(path: String, rows: int, n: int, fps: float, looped: bool, pos: Vector2, depth := 0) -> AnimatedSprite2D:
+func anim_v2(path: String, _rows: int, n: int, fps: float, looped: bool, pos: Vector2, depth := 0) -> AnimatedSprite2D:
 	var t: Texture2D = load(path)
 	var sf := SpriteFrames.new()
 	sf.set_animation_speed("default", fps)
@@ -280,6 +281,7 @@ func anim_v2(path: String, rows: int, n: int, fps: float, looped: bool, pos: Vec
 	for i in n:
 		var a := AtlasTexture.new()
 		a.atlas = t
+		@warning_ignore("integer_division")
 		a.region = Rect2(Vector2(i % 4, i / 4) * 256.0, Vector2(256, 256))
 		sf.add_frame("default", a)
 	var s := AnimatedSprite2D.new()
@@ -742,12 +744,12 @@ func make_press(x: int, ground: int, small: bool, phase: float) -> void:
 	prop_v2(id % ["c", "suporte"],Rect2(x-width/2.0,ground-219,width,35),2)
 	for dx in [-width * 0.3, width * 0.3]:      # o suporte pende de dois tirantes até o alto
 		rod(x + dx, TOPO, ground - 216.0, 1)
-	var rod := tile_v2(id % ["b", "haste"],Rect2(x-10,ground-190,20,175))
+	var haste := tile_v2(id % ["b", "haste"],Rect2(x-10,ground-190,20,175))
 	var root := Node2D.new()
 	add_child(root)
 	prop_v2(id % ["a", "cabeca"],Rect2(-width/2.0,-30,width,30),2,root)
 	attack_area(Rect2(-width/2.0,-26,width,26),root)
-	presses.append([root,rod,x,ground,phase,false])
+	presses.append([root,haste,x,ground,phase,false])
 
 
 ## Jatos das válvulas atingem também os inimigos (o drone puxado pelo ímã até a válvula explode, D03).

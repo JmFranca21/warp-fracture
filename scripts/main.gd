@@ -951,7 +951,7 @@ func _auto_process(delta: float) -> void:
 			print("STATE pos=", player.global_position, " hp=", player.hp, "/", player.max_hp, " energy=", player.energy,
 				" cells=", cells, " terminals=", terminals.keys(), " state=", state, " enemies=",
 				get_tree().get_nodes_in_group("enemies").size(), " aim=", player.aim, " mouse=", player.use_mouse,
-				" anim=", player.body_spr.animation if player.body_spr != null else "-",
+				" anim=", str(player.body_spr.animation) if player.body_spr != null else "-",
 				" armrot=", snappedf(player.arm_pivot.rotation, 0.01) if player.arm_pivot != null else 0.0,
 				" sons=", AudioMgr.inst.played, " faltando=", AudioMgr.inst.cache.values().count(null), " musica=", AudioMgr.inst.current_track)
 		if auto.has("shot"):

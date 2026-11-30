@@ -49,8 +49,6 @@ func _sky(rng: RandomNumberGenerator, x0: float, x1: float) -> void:
 	var aur := [[Color("FF8FD0"), -300.0, 46.0], [Color("B26CEB"), -250.0, 30.0], [Color("FF8FD0"), -200.0, 22.0]]
 	for a in aur:
 		var c: Color = a[0]
-		var pts := PackedVector2Array()
-		var cols := PackedColorArray()
 		var x := x0
 		var top: Array = []
 		var bot: Array = []

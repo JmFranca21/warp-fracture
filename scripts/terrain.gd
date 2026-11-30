@@ -51,7 +51,7 @@ func _draw() -> void:
 		_lab_rect(rv, rng)
 
 
-func _lab_rect(r: Rect2, rng: RandomNumberGenerator) -> void:
+func _lab_rect(r: Rect2, _rng: RandomNumberGenerator) -> void:
 	var fill := Color("0b1018")
 	var edge := Color("4a5d73")
 	var seam := Color("141c27")

@@ -97,13 +97,11 @@ func _draw_span(s: Array) -> void:
 						draw_colored_polygon(piece, PANEL)
 		# painéis: faixas horizontais e costuras
 		var y := y0 + 70.0
-		var k := 0
 		while y < y1 - 40.0:
 			var band := Rect2(bx0 + 6, y, bx1 - bx0 - 12, 3)
 			if hole.is_empty() or not Geometry2D.is_point_in_polygon(band.get_center(), hole):
 				draw_rect(band, SEAM)
 			y += 120.0
-			k += 1
 		if hole.is_empty():
 			draw_rect(Rect2(bx0 + 10, y0 + 20, bx1 - bx0 - 20, 30), PANEL2)
 		else:

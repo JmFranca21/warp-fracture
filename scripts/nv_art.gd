@@ -69,13 +69,15 @@ static func glyph(lit: bool) -> Texture2D:
 			var a := TAU * k / 6.0 - PI / 2.0
 			for r in range(0, 34):
 				var q := Vector2(96, 128) + Vector2(cos(a), sin(a)) * r
+				@warning_ignore("integer_division")
 				img.fill_rect(Rect2i(int(q.x) - w / 2, int(q.y) - w / 2, w, w), col)
 				if r == 20:
 					for side in [-1, 1]:
 						var b: float = a + side * 0.7
 						for r2 in 10:
 							var q2 := q + Vector2(cos(b), sin(b)) * r2
+							@warning_ignore("integer_division")
 							img.fill_rect(Rect2i(int(q2.x) - w / 2, int(q2.y) - w / 2, w, w), col)
-	var tex := ImageTexture.create_from_image(img)
-	_cache[key] = tex
-	return tex
+	var glifo_tex := ImageTexture.create_from_image(img)
+	_cache[key] = glifo_tex
+	return glifo_tex

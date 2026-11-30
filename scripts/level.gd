@@ -496,10 +496,10 @@ func _build_sky(theme: String) -> void:
 	var cl := CanvasLayer.new()
 	cl.layer = -20
 	add_child(cl)
-	var tr := TextureRect.new()
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-	tr.stretch_mode = TextureRect.STRETCH_SCALE
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	var fundo := TextureRect.new()
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fundo.stretch_mode = TextureRect.STRETCH_SCALE
+	fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	var g := Gradient.new()
 	if theme == "lab":
 		g.set_color(0, Color("04070d"))
@@ -519,8 +519,8 @@ func _build_sky(theme: String) -> void:
 	gt.height = 256
 	gt.fill_from = Vector2(0, 0)
 	gt.fill_to = Vector2(0, 1)
-	tr.texture = gt
-	cl.add_child(tr)
+	fundo.texture = gt
+	cl.add_child(fundo)
 
 
 func _build_ambient(theme: String, b: Rect2) -> void:

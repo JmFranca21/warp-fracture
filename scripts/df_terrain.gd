@@ -109,8 +109,8 @@ func _draw() -> void:
 			v.size.y = BOTTOM - v.position.y
 		_tile(tex["areia_subsolo" if _sand(r) else "estrutura_subsolo"], v, Vector2.ZERO)
 	# 3) emenda Dunas → Fábrica, sob a ponta esquerda da esteira
-	var tr: Texture2D = tex["transicao_areia_estrutura"]
-	draw_texture_rect(tr, Rect2(TRANSICAO - Vector2(tr.get_width() / 4.0, 0), tr.get_size() / 2.0), false)
+	var tr_tex: Texture2D = tex["transicao_areia_estrutura"]
+	draw_texture_rect(tr_tex, Rect2(TRANSICAO - Vector2(tr_tex.get_width() / 4.0, 0), tr_tex.get_size() / 2.0), false)
 	# 4) laterais expostas (a borda é desenhada do lado esquerdo e espelhada no direito)
 	for r: Rect2 in blocks:
 		var n := "areia_borda" if _sand(r) else "chapa_borda"
@@ -150,7 +150,7 @@ func _draw() -> void:
 		if r == belt or r.size.y <= 100.0 or r.position.y < 0.0:
 			continue
 		var sand := _sand(r)
-		var off := Vector2(0, 0 if sand else AREIA_APOIO - CHAPA_APOIO)
+		var off := Vector2(0, 0.0 if sand else AREIA_APOIO - CHAPA_APOIO)
 		var cut := Rect2(0, areia_canto_topo, 180, 260 - areia_canto_topo) if sand and areia_canto_topo > 0.0 else Rect2()
 		var dy := Vector2(0, areia_canto_topo / 2.0) if sand else Vector2.ZERO
 		if _corner_open(r, -1):

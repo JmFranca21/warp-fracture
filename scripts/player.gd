@@ -1036,7 +1036,7 @@ func _magnet_pulse() -> void:
 			level.desert.forja.on_pulse(c)
 
 
-func _update_rig(dt: float) -> void:
+func _update_rig(_dt: float) -> void:
 	var an := "idle"
 	var on_floor := is_on_floor()
 	if dead:

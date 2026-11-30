@@ -232,12 +232,12 @@ func _draw_stats(p: Player) -> void:
 ## O especial que custa energia acende quando há 1/3 do orbe; apagado, fica cinza.
 func _draw_abilities(p: Player) -> void:
 	var rows := []          # [tecla, nome, ícone, pronto]
-	var ready := energy_disp >= 32.5
+	var pronto := energy_disp >= 32.5
 	match p.form:
 		"automato":
-			rows = [["F", "ÍMÃ: argola ou drone", "ima", true], ["K", "PULSO MAGNÉTICO", "pulso", ready]]
+			rows = [["F", "ÍMÃ: argola ou drone", "ima", true], ["K", "PULSO MAGNÉTICO", "pulso", pronto]]
 		"lince":
-			rows = [["K", "CLARÃO", "pulso", ready]]
+			rows = [["K", "CLARÃO", "pulso", pronto]]
 		"yeti":
 			if main.modules.has("arpao"):
 				rows.append(["F", "ARPÃO", "arpao", true])
@@ -245,7 +245,7 @@ func _draw_abilities(p: Player) -> void:
 		_:
 			if main.modules.has("arpao"):
 				rows.append(["F", "ARPÃO", "arpao", true])
-			rows.append(["K", "TIRO CARREGADO", "carga", ready])
+			rows.append(["K", "TIRO CARREGADO", "carga", pronto])
 	var y := 118.0
 	for r in rows:
 		var mc := Vector2(62, y)
@@ -287,10 +287,10 @@ func _draw_geada(p: Player, c: Vector2) -> void:
 	var base := Color(0.85, 0.94, 1.0) if not frozen else Color(1.0, 1.0, 1.0, 0.5 + 0.5 * sin(t * 18.0))
 	for i in 3:
 		var a := -PI / 2.0 + TAU * i / 3.0
-		var tip := c + Vector2(cos(a), sin(a)) * 13.0
+		var ponta := c + Vector2(cos(a), sin(a)) * 13.0
 		var on: bool = i < p.geada or frozen
-		draw_line(c, tip, base if on else Color(0.45, 0.55, 0.65, 0.6), 3.0 if on else 1.5, true)
-		draw_circle(tip, 3.5 if on else 2.5, Color(0.75, 0.9, 1.0) if on else Color(0.3, 0.38, 0.46, 0.8))
+		draw_line(c, ponta, base if on else Color(0.45, 0.55, 0.65, 0.6), 3.0 if on else 1.5, true)
+		draw_circle(ponta, 3.5 if on else 2.5, Color(0.75, 0.9, 1.0) if on else Color(0.3, 0.38, 0.46, 0.8))
 	draw_circle(c, 3.0, base)
 	if frozen:
 		Art.text(self, c + Vector2(20, 6), "CONGELADO", 13, Color(0.85, 0.95, 1.0))
@@ -480,6 +480,7 @@ func _draw_victory(sz: Vector2) -> void:
 	Art.text(self, Vector2(0, y), "FRAGMENTO RECUPERADO", 46, Color(0.75, 0.92, 1.0, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 8)
 	Art.text(self, Vector2(0, y + 48), "%d / 4" % main.fragments, 28, Color(0.95, 0.97, 1.0, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 	var secs := int(main.play_time)
+	@warning_ignore("integer_division")
 	var stats := "Tempo  %02d:%02d     ·     Células de Fase  %d     ·     Quedas  %d" % [secs / 60, secs % 60, main.cells, main.deaths]
 	Art.text(self, Vector2(0, y + 110), stats, 19, Color(0.8, 0.88, 0.95, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 	Art.text(self, Vector2(0, y + 170), "O inverno de Nivária acabou. Fim da versão atual do protótipo: o último universo chega na próxima versão.", 17, Color(0.7, 0.78, 0.86, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
