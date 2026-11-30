@@ -58,20 +58,31 @@ static func layout() -> Dictionary:
 		Rect2(8200, -80, 60, 940),         # parede direita (deixa a saída em y −200 a −80)
 		Rect2(7240, -260, 1080, 60),       # teto
 		Rect2(8260, -80, 560, 40),         # beiral de saída
+		# O Instante (zona C): a explosão do Hélix parada no ar; o chão das salas fica mais baixo
+		Rect2(8900, 300, 360, 160),        # entrada (Relógio)
+		Rect2(9260, 300, 500, 40),         # C1 chão da Sala do Relógio
+		Rect2(9760, -120, 240, 40),        # C1 beiral alto (Ponteiro)
+		Rect2(10700, -120, 900, 40),       # C2/C3 depois do vão da bancada; memórias
+		Rect2(11600, -120, 800, 40),       # C4 Sombras e a lâmpada do passado
+		Rect2(13600, -120, 700, 40),       # C5 fim da Contagem
 	]
 	var cells := [Vector2(300, 670), Vector2(820, 670), Vector2(1200, 290), Vector2(1400, 290), Vector2(1600, 290),
 		Vector2(2080, 670), Vector2(2900, 670), Vector2(3580, 670), Vector2(4140, 660), Vector2(4700, 660),
 		Vector2(5000, 660), Vector2(5400, 670), Vector2(6600, 670), Vector2(7500, 670), Vector2(7340, 250),
-		Vector2(8160, 0), Vector2(8500, -110)]
+		Vector2(8160, 0), Vector2(8500, -110), Vector2(9100, 270), Vector2(9500, 270), Vector2(10350, -150),
+		Vector2(11150, -150), Vector2(12200, -150), Vector2(13000, -260), Vector2(13900, -150)]
 	var pickups := []
 	for i in cells.size():
 		pickups.append(["cell", cells[i], "um_c%d" % i])
 	pickups.append(["nucleo", Vector2(2208, 370), "um_nucleo1"])
 	pickups.append(["nucleo", Vector2(7750, 160), "um_nucleo2"])
+	pickups.append(["nucleo", Vector2(12236, -598), "um_nucleo3"])
+	pickups.append(["registro", Vector2(11290, -420), "log_15"])
+	pickups.append(["registro", Vector2(13760, -150), "log_16"])
 	pickups.append(["registro", Vector2(3300, 660), "log_14"])
 	return {
 		"theme": "umbra", "form": "espectro", "name": "UMBRA", "sub": "O Avesso",
-		"bounds": Rect2(-300, -700, 9200, 1800), "kill_y": 1050.0,
+		"bounds": Rect2(-300, -700, 14700, 1800), "kill_y": 1050.0,
 		"spawn": Vector2(110, 690), "arrival_rift": Vector2(40, 690),
 		"solids": solids, "hazards": [], "hooks": [], "enemies": [], "terminals": [], "checkpoints": [],
 		"signs": [
@@ -80,11 +91,15 @@ static func layout() -> Dictionary:
 			[Vector2(1860, 690), "Shift: Atravessar. Passa pelas Membranas\ne não sente a luz enquanto dura."],
 			[Vector2(5440, 690), "E no Espelho de Fase: grava 5 s.\nA gravação repete o que você fez e segura a placa."],
 			[Vector2(7180, 690), "Salão Torto: a gravidade daqui puxa para os lados.\nInverta para entrar."],
-			[Vector2(8680, -90), "Fim da prévia de Umbra.\nO Instante vem a seguir."],
+			[Vector2(8660, -90), "Lá embaixo, o Instante: o segundo da explosão,\nparado no ar."],
+			[Vector2(9020, 290), "E no Relógio: A / D voltam e avançam o tempo.\nOs destroços andam pela trajetória."],
+			[Vector2(10500, -130), "Com o Ponteiro: segure E para voltar o tempo.\nO destroço onde você está volta junto."],
+			[Vector2(12420, -130), "A Contagem: no fim, o clarão.\nFique atrás de um destroço ou volte o tempo."],
+			[Vector2(14100, -130), "Fim da prévia de Umbra.\nO Coração vem a seguir."],
 		],
 		"pickups": pickups,
 		"rooms": [["margem", Rect2(-300, -400, 3725, 1500), "Margem do Vazio"], ["jardim", Rect2(3425, -400, 3815, 1500), "Jardim de Faróis"],
-			["torto", Rect2(7240, -400, 1660, 1500), "Salão Torto"]],
+			["torto", Rect2(7240, -700, 1660, 1800), "Salão Torto"], ["instante", Rect2(8900, -700, 5400, 1800), "O Instante"]],
 		"umbra": {
 			"lampadas": [Vector2(820, 625), Vector2(3060, 620)],      # na altura da cabeça: o Toque alcança
 			"farois": [
@@ -93,15 +108,39 @@ static func layout() -> Dictionary:
 			],
 			"membranas": [Rect2(1960, 400, 24, 300), Rect2(2240, 110, 24, 290)],
 			"pontes": [Rect2(4480, G, 700, 22)],
-			"lanternas": [Vector2(3390, G), Vector2(5300, G), Vector2(8380, -80)],
-			"sombras": [[Vector2(2520, G), 1.0], [Vector2(2760, G), 1.5], [Vector2(6480, G), 1.0]],      # [posição, atraso em s]
-			"olhos": [{"pos": Vector2(3640, 432), "base": 100.0}, {"pos": Vector2(7120, 452), "base": 95.0}],
+			"lanternas": [Vector2(3390, G), Vector2(5300, G), Vector2(8380, -80), Vector2(10800, -120), Vector2(13960, -120)],
+			"sombras": [[Vector2(2520, G), 1.0], [Vector2(2760, G), 1.5], [Vector2(6480, G), 1.0],
+				[Vector2(11720, -120), 1.0], [Vector2(11960, -120), 1.5]],      # [posição, atraso em s]
+			"olhos": [{"pos": Vector2(3640, 432), "base": 100.0}, {"pos": Vector2(7120, 452), "base": 95.0},
+				{"pos": Vector2(9450, -330), "base": 90.0}],
 			"espelhos": [Vector2(5560, G)],
 			"placas": [{"pos": Vector2(5820, G), "id": "b4"}],
 			"portas": [{"rect": Rect2(6290, 500, 50, 200), "id": "b4"}],
 			"rasgos": [{"pos": Vector2(6700, G), "dir": Vector2.UP}, {"pos": Vector2(7300, 200), "dir": Vector2.RIGHT}],
 			# Correntes laterais (M6): retângulo e o "para baixo" da zona
 			"correntes": [[Rect2(7300, 100, 900, 300), Vector2.LEFT], [Rect2(7300, -200, 900, 300), Vector2.RIGHT]],
+			# O Instante: salas com o tempo próprio; destroços [tipo, p0 (t = 0), p1 (t = 1), tamanho]
+			"instante": [
+				{"id": "c1", "modo": "relogio", "rect": Rect2(8900, -700, 1100, 1300), "zero": Vector2(9560, 40), "t0": 1.0,
+					"relogio": Vector2(9180, 300),
+					"destrocos": [["laje", Vector2(9380, 200), 0.4, Vector2(-140, -300)], ["bancada", Vector2(9510, 100), 0.4, Vector2(230, -330)],
+						["monitor", Vector2(9640, 0), 0.4, Vector2(-260, -160)], ["porta", Vector2(9880, 150), 0.4, Vector2(260, 160)]]},
+				{"id": "c2", "modo": "ponteiro", "rect": Rect2(10000, -700, 1600, 1300), "zero": Vector2(11400, -300), "t0": 1.0,
+					"ponteiro": Vector2(9900, -120),
+					"memorias": [[Vector2(11080, -120), "tecnico"], [Vector2(11200, -120), "tecnico"], [Vector2(11480, -120), "iris"]],
+					"destrocos_abs": [["bancada", Vector2(10590, -120), Vector2(10002, -120), Vector2(110, 22)],
+						["porta", Vector2(11240, -410), Vector2(11240, -170), Vector2(120, 26)]]},
+				{"id": "c4", "modo": "ponteiro", "rect": Rect2(11600, -700, 800, 1300), "zero": Vector2(12000, -500), "t0": 1.0,
+					"lampada_passado": [Vector2(11800, -230), 0.35],
+					"destrocos_abs": [["monitor", Vector2(12190, -230), Vector2(12190, -570), Vector2(96, 26)]]},
+				{"id": "c5", "modo": "contagem", "rect": Rect2(12400, -700, 1200, 1300), "zero": Vector2(13560, -260), "t0": 0.0,
+					"memorias": [[Vector2(13720, -120), "daymon"]],
+					"destrocos_abs": [["laje", Vector2(13470, -210), Vector2(12330, -210), Vector2(120, 24)],      # passa acima da cabeça de quem espera na beira
+						["parede", Vector2(13470, -360), Vector2(12720, -300), Vector2(130, 26)],
+						["bancada", Vector2(13440, -20), Vector2(12980, -60), Vector2(110, 22)],
+						["tubo", Vector2(13480, -470), Vector2(13230, -330), Vector2(110, 22)],
+						["porta", Vector2(13460, 60), Vector2(13420, -40), Vector2(120, 24)]]},
+			],
 		},
 	}
 
@@ -174,6 +213,8 @@ func _ready() -> void:
 		rv.position = rg["pos"]
 		level.entities.add_child.call_deferred(rv)
 	correntes = d.get("correntes", [])
+	for sd in d.get("instante", []):
+		_sala(sd)
 	for o in d["olhos"]:
 		var e := UmOlho.new()
 		e.level = level
@@ -230,6 +271,64 @@ func ray_end(a: Vector2, b: Vector2) -> Vector2:
 	var q := PhysicsRayQueryParameters2D.create(a, b, 1)
 	var hit := get_world_2d().direct_space_state.intersect_ray(q)
 	return b if hit.is_empty() else hit["position"]
+
+
+## Uma sala do Instante: o controle do tempo, os destroços e o que depende do tempo dela.
+func _sala(sd: Dictionary) -> void:
+	var sala := UmInstante.new()
+	sala.umbra = self
+	sala.rid = sd["id"]
+	sala.rect = sd["rect"]
+	sala.modo = sd["modo"]
+	sala.zero = sd["zero"]
+	sala.t0 = sd["t0"]
+	sala.memorias = sd.get("memorias", [])
+	level.add_child(sala)
+	if sala.modo == "contagem":
+		luzes.append(sala)
+	# destroços do C1: posição da escada (com t = 0,4) e deslocamento até t = 1; a trajetória sai do ponto zero
+	for dd in sd.get("destrocos", []):
+		var d := UmDestroco.new()
+		d.tipo = dd[0]
+		d.rect_size = Vector2(110, 24)
+		var escada: Vector2 = dd[1]
+		var t_escada: float = dd[2]
+		d.p1 = escada + dd[3]
+		d.p0 = (escada - d.p1 * t_escada) / (1.0 - t_escada)
+		d.t = sala.t0
+		level.add_child(d)
+		sala.destrocos.append(d)
+	for dd in sd.get("destrocos_abs", []):
+		var d := UmDestroco.new()
+		d.tipo = dd[0]
+		d.p0 = dd[1]
+		d.p1 = dd[2]
+		d.rect_size = dd[3]
+		d.t = sala.t0
+		level.add_child(d)
+		sala.destrocos.append(d)
+	if sd.has("relogio"):
+		var r := UmRelogio.new()
+		r.main = main
+		r.umbra = self
+		r.sala = sala
+		r.theme = "umbra"
+		r.position = sd["relogio"]
+		level.objects.add_child(r)
+	if sd.has("ponteiro"):
+		var pt := UmPonteiro.new()
+		pt.main = main
+		pt.theme = "umbra"
+		pt.position = sd["ponteiro"]
+		level.objects.add_child(pt)
+	if sd.has("lampada_passado"):
+		var l := UmLampada.new()
+		l.umbra = self
+		l.sala = sala
+		l.t_max = sd["lampada_passado"][1]
+		l.position = sd["lampada_passado"][0]
+		level.objects.add_child(l)
+		luzes.append(l)
 
 
 ## "Para baixo" das Correntes laterais no ponto (Vector2.DOWN fora delas).
@@ -305,7 +404,6 @@ func _draw() -> void:
 		_ilha(r, rng)
 	for c in correntes:
 		var r: Rect2 = c[0]
-		var dv: Vector2 = c[1]
 		draw_rect(r, Color(UmArt.MEMBRANA, 0.05))
 		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
 		for i in 4:

@@ -8,6 +8,8 @@ const APAGADA := 6.0
 const PISCA := 1.0
 
 var umbra: Umbra
+var sala: UmInstante = null   # lâmpada do passado (Instante): só acende com o tempo da sala abaixo de t_max
+var t_max := 0.0
 var off_t := 0.0
 var t := 0.0
 var _fan := PackedVector2Array()
@@ -23,6 +25,8 @@ func _ready() -> void:
 
 
 func ligada() -> bool:
+	if sala != null and sala.t >= t_max:
+		return false
 	return off_t <= 0.0 and not umbra.in_eclipse(global_position)
 
 
@@ -86,7 +90,7 @@ func _draw() -> void:
 	elif blink and _fan.size() > 2:
 		draw_colored_polygon(_fan, Color(UmArt.LUZ, 0.05))
 	# suporte de ferro e a lâmpada (UM70 provisória)
-	var chao := 700.0 - position.y
+	var chao := 700.0 - position.y if position.y > 400.0 else 110.0
 	draw_line(Vector2(0, 8), Vector2(0, chao), UmArt.ROCHA[2].darkened(0.2), 4.0)
 	draw_line(Vector2(-10, chao), Vector2(10, chao), UmArt.ROCHA[2].darkened(0.2), 4.0)
 	var core := UmArt.LUZ if on or blink else Color("3a3550")

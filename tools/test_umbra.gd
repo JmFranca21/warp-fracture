@@ -279,6 +279,137 @@ func _run() -> void:
 	_check(_p().spec.z == Vector2.DOWN and _p().is_on_floor() and absf(_p().global_position.y + 80.0) < 4.0 and _p().global_position.x > 8200.0,
 		"sobe pela parede, passa a Corrente de cima (tela meia volta, mesma direção) e sai no alto (%s)" % _p().global_position.round())
 
+	# --- O Instante, C1: o Relógio monta a escada de destroços
+	var salas := {}
+	for c in game.level.get_children():
+		if c is UmInstante:
+			salas[c.rid] = c
+	_check(salas.size() == 4, "quatro salas do Instante")
+	_p().hp = _p().max_hp
+	await _place(Vector2(9150, 290))
+	await _wait(0.2)
+	_check(game.interact_target is UmRelogio, "o Relógio do Instante oferece o tempo")
+	await _tap("interact")
+	Input.action_press("left")
+	var tt2 := 0.0
+	while tt2 < 3.0 and salas["c1"].t > 0.4:
+		await physics_frame
+		tt2 += 1.0 / 60.0
+	Input.action_release("left")
+	await _tap("jump")
+	await _wait(0.3)
+	_check(absf(salas["c1"].t - 0.4) < 0.03 and not _p().controls_locked, "A / D voltam o tempo da sala (t %.2f) e o pulo sai do Relógio" % salas["c1"].t)
+	# sobe a escada pulando de degrau em degrau (solta a direção sobre o centro de cada um)
+	await _place(Vector2(9300, 290))
+	_p().inv = 60.0
+	for alvo in [9435.0, 9565.0, 9695.0, 9850.0]:
+		Input.action_press("right")
+		Input.action_press("jump")
+		var tt3 := 0.0
+		while tt3 < 1.5 and _p().global_position.x < alvo:
+			if _p().velocity.y > 0.0:
+				Input.action_release("jump")
+			await physics_frame
+			tt3 += 1.0 / 60.0
+		Input.action_release("right")
+		Input.action_release("jump")
+		tt3 = 0.0
+		while tt3 < 1.5 and not _p().is_on_floor():
+			await physics_frame
+			tt3 += 1.0 / 60.0
+		await _wait(0.1)
+	_release_all()
+	_check(_p().global_position.x > 9770.0 and absf(_p().global_position.y + 120.0) < 4.0, "sobe a escada de destroços até o beiral (%s)" % _p().global_position.round())
+
+	# --- C2: o Ponteiro; a bancada leva o Espectro pelo vão voltando o tempo
+	await _place(Vector2(9900, -130))
+	await _wait(0.2)
+	if game.interact_target is UmPonteiro:
+		await _tap("interact")
+	await _wait(0.3)
+	_check(game.events.has("um_ponteiro"), "pega o Ponteiro do Relógio")
+	await _place(Vector2(10040, -130))
+	Input.action_press("interact")
+	await _wait(2.0)
+	await _walk_to(10760.0, 1.5)      # ainda segurando E: soltar antes faz a bancada voltar e abrir o vão
+	Input.action_release("interact")
+	await _wait(0.3)
+	_check(_p().global_position.x > 10700.0 and absf(_p().global_position.y + 120.0) < 4.0, "segurando E, a bancada volta no tempo e atravessa o vão (%s)" % _p().global_position.round())
+
+	# --- C3: a laje sobe voltando o tempo até o Registro (as memórias aparecem)
+	for pk in game.level.objects.get_children():
+		if pk is Pickup and pk.pid == "log_15":
+			pk.queue_free()            # ler o Registro abre o painel e pausa o jogo
+	await _wait(2.5)
+	await _place(Vector2(11300, -180))
+	await _wait(0.2)
+	Input.action_press("interact")
+	await _wait(1.6)
+	var y_alto := _p().global_position.y
+	_check(y_alto < -380.0 and salas["c2"].t < 0.45, "a laje leva o Espectro até a altura do Registro (y %.0f)" % y_alto)
+	Input.action_release("interact")
+
+	# --- C4: a lâmpada do passado desfaz as Sombras; o monitor sobe até o Núcleo 3
+	var sombras_c4 := func() -> int:
+		var n := 0
+		for e in get_nodes_in_group("enemies"):
+			if e is UmSombra and e.global_position.x > 11500.0:
+				n += 1
+		return n
+	_p().hp = _p().max_hp
+	await _place(Vector2(11640, -130))
+	_p().inv = 60.0
+	Input.action_press("interact")
+	Input.action_press("right")
+	await _wait(0.3)
+	Input.action_release("right")
+	tt2 = 0.0
+	while tt2 < 3.0:
+		Input.action_press("right")
+		await _wait(0.1)
+		Input.action_release("right")
+		await _wait(0.12)
+		tt2 += 0.22
+	await _walk_to(12150.0, 2.0)
+	await _wait(1.2)
+	_check(sombras_c4.call() == 0, "voltando o tempo, a lâmpada do passado acende e desfaz as Sombras (%d)" % sombras_c4.call())
+	_check(salas["c4"].t < 0.05, "o monitor desceu (t %.2f)" % salas["c4"].t)
+	await _place(Vector2(12236, -240))
+	Input.action_release("interact")
+	await _wait(2.4)
+	_check(game.collected.has("um_nucleo3"), "soltando o E, o monitor sobe e o Espectro pega o Núcleo 3")
+
+	# --- C5: a Contagem; a laje vem, o Espectro sobe nela e volta o tempo até a máquina
+	for pk in game.level.objects.get_children():
+		if pk is Pickup and pk.pid == "log_16":
+			pk.queue_free()
+	_p().hp = _p().max_hp
+	await _place(Vector2(12385, -130))
+	_p().inv = 0.0
+	var laje: UmDestroco = salas["c5"].destrocos[0]
+	tt2 = 0.0
+	while tt2 < 12.0 and not (salas["c5"].t > 0.84 and salas["c5"].t < 0.87):
+		await physics_frame
+		tt2 += 1.0 / 60.0
+	var hp5 := _p().hp
+	Input.action_press("right")
+	Input.action_press("jump")
+	await _wait(0.2)
+	Input.action_release("jump")
+	Input.action_release("right")
+	var tt4 := 0.0
+	while tt4 < 0.8 and not _p().is_on_floor():
+		await physics_frame
+		tt4 += 1.0 / 60.0
+	var subiu := absf(_p().global_position.y - laje.position.y) < 6.0
+	Input.action_press("interact")
+	await _wait(1.2)
+	Input.action_release("interact")
+	await _walk_to(13700.0, 1.5)
+	await _wait(0.4)
+	_check(subiu and _p().global_position.x > 13620.0 and _p().hp == hp5,
+		"pula na laje e volta o tempo: chega à máquina sem levar o clarão (%s, hp %d)" % [_p().global_position.round(), _p().hp])
+
 	# --- vazio: cair do fim da I1 volta ao ponto seguro com 1 de dano
 	await _place(Vector2(980, 690))
 	await _wait(0.3)
