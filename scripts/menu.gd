@@ -5,6 +5,7 @@ extends Control
 signal chosen(action: String)
 
 const LOGO := preload("res://assets/ui/logo_warp_fracture.png")
+const LOGO_BRILHO := preload("res://assets/ui/logo_warp_fracture_brilho.png")
 
 var main
 var t := 0.0
@@ -88,13 +89,11 @@ func _draw() -> void:
 		var p: Vector2 = s[0] * sz
 		var a := 0.35 + 0.35 * sin(t * 1.5 + float(s[2]))
 		draw_circle(p, float(s[1]), Color(0.8, 0.9, 1.0, a))
-	# logo do caderno (capa), tratada por tools/tratar_logo.py; escala uniforme, flutua de leve
-	var lh := minf(sz.y * 0.42, 300.0)
+	# logo (stencil branco, tratada por tools/tratar_logo.py): escala uniforme, flutua de leve, halo ciano pulsando
+	var lh := minf(sz.y * 0.45, 320.0)
 	var ls := LOGO.get_size() * (lh / LOGO.get_size().y)
-	var lp := Vector2(sz.x / 2.0, sz.y * 0.31 + 3.0 * sin(t * 1.2)) - ls / 2.0
-	var orbe := lp + Vector2(176.0, 173.0) * (lh / LOGO.get_size().y)
-	for i in 4:
-		draw_circle(orbe, lh * (0.34 - i * 0.06), Color(0.35, 0.92, 1.0, 0.025 + 0.012 * sin(t * 2.0)))
+	var lp := Vector2(sz.x / 2.0, sz.y * 0.30 + 3.0 * sin(t * 1.2)) - ls / 2.0
+	draw_texture_rect(LOGO_BRILHO, Rect2(lp, ls), false, Color(1, 1, 1, 0.55 + 0.25 * sin(t * 2.0)))
 	draw_texture_rect(LOGO, Rect2(lp, ls), false)
 	var ly := sz.y * 0.66
 	if screen == "options":
