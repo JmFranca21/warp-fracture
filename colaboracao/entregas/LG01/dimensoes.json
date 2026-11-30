@@ -1,0 +1,66 @@
+{
+  "LG01_logo_principal.png": [
+    2048,
+    1024
+  ],
+  "LG01_logo_horizontal.png": [
+    2400,
+    800
+  ],
+  "LG01_logo_expandida.png": [
+    3200,
+    1000
+  ],
+  "LG01_emblema.png": [
+    1024,
+    1024
+  ],
+  "LG01_logo_mono_preta.png": [
+    2048,
+    1024
+  ],
+  "LG01_logo_mono.png": [
+    2048,
+    1024
+  ],
+  "LG01_logo_cinza.png": [
+    2048,
+    1024
+  ],
+  "LG01_horizontal_cinza.png": [
+    2400,
+    800
+  ],
+  "LG01_logo_reduzida.png": [
+    300,
+    250
+  ],
+  "LG01_emblema_256.png": [
+    256,
+    256
+  ],
+  "LG01_emblema_128.png": [
+    128,
+    128
+  ],
+  "LG01_emblema_64.png": [
+    64,
+    64
+  ],
+  "LG01_emblema_32.png": [
+    32,
+    32
+  ],
+  "LG01_letreiro.png": [
+    1600,
+    560
+  ],
+  "LG01_letreiro_300.png": [
+    300,
+    110
+  ],
+  "LG01_previa.png": [
+    1920,
+    1080
+  ]
+}

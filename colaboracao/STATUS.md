@@ -108,3 +108,9 @@ Pacote completo em [VD_verdamia](entregas/VD_verdamia/) (64 assets em 67 PNGs). 
 | GL02 | Ficha do Gelinho, Drone Gélido e Morcego-de-Cristal | ENTREGUE (v2) | [Ficha, comparação e aferição DA-02](entregas/GL02/ENTREGA_v2.md) |
 | GL03 | Guardião Glacial e esquema da arena | ENTREGUE (v2) | [Ficha, arena e comparação](entregas/GL03/ENTREGA_v2.md) |
 | GL04 | Objetos, perigos e coletáveis de Nivária | ENTREGUE (v2) | [Prancha e comparação](entregas/GL04/ENTREGA_v2.md) |
+
+## Identidade visual — Logo
+
+| ID | O que é | Estado | Entrega |
+|---|---|---|---|
+| LG01 | Logo: completa, horizontal/expandida, monocromática, cinza, letreiro e ícones | ENTREGUE — publicação como opções autorizada por João Marcelo em 30/11/2026; escolha definitiva pendente | [Arquivos, hashes e aprovação](entregas/LG01/ENTREGA.md) |

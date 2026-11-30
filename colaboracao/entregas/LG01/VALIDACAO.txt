@@ -1,0 +1,93 @@
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_logo_principal.png
+tamanho: 2048x1024  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x470-1623 y43-981  ocupação 0.92
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_logo_horizontal.png
+tamanho: 2400x800  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x185-2208 y75-737  ocupação 0.84
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_logo_expandida.png
+tamanho: 3200x1000  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x331-2860 y94-921  ocupação 0.83
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_emblema.png
+tamanho: 1024x1024  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x117-920 y59-975  ocupação 0.89
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_logo_mono_preta.png
+tamanho: 2048x1024  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x449-1607 y37-986  ocupação 0.93
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_logo_mono.png
+tamanho: 2048x1024  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x449-1607 y37-986  ocupação 0.93
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_logo_cinza.png
+tamanho: 2048x1024  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x470-1623 y43-981  ocupação 0.92
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_horizontal_cinza.png
+tamanho: 2400x800  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x185-2208 y75-737  ocupação 0.84
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_logo_reduzida.png
+tamanho: 300x250  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x9-291 y10-240  ocupação 0.94
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_emblema_256.png
+tamanho: 256x256  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x24-232 y9-247  ocupação 0.93
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_emblema_128.png
+tamanho: 128x128  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x11-117 y4-124  ocupação 0.94
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_emblema_64.png
+tamanho: 64x64  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x6-58 y2-62  ocupação 0.94
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_emblema_32.png
+tamanho: 32x32  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x3-29 y2-30  ocupação 0.88
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_letreiro.png
+tamanho: 1600x560  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x35-1564 y20-540  ocupação 0.96
+OK
+
+arquivo: /workspace/scratch/dab2affdfdbc/warp-fracture/colaboracao/entregas/LG01/LG01_letreiro_300.png
+tamanho: 300x110  modo: RGBA
+alfa: min 0 max 255
+objeto: caixa x4-296 y5-105  ocupação 0.97
+OK
+
+Monocromáticas: RGB único confirmado em todos os pixels visíveis.
+Prévia: 1920x1080 RGBA opaco, por definição.
+Revisão visual: fundos claro/escuro, letreiro 300 px e ícones 32/64 px.
