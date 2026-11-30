@@ -1,6 +1,6 @@
 # Pedidos de arte da revisão geral (REV-01 a REV-09)
 
-**Estado:** ABERTOS (27/11/2026). Saíram da revisão geral da branch `dev/revisao-geral` ([relatório](../../docs/revisao_geral/RELATORIO.md)).
+**Estado (30/11/2026):** REV-02, REV-03, REV-04, REV-05 e REV-08 resolvidos no jogo sem desenho novo (script e código); REV-01, REV-06 e REV-07 resolvidos ou mantidos no jogo, com desenho novo opcional; **REV-09 aberto** (Nivária). Abertos em 27/11/2026. Saíram da revisão geral da branch `dev/revisao-geral` ([relatório](../../docs/revisao_geral/RELATORIO.md)).
 **Para:** quem for produzir a arte (qualquer artista) · **De:** Claude (desenvolvimento)
 **Diretrizes:** DA-01, DA-02, DA-03, DA-04 e a bíblia **DF-BASE** ([DF_pacote_completo_v2.md](DF_pacote_completo_v2.md), seção 2). Em conflito, vale a diretriz.
 

@@ -209,7 +209,7 @@ godot --headless --path . --export-release "Linux" build_linux/WarpFracture.x86_
 O [roteiro](ROTEIRO.md) consolida a implementação. Na v0.8 o Deserto, a Forja-Mãe e a passagem entre universos entraram no jogo (seção 14). Pendências: aprovação das fichas DF02, DF03 e PT00 pelo João Marcelo (os lotes foram integrados como estão) e o plano da **fase de neve**, que o João Marcelo vai enviar.
 
 - A mira 360° no analógico direito foi implementada, mas **não foi testada com um controle físico**.
-- Ao fechar o jogo, aparece o aviso "2 resources still in use at exit". É inofensivo.
+- ~~Ao fechar o jogo, aparece o aviso "2 resources still in use at exit".~~ Resolvido em 30/11/2026: o fechamento passa por `Main.quit_game()` (seção 18).
 - O usuário relatou que algo não roda no PC dele ("meu pc nao rod..."). A mensagem chegou cortada e o sistema dele não foi confirmado. Se ele voltar ao assunto, peça o sistema operacional e a mensagem de erro. Lembre que o jogo precisa de OpenGL 3.3 e de x86_64.
 
 ## 10. Correção v0.5.1 — 10/11/2026
@@ -654,3 +654,4 @@ Relatório completo, com tabela de achados, decisões e testes: `docs/revisao_ge
 - **Varreduras:** `tools/varrer_escalas.gd` (sprite esticado), `tools/varrer_apoio.gd` (decoração flutuando), `tools/exportar_quadros.gd` + `tools/auditar_animacoes.py` (animações). Rode depois de mexer em arte ou cena.
 - **Bateria:** `tools/rodar_testes.sh [pasta]` roda tudo, um por vez, e resume (código de saída = número de testes com falha).
 - **Godot:** o projeto é 4.3, mas o Caio e o artista usam o 4.7. Cena salva no 4.4+ grava `uid=` nos `ext_resource`, e o 4.3 avisa no console. Veja a seção 8 do relatório: a versão é decisão do João.
+- **Segunda rodada (30/11/2026):** pendências de arte do Laboratório, de Verdâmia e do Deserto resolvidas sem desenho novo: lente do Drone fechada por script (`fechar_lente` em `tools/tratar_arte_revisao.py`); na Forja, feixe com os segmentos da DF110 (`Forja._update_beam_sprites`), escotilhas que piscam com brilho no aviso e brilho do fogo da grade; rebite e coletáveis com movimento; HUD com contorno no texto; `Main.quit_game()` para fechar sem recursos presos. O projeto fica no Godot 4.3 (é o que o João usa). Executável: `godot --headless --path . --export-release "Windows Desktop" <saída>.exe` com os templates 4.3 instalados.

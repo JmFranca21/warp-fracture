@@ -201,12 +201,12 @@ Pedido: [REV_pedidos_de_arte.md](pedidos/REV_pedidos_de_arte.md). Saíram da rev
 
 | ID | O que é | Estado | Pedido | Entrega | Revisão |
 |---|---|---|---|---|---|
-| REV-01 | DF98 v3: feixe do Ímã (segmento repetível sem ímã e garra de luz na ponta) | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
-| REV-02 | DF66 v3 e DF68 v3: lente do drone inteira | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
-| REV-03 | DF107 v4: aviso da escotilha legível na escala do jogo | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
-| REV-04 | DF87 v3: rebite girando em 4 quadros | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
-| REV-05 | DF210 v3: coletáveis animados | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
-| REV-06 | DF200: céu diurno reexportado (arquivo íntegro) | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
-| REV-07 | DF22 v2 e DF53 v2: fachada da Fábrica e plataformas com correntes | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
-| REV-08 | DF108 v4: fogo da grade que pulsa | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-01 | DF98 v3: feixe do Ímã (segmento repetível sem ímã e garra de luz na ponta) | RESOLVIDO NO JOGO (recorte da v2 + ponta da v1, 30/11/2026); desenho novo opcional | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-02 | DF66 v3 e DF68 v3: lente do drone inteira | RESOLVIDO por script (tools/tratar_arte_revisao.py, 30/11/2026) | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-03 | DF107 v4: aviso da escotilha legível na escala do jogo | RESOLVIDO por código (escotilhas piscam com brilho, 30/11/2026) | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-04 | DF87 v3: rebite girando em 4 quadros | RESOLVIDO por código (rastro em vai-e-volta, 30/11/2026) | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-05 | DF210 v3: coletáveis animados | RESOLVIDO por código (brilho que pulsa, 30/11/2026) | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-06 | DF200: céu diurno reexportado (arquivo íntegro) | RESOLVIDO NO JOGO (recomposição); falta só o arquivo íntegro na entrega | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-07 | DF22 v2 e DF53 v2: fachada da Fábrica e plataformas com correntes | MANTIDO (conferido na cena: combina com a v2), desenho novo opcional | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
+| REV-08 | DF108 v4: fogo da grade que pulsa | RESOLVIDO por código (brilho acompanha o fogo, 30/11/2026) | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |
 | REV-09 | Nivária: módulos de terreno e apoio do bloco suspenso (combinar com o Caio) | ABERTO | [REV](pedidos/REV_pedidos_de_arte.md) | — | — |

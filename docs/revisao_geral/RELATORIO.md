@@ -1,7 +1,7 @@
 # Revisão geral do Warp Fracture: relatório
 
 **Branch:** `dev/revisao-geral` (a partir da `dev/deserto`, com a `main` da Forja-Mãe v3 mesclada em `e3821f4`). Nada foi feito na `main` nem na `dev/neve-fase`.
-**Período:** 26 e 27/11/2026. **Engine:** Godot 4.3 stable (a do projeto). O editor 4.7.2 foi usado só para reproduzir as mensagens ao abrir o projeto, numa cópia.
+**Período:** 26 e 27/11/2026, com a segunda rodada em 30/11/2026. **Engine:** Godot 4.3 stable (a do projeto). O editor 4.7.2 foi usado só para reproduzir as mensagens ao abrir o projeto, numa cópia.
 **Pedido:** [prompt da revisão geral](../../PROMPT_REVISAO_GERAL.md): mecânicas, lógica, hitboxes, assets e visual, mais a verificação e integração da Forja-Mãe v3.
 
 ## Resumo
@@ -17,6 +17,10 @@
   - Os entulhos do Laboratório que flutuavam agora se apoiam.
   - Nove pedidos de arte escritos para o que exige desenho novo.
 - **Console:** nenhum erro nem aviso na bateria inteira. Os avisos de UID ao abrir a Nivária no 4.3 sumiram.
+
+## Segunda rodada (30/11/2026)
+
+O João pediu para corrigir tudo o que ainda estava pendente no Laboratório, em Verdâmia e no Deserto, sem desenho novo. Ficaram resolvidos no jogo os pedidos REV-01 a REV-08 (lente do drone por script; aviso das escotilhas, fogo da grade, rebite e coletáveis por código; feixe da Forja com a arte da DF110), o aviso de recursos ao fechar o jogo e o contraste do HUD. O REV-09 é da Nivária (fase do Caio) e continua aberto. Executável Windows exportado do Godot 4.3. Bateria: 15 execuções, 0 falhas, console limpo.
 
 ## 1. Tabela de achados
 
@@ -45,17 +49,19 @@ Severidade: **A** quebra o jogo ou frustra injustamente · **B** atrapalha leitu
 | R19 | cenário | Laboratório | Três entulhos (x 5910–6017) 16–24 px no ar | `varrer_apoio`; `capturas/apoio` | C | Offset pela última linha opaca da imagem | `lab.tscn` | `varrer_apoio` (0); captura | corrigido (`8db154b`) |
 | R20 | lógica / console | Nivária | 7 avisos "invalid UID" a cada carregamento da fase no 4.3 (21 no mapa de ganchos; 7 ao abrir a cena no editor) | editor 4.3: 8 mensagens → 1 (só V-Sync do vídeo virtual) | C | Tira os `uid=` do 4.4+ das referências de script | `fases/nivaria.tscn` | editor 4.3 e bateria sem avisos | corrigido (`ac8e04f`) |
 | R21 | arte | Deserto (Forja) | Forja-Mãe v2 com defeitos (DF103 de cabeça para baixo, DF104 barra fina, DF105 sem encaixe, DF107 sem aviso, DF108 parado) | auditoria v2 | B | v3 integrada; `flip_v` do carrinho e afastamento das placas removidos | `forja.gd`, `import_deserto_v2_folhas.py` | `test_forja` (37); `capturas/forja` | corrigido (`d4abcf3`) |
-| R22 | arte | Deserto (Forja) | DF107 v3: a luz do aviso tem ~4 px no jogo (diferença 0,08 entre repouso e aviso) | `auditoria_forja_v3.md` | B | Tinta vermelha nas escotilhas (paliativo) | `forja.gd` | `capturas/pedidos/REV-03_DF107.jpg` | parcial: pedido REV-03 |
-| R23 | arte | Deserto | DF98: cada célula termina num ímã; a ponta é um ímã | auditoria pacotes 11–20 | C | Recorte x 0–140 + ponta da v1 (paliativo) | `player.gd` | `REV-01_DF98.jpg` | parcial: pedido REV-01 |
-| R24 | arte | Deserto | DF66/DF68: lente do drone cortada reta na linha 342 | `tratar_arte_revisao.py` | C | Não tratável sem desenho | — | `REV-02_DF66.jpg` | pendente: REV-02 |
-| R25 | arte | Deserto | DF87 rebite e DF210 coletáveis com quadros iguais (parados) | auditoria | C | Brilho e balanço do jogo por cima (paliativo) | — | `REV-04`, `REV-05` | pendente: REV-04, REV-05 |
-| R26 | arte | Deserto | DF200 céu diurno corrompido | integração v2 | C | Recomposição por script (paliativo) | `import_deserto_v2.py` | — | pendente: REV-06 |
-| R27 | arte | Deserto | DF22 fachada e DF53 plataformas ainda na v1 | integração v2 | C | — | — | `REV-07_DF22_DF53.jpg` | pendente: REV-07 |
-| R28 | arte | Deserto (Forja) | DF108 v3: pulsos do fogo quase iguais | `auditoria_forja_v3.md` | C | — | — | — | pendente: REV-08 |
+| R22 | arte | Deserto (Forja) | DF107 v3: a luz do aviso tem ~4 px no jogo (diferença 0,08 entre repouso e aviso) | `auditoria_forja_v3.md` | B | Escotilhas piscam em vermelho 4× no segundo do aviso, com brilho vermelho atrás (no lugar da tinta fixa) | `forja.gd` | `capturas/rodada2/forja_2_aviso*.jpg` | corrigido (`d013efa`) |
+| R23 | arte | Deserto | DF98: cada célula termina num ímã; a ponta é um ímã | auditoria pacotes 11–20 | C | Recorte x 0–140 + ponta da v1; conferido no jogo, o feixe lê bem (linha ciano com anel na argola) | `player.gd` | `capturas/gancho` | corrigido no jogo; REV-01 só se quiser a garra desenhada |
+| R24 | arte | Deserto | DF66/DF68: lente do drone cortada reta na linha 342 | `tratar_arte_revisao.py` | C | Lente fechada como círculo e base do casco com contorno, por script | `tratar_arte_revisao.py` | `capturas/rodada2/drone_lente_antes_depois.jpg` | corrigido (`b23e8cd`) |
+| R25 | arte | Deserto | DF87 rebite e DF210 coletáveis com quadros iguais (parados) | auditoria | C | Rastro do rebite em vai-e-volta e brilho que tremula; coletáveis com brilho e luz que pulsam | `bullet.gd`, `pickup.gd` | — | corrigido (`f39cf2f`) |
+| R26 | arte | Deserto | DF200 céu diurno corrompido | integração v2 | C | Recomposição por script; no jogo o céu está inteiro | `import_deserto_v2.py` | — | corrigido no jogo; REV-06 só para o arquivo da entrega |
+| R27 | arte | Deserto | DF22 fachada e DF53 plataformas ainda na v1 | integração v2 | C | Conferido na cena com a câmera do jogo: a fachada e as plataformas combinam com a arte v2 em volta; recolorir pioraria | — | `capturas/percurso` | mantido; REV-07 opcional |
+| R28 | arte | Deserto (Forja) | DF108 v3: pulsos do fogo quase iguais | `auditoria_forja_v3.md` | C | Brilho âmbar que acompanha o quadro do fogo (mais forte no 4) | `forja.gd` | — | corrigido (`d013efa`) |
 | R29 | arte / cenário | Nivária | Terreno em polígonos lisos sem textura nem borda; bloco com estalactites (x −80 a 180, y −460) sem apoio | `capturas/percurso/folha_nivaria_*`; `REV-09_nivaria.jpg` | B | — (fase do Caio) | — | — | pendente: REV-09 e decisão do Caio |
-| R30 | arte | Deserto (Forja) | O feixe da lente é uma linha desenhada por código; os 4 segmentos repetíveis da DF110 v3 não são usados | `forja.gd` (`_draw`) | C | — | — | — | pendente |
+| R30 | arte | Deserto (Forja) | O feixe da lente é uma linha desenhada por código; os 4 segmentos repetíveis da DF110 v3 não são usados | `forja.gd` (`_draw`) | C | Feixe montado com os segmentos animados da DF110, girados, escala uniforme, último recortado | `forja.gd` | `capturas/rodada2/forja_5_feixe.jpg` | corrigido (`d013efa`) |
 | R31 | design | Nivária | A fase do Caio ainda não tem inimigos nem o chefe (a proposta pede 12 inimigos e o Guardião Glacial) | `Nivaria.layout()`: `enemies: []` | — | Fora do escopo da revisão | — | — | pendente (Caio) |
-| R32 | projeto | todas | Projeto em Godot 4.3; o Caio regera metadados no 4.7 (`07162da`) e o artista confere no 4.7.2. Cada cena salva no 4.4+ volta a gravar `uid=` que o 4.3 não entende | R20 | B | — | — | — | decisão do João (seção 8) |
+| R32 | projeto | todas | Projeto em Godot 4.3; o Caio regera metadados no 4.7 (`07162da`) e o artista confere no 4.7.2. Cada cena salva no 4.4+ volta a gravar `uid=` que o 4.3 não entende | R20 | B | O João usa o 4.3 (`Ferramentas\godot-4.3`): o projeto fica no 4.3 | — | — | decidido: 4.3 |
+| R33 | lógica / console | todas | Fechar o jogo pelo X com a música tocando deixava "2 resources still in use at exit" (pendência da seção 9 do HANDOFF) | `--verbose`: menu.ogg | C | X, menu Sair e automação passam por `quit_game()` (para o áudio e espera 3 quadros); caches estáticos soltos ao sair | `main.gd` | build exportado: 0 mensagens | corrigido (`840ed1d`) |
+| R34 | interface | Deserto | Texto das habilidades no HUD sumia contra o céu e a areia | captura do build | B | Contorno escuro no texto | `hud.gd` | captura | corrigido (`840ed1d`) |
 
 Conferido sem defeito: origem do tiro do Rastejador, do Drone do Laboratório (vira com ele: (+21, +8) e (−24, +6)), da Turreta (olho a ~3 px do feixe) e do Esporângio. Na Forja, a rajada sai da grade, o feixe parte da lente e os martelos ferem na face. Os 61 grupos de animação do Laboratório, de Verdâmia, do Daymon, do Lince, do Eco e dos efeitos não têm quadro repetido nem animação parada ([auditoria_animacoes.md](auditoria_animacoes.md)).
 
