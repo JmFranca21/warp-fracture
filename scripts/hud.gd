@@ -522,6 +522,9 @@ func _draw_victory(sz: Vector2) -> void:
 	@warning_ignore("integer_division")
 	var stats := "Tempo  %02d:%02d     ·     Células de Fase  %d     ·     Quedas  %d" % [secs / 60, secs % 60, main.cells, main.deaths]
 	Art.text(self, Vector2(0, y + 110), stats, 19, Color(0.8, 0.88, 0.95, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
-	Art.text(self, Vector2(0, y + 170), "O inverno de Nivária acabou. Fim da versão atual do protótipo: o último universo chega na próxima versão.", 17, Color(0.7, 0.78, 0.86, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+	var fim := "Fim da versão atual do protótipo."
+	if main.fragments >= 4:
+		fim = "Os quatro fragmentos. Fim da versão atual: a luta final na Câmara Central chega na próxima."
+	Art.text(self, Vector2(0, y + 170), fim, 17, Color(0.7, 0.78, 0.86, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 	if victory_t > 1.5:
 		Art.text(self, Vector2(0, y + 240), "ENTER — continuar explorando     ESC — menu", 20, Color(1, 1, 1, 0.6 + 0.4 * sin(t * 3.0)), HORIZONTAL_ALIGNMENT_CENTER, sz.x)

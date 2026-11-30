@@ -769,6 +769,15 @@ func install_fragment(f: String, rec: Node) -> void:
 			"IRIS: \"Escolha Nivária no portal. Vamos ter de calibrar de novo.\""])
 		collected["log_10"] = true
 		hud.notice("Registro novo: Análise de IRIS — terceiro sinal (Pausa → Registros)")
+	elif f == "umbra":
+		hud.show_banner("FRAGMENTO INSTALADO · 4/4", "A Máquina de Dobra está completa")
+		hud.say(["IRIS: \"Os quatro. A Câmara Central está liberada.\"",
+			"IRIS: \"E o sinal do Eco... está lá dentro, Daymon. Esperando você.\""])
+		save_now()
+		await get_tree().create_timer(4.0, false).timeout
+		if level != null and level.id == "lab":
+			show_victory()      # a luta final na Câmara Central chega na próxima versão
+		return
 	elif f == "nivaria":
 		hud.show_banner("FRAGMENTO INSTALADO · 3/4", "A Máquina de Dobra quase completa")
 		hud.say(["IRIS: \"Três fragmentos. O último sinal... não é um sinal, Daymon. É um buraco.\"",
@@ -908,10 +917,12 @@ func collect_fragment(at := Vector2.INF) -> void:
 		hud.say(["IRIS: \"Segundo fragmento estável. A porta da Câmara abriu, e a fenda atrás dela leva de volta ao Hélix.\"",
 			"IRIS: \"Instale-o no Receptáculo: há outro sinal esperando.\""])
 	elif lid == "nivaria":
-		hud.say(["IRIS: \"Terceiro fragmento estável. Olhe o céu, Daymon: está clareando.\""])
-		await get_tree().create_timer(2.5, false).timeout
-		if level != null and level.id == lid:
-			show_victory()
+		# Nivária não termina mais o jogo: o terceiro fragmento abre o caminho para Umbra (Fase 4)
+		hud.say(["IRIS: \"Terceiro fragmento estável. Olhe o céu, Daymon: está clareando.\"",
+			"IRIS: \"Leve-o ao Receptáculo. Falta um sinal, e ele não se parece com nenhum outro.\""])
+	elif lid == "umbra":
+		hud.say(["IRIS: \"Quarto fragmento. Daymon... aquilo tinha o seu rosto.\"",
+			"IRIS: \"A fenda leva de volta ao Hélix. E acho que ele também está indo para lá.\""])
 	else:
 		hud.say(["IRIS: \"Sinal estável. O fragmento abriu um caminho de volta ao Hélix. Quando estiver pronto, atravesse.\""])
 

@@ -65,12 +65,19 @@ static func layout() -> Dictionary:
 		Rect2(10700, -120, 900, 40),       # C2/C3 depois do vão da bancada; memórias
 		Rect2(11600, -120, 800, 40),       # C4 Sombras e a lâmpada do passado
 		Rect2(13600, -120, 700, 40),       # C5 fim da Contagem
+		# Coração de Umbra (zona D): o ponto zero e o corredor da perseguição (teto contínuo, chão com vãos)
+		Rect2(14300, -120, 700, 40),       # D1 ponto zero
+		Rect2(15000, -470, 2300, 50),      # teto do corredor (y −420 embaixo)
+		Rect2(15000, -120, 500, 40),       # chão A
+		Rect2(15800, -120, 500, 40),       # chão B
+		Rect2(16600, -120, 700, 40),       # chão C (a fenda de volta no fim)
 	]
 	var cells := [Vector2(300, 670), Vector2(820, 670), Vector2(1200, 290), Vector2(1400, 290), Vector2(1600, 290),
 		Vector2(2080, 670), Vector2(2900, 670), Vector2(3580, 670), Vector2(4140, 660), Vector2(4700, 660),
 		Vector2(5000, 660), Vector2(5400, 670), Vector2(6600, 670), Vector2(7500, 670), Vector2(7340, 250),
 		Vector2(8160, 0), Vector2(8500, -110), Vector2(9100, 270), Vector2(9500, 270), Vector2(10350, -150),
-		Vector2(11150, -150), Vector2(12200, -150), Vector2(13000, -260), Vector2(13900, -150)]
+		Vector2(11150, -150), Vector2(12200, -150), Vector2(13000, -260), Vector2(13900, -150), Vector2(15650, -390),
+		Vector2(16450, -390), Vector2(16900, -150)]
 	var pickups := []
 	for i in cells.size():
 		pickups.append(["cell", cells[i], "um_c%d" % i])
@@ -82,7 +89,7 @@ static func layout() -> Dictionary:
 	pickups.append(["registro", Vector2(3300, 660), "log_14"])
 	return {
 		"theme": "umbra", "form": "espectro", "name": "UMBRA", "sub": "O Avesso",
-		"bounds": Rect2(-300, -700, 14700, 1800), "kill_y": 1050.0,
+		"bounds": Rect2(-300, -700, 17700, 1800), "kill_y": 1050.0, "return_rift": Vector2(17200, -125),
 		"spawn": Vector2(110, 690), "arrival_rift": Vector2(40, 690),
 		"solids": solids, "hazards": [], "hooks": [], "enemies": [], "terminals": [], "checkpoints": [],
 		"signs": [
@@ -95,11 +102,12 @@ static func layout() -> Dictionary:
 			[Vector2(9020, 290), "E no Relógio: A / D voltam e avançam o tempo.\nOs destroços andam pela trajetória."],
 			[Vector2(10500, -130), "Com o Ponteiro: segure E para voltar o tempo.\nO destroço onde você está volta junto."],
 			[Vector2(12420, -130), "A Contagem: no fim, o clarão.\nFique atrás de um destroço ou volte o tempo."],
-			[Vector2(14100, -130), "Fim da prévia de Umbra.\nO Coração vem a seguir."],
+			[Vector2(14150, -130), "O ponto zero. Aqui a explosão começou."],
 		],
 		"pickups": pickups,
 		"rooms": [["margem", Rect2(-300, -400, 3725, 1500), "Margem do Vazio"], ["jardim", Rect2(3425, -400, 3815, 1500), "Jardim de Faróis"],
-			["torto", Rect2(7240, -700, 1660, 1800), "Salão Torto"], ["instante", Rect2(8900, -700, 5400, 1800), "O Instante"]],
+			["torto", Rect2(7240, -700, 1660, 1800), "Salão Torto"], ["instante", Rect2(8900, -700, 5400, 1800), "O Instante"],
+			["coracao", Rect2(14300, -700, 3100, 1800), "Coração de Umbra"]],
 		"umbra": {
 			"lampadas": [Vector2(820, 625), Vector2(3060, 620)],      # na altura da cabeça: o Toque alcança
 			"farois": [
@@ -108,7 +116,8 @@ static func layout() -> Dictionary:
 			],
 			"membranas": [Rect2(1960, 400, 24, 300), Rect2(2240, 110, 24, 290)],
 			"pontes": [Rect2(4480, G, 700, 22)],
-			"lanternas": [Vector2(3390, G), Vector2(5300, G), Vector2(8380, -80), Vector2(10800, -120), Vector2(13960, -120)],
+			"lanternas": [Vector2(3390, G), Vector2(5300, G), Vector2(8380, -80), Vector2(10800, -120), Vector2(13960, -120),
+				Vector2(14400, -120)],
 			"sombras": [[Vector2(2520, G), 1.0], [Vector2(2760, G), 1.5], [Vector2(6480, G), 1.0],
 				[Vector2(11720, -120), 1.0], [Vector2(11960, -120), 1.5]],      # [posição, atraso em s]
 			"olhos": [{"pos": Vector2(3640, 432), "base": 100.0}, {"pos": Vector2(7120, 452), "base": 95.0},
@@ -116,7 +125,8 @@ static func layout() -> Dictionary:
 			"espelhos": [Vector2(5560, G)],
 			"placas": [{"pos": Vector2(5820, G), "id": "b4"}],
 			"portas": [{"rect": Rect2(6290, 500, 50, 200), "id": "b4"}],
-			"rasgos": [{"pos": Vector2(6700, G), "dir": Vector2.UP}, {"pos": Vector2(7300, 200), "dir": Vector2.RIGHT}],
+			"rasgos": [{"pos": Vector2(6700, G), "dir": Vector2.UP}, {"pos": Vector2(7300, 200), "dir": Vector2.RIGHT},
+				{"pos": Vector2(15600, -420), "dir": Vector2.DOWN}, {"pos": Vector2(16900, -120), "dir": Vector2.UP}],
 			# Correntes laterais (M6): retângulo e o "para baixo" da zona
 			"correntes": [[Rect2(7300, 100, 900, 300), Vector2.LEFT], [Rect2(7300, -200, 900, 300), Vector2.RIGHT]],
 			# O Instante: salas com o tempo próprio; destroços [tipo, p0 (t = 0), p1 (t = 1), tamanho]
@@ -141,6 +151,12 @@ static func layout() -> Dictionary:
 						["tubo", Vector2(13480, -470), Vector2(13230, -330), Vector2(110, 22)],
 						["porta", Vector2(13460, 60), Vector2(13420, -40), Vector2(120, 24)]]},
 			],
+			# Coração: fragmento no ponto zero, paradas do Eco, Dobras forçadas, Membranas e Lâmpadas que ele liga
+			"coracao": {"fragmento": Vector2(14760, -165), "paradas": [15960.0, 16750.0, 17050.0], "fim": 17050.0,
+				"dobras": [[Rect2(15380, -420, 100, 300), -1.0], [Rect2(15820, -420, 100, 300), 1.0],
+					[Rect2(16180, -420, 100, 300), -1.0], [Rect2(16620, -420, 100, 300), 1.0]],
+				"membranas": [Rect2(15700, -420, 24, 300), Rect2(16420, -420, 24, 300)],
+				"lampadas": [Vector2(16050, -230), Vector2(16780, -300)]},
 		},
 	}
 
@@ -215,6 +231,8 @@ func _ready() -> void:
 	correntes = d.get("correntes", [])
 	for sd in d.get("instante", []):
 		_sala(sd)
+	if d.has("coracao"):
+		_coracao(d["coracao"])
 	for o in d["olhos"]:
 		var e := UmOlho.new()
 		e.level = level
@@ -271,6 +289,61 @@ func ray_end(a: Vector2, b: Vector2) -> Vector2:
 	var q := PhysicsRayQueryParameters2D.create(a, b, 1)
 	var hit := get_world_2d().direct_space_state.intersect_ray(q)
 	return b if hit.is_empty() else hit["position"]
+
+
+var eco: UmEcoFuga
+var frag_roubado := false
+var dobras: Array = []
+var membranas_eco: Array = []        # [x, UmMembrana]: aparecem quando o Eco passa
+var lampadas_eco: Array = []         # [x, UmLampada]: acendem quando o Eco passa
+var frag_pos := Vector2.INF
+
+
+func _coracao(cd: Dictionary) -> void:
+	frag_pos = cd["fragmento"]
+	if main.frags.has("umbra"):
+		frag_roubado = true          # já recuperado: o Coração fica quieto
+		return
+	dobras = cd["dobras"]
+	for r in cd["membranas"]:
+		var m := UmMembrana.new()
+		m.rect = r
+		m.oculta = true
+		level.objects.add_child(m)
+		membranas_eco.append([r.position.x, m])
+	for c in cd["lampadas"]:
+		var l := UmLampada.new()
+		l.umbra = self
+		l.off_t = 1e9                # apagada até o Eco passar
+		l.position = c
+		level.objects.add_child(l)
+		luzes.append(l)
+		lampadas_eco.append([c.x, l])
+	eco = UmEcoFuga.new()
+	eco.umbra = self
+	eco.level = level
+	eco.frag_pos = frag_pos
+	eco.paradas = cd["paradas"]
+	eco.fim_x = cd["fim"]
+	level.entities.add_child.call_deferred(eco)
+
+
+## O Eco passou deste x: fecha as Membranas e acende as Lâmpadas que ficaram para trás dele.
+func eco_passou(x: float) -> void:
+	for mm in membranas_eco:
+		if x > mm[0] + 40.0 and mm[1].oculta:
+			mm[1].revelar()
+	for ll in lampadas_eco:
+		if x > ll[0] + 20.0 and ll[1].off_t > 100.0:
+			ll[1].off_t = 0.0
+			AudioMgr.sfx("lampada_acende", ll[1].global_position, -2.0, 0.05)
+
+
+## Terceiro alcance: o fragmento solta da mão do Eco e vai para o Espectro.
+func eco_soltou(_at: Vector2) -> void:
+	var p: Player = main.player
+	if is_instance_valid(p):
+		main.collect_fragment(p.global_position + Vector2(0, -10))
 
 
 ## Uma sala do Instante: o controle do tempo, os destroços e o que depende do tempo dela.
@@ -360,6 +433,10 @@ func _physics_process(dt: float) -> void:
 	if p == null or not is_instance_valid(p) or p.dead or p.spec == null:
 		return
 	var c := p.spec.center()
+	for db in dobras:
+		# Dobras do Eco: o trecho inverte a gravidade de quem entra (setas avisam)
+		if (db[0] as Rect2).has_point(c) and p.spec.z == Vector2.DOWN and p.spec.gs != db[1] and p.dash_t <= 0.0:
+			p.spec.forcar_inversao()
 	var k := lit_at(c)
 	if p.dash_t > 0.0 or main.transitioning or p.spec.transform_t > 0.0:
 		k = 0.0                                   # Atravessar: corpo de sombra, a luz não pega
@@ -408,6 +485,22 @@ func _draw() -> void:
 		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
 		for i in 4:
 			_tracejado(pts[i], pts[i + 1], Color(UmArt.BORDA, 0.35))
+	if frag_pos != Vector2.INF and not frag_roubado:
+		# esfera de silêncio com o fragmento 4 (provisório até a UM72)
+		draw_circle(frag_pos, 150.0, Color(0.85, 0.82, 0.95, 0.06))
+		draw_arc(frag_pos, 150.0, 0, TAU, 64, Color(0.9, 0.9, 1.0, 0.18), 2.0, true)
+		draw_circle(frag_pos, 22.0, Color(UmArt.UNIVERSO, 0.3))
+		draw_colored_polygon(PackedVector2Array([frag_pos + Vector2(0, -18), frag_pos + Vector2(12, 0), frag_pos + Vector2(0, 18),
+			frag_pos + Vector2(-12, 0)]), UmArt.UNIVERSO.lightened(0.35))
+	for db in dobras:
+		var r: Rect2 = db[0]
+		var up: bool = db[1] < 0.0
+		for i in 3:
+			var cx := r.position.x + r.size.x * (0.25 + 0.25 * i)
+			var cy := r.position.y + r.size.y * 0.5
+			var dy := 1.0 if up else -1.0          # a ponta da seta aponta para onde a gravidade vai puxar
+			draw_line(Vector2(cx, cy + 40.0 * dy), Vector2(cx, cy - 40.0 * dy), Color(UmArt.BORDA, 0.5), 3.0)
+			draw_colored_polygon(PackedVector2Array([Vector2(cx - 9, cy - 30.0 * dy), Vector2(cx + 9, cy - 30.0 * dy), Vector2(cx, cy - 46.0 * dy)]), Color(UmArt.BORDA, 0.6))
 	if eclipse_t > 0.0:
 		var a := clampf(eclipse_t, 0.0, 1.0)
 		draw_circle(eclipse_c, ECLIPSE_R, Color(UmArt.VAZIO[0], 0.28 * a))

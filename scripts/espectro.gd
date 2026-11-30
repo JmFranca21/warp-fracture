@@ -101,6 +101,15 @@ func invert() -> void:
 	Fx.burst(p.level.fx, c, Color(UmArt.BORDA, 0.6), 8, 140, 0.35, 0.04, 0)
 
 
+## Dobra do Eco (Coração de Umbra): o trecho inverte a gravidade de quem entra, sem gastar a inversão do ar.
+func forcar_inversao() -> void:
+	_set_gs(-gs, true)
+	p.velocity = side() * p.velocity.dot(side())
+	flip_t = 0.2
+	AudioMgr.sfx("inversao", Vector2.INF, -3.0, 0.05)
+	Fx.ring(p.level.fx, center(), Color(UmArt.MEMBRANA, 0.8), 40, 0.3, 3)
+
+
 func physics(dt: float) -> void:
 	t += dt
 	inv_cd -= dt

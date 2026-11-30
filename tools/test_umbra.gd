@@ -236,7 +236,7 @@ func _run() -> void:
 	# --- Rasga-Vão: desvia do bote e drena o corpo preso (3 toques)
 	var rasga: UmRasga = null
 	for e in get_nodes_in_group("enemies"):
-		if e is UmRasga and e.dir == Vector2.UP:
+		if e is UmRasga and e.dir == Vector2.UP and e.global_position.x < 7000.0:
 			rasga = e
 	await _place(Vector2(6560, 690))
 	_p().inv = 0.0
@@ -409,6 +409,49 @@ func _run() -> void:
 	await _wait(0.4)
 	_check(subiu and _p().global_position.x > 13620.0 and _p().hp == hp5,
 		"pula na laje e volta o tempo: chega à máquina sem levar o clarão (%s, hp %d)" % [_p().global_position.round(), _p().hp])
+
+	# --- Coração: a sombra se solta, o Eco foge com o fragmento; três alcances e o fragmento é do Daymon
+	var eco: UmEcoFuga = game.level.umbra.eco
+	_p().hp = _p().max_hp
+	await _place(Vector2(14650, -130))
+	_p().inv = 99.0
+	await _walk_to(14760.0, 1.0)
+	await _wait(0.3)
+	_check(eco.estado == "cena" and _p().controls_locked, "tocando o fragmento, a sombra se solta e vira o Eco")
+	await _wait(2.8)
+	_check(eco.estado == "foge" and game.level.umbra.frag_roubado and not _p().controls_locked, "o Eco foge com o fragmento")
+	var tc := 0.0
+	var membranas_ok := 0
+	Input.action_press("right")
+	while tc < 40.0 and not game.frags.has("umbra"):
+		await physics_frame
+		tc += 1.0 / 60.0
+		var p := _p()
+		if not is_instance_valid(p):
+			continue
+		p.inv = 99.0
+		for mm in game.level.umbra.membranas_eco:
+			var m: UmMembrana = mm[1]
+			if not m.oculta and absf(p.global_position.x + 30.0 - m.rect.position.x) < 12.0 and p.dash_t <= 0.0 and p.dash_cd <= 0.0:
+				Input.action_press("dash")
+				membranas_ok += 1
+		if Input.is_action_pressed("dash") and p.dash_t > 0.0:
+			Input.action_release("dash")
+		if eco.estado == "abre" and absf(eco.global_position.x - p.global_position.x) < 80.0:
+			Input.action_release("right")
+			if p.atk_cd <= 0.0 and p.is_on_floor():
+				p.facing = 1 if eco.global_position.x > p.global_position.x else -1
+				Input.action_press("attack")
+				await physics_frame
+				Input.action_release("attack")
+		elif eco.estado != "abre" or absf(eco.global_position.x - p.global_position.x) >= 80.0:
+			if not Input.is_action_pressed("right") and eco.global_position.x > p.global_position.x:
+				Input.action_press("right")
+	_release_all()
+	_check(eco.alcances == 3 and game.frags.has("umbra"), "três alcances no Eco e o fragmento 4 é recuperado (%.1f s, alcances %d)" % [tc, eco.alcances])
+	_check(membranas_ok >= 2, "o Eco fechou as Membranas e o Atravessar passou (%d)" % membranas_ok)
+	await _wait(3.5)
+	_check(game.level.return_rift != null, "a fenda de volta ao Hélix se abre")
 
 	# --- vazio: cair do fim da I1 volta ao ponto seguro com 1 de dano
 	await _place(Vector2(980, 690))
