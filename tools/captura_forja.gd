@@ -1,6 +1,7 @@
 extends SceneTree
 ## Forja-Mãe na Câmara, em quatro estados, com a câmera da luta (1280 × 720, zoom 0,85):
-## repouso, aviso (martelo esquerdo, lente e escotilhas), martelo preso (âncora ciano) e peito aberto.
+## repouso, aviso (martelo esquerdo, lente e escotilhas), feixe da lente, martelo preso (âncora ciano) e
+## peito aberto.
 ## Para comparar com colaboracao/entregas/DF100/DF100_montagem_v3.png e _aviso_v3.png.
 ## uso: xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path . \
 ##        --script res://tools/captura_forja.gd -- out=/pasta [hb=1]   (hb=1: desenha as áreas de dano)
@@ -91,12 +92,25 @@ func _run() -> void:
 	f.lens.texture = DFArt.cell("DF101", 1)
 	for h in f.hatches:
 		h.texture = DFArt.cell("DF107", 1)
-		h.modulate = Color(1.0, 0.45, 0.35)
-	await ticks(2)
+	# aviso das escotilhas como no jogo: fase 2, a 0,75 s de abrir (escotilhas no vermelho mais forte)
+	f.phase = 2
+	f.drones_t = 0.80
+	await ticks(3)
 	await shot("forja_2_aviso")
+	f.phase = 1
+	f.drones_t = 10.0
 	for h in f.hatches:
 		h.texture = DFArt.cell("DF107", 0)
 		h.modulate = Color.WHITE
+	# feixe da lente varrendo o chão (segmentos da DF110)
+	f.act = "beam"
+	f.beam_warn = 0.0
+	f.beam_x = 7560.0
+	await ticks(2)
+	await shot("forja_5_feixe")
+	f.beam_x = -1.0
+	f.act = ""
+	await ticks(1)
 	# martelo preso no chão, com a âncora acesa
 	a0.state = "stuck"
 	a0.jy = Forja.SLAM_Y

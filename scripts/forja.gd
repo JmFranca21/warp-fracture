@@ -41,6 +41,10 @@ var lens: Sprite2D
 var chest: Sprite2D
 var grate: AnimatedSprite2D
 var hatches: Array = []
+var hatch_glows: Array = []      # brilho vermelho atrás das escotilhas durante o aviso
+var grate_glow: Sprite2D         # brilho âmbar que pulsa com o fogo da grade
+var beam_node: Node2D            # feixe da lente com os segmentos da DF110 (faixa de cima)
+var beam_tex: Array = []
 var arms: Array = []               # [Arm, Arm]
 var chest_core: Core
 var grate_area: Core
@@ -238,6 +242,11 @@ func _ready() -> void:
 		hs.z_index = -8
 		add_child(hs)
 		hatches.append(hs)
+		var hg := Art.glow(Color(1.0, 0.18, 0.12, 0.0), 70.0)
+		hg.position = hp_
+		hg.z_index = -6     # na frente do corpo (DF100, z −7): é luz aditiva
+		add_child(hg)
+		hatch_glows.append(hg)
 	var gf := SpriteFrames.new()
 	DFArt.add_anim(gf, "fogo", "DF108", range(6), 9.0, true)
 	DFArt.add_anim(gf, "aberta", "DF108", [6], 1.0, false)
@@ -249,6 +258,12 @@ func _ready() -> void:
 	grate.z_index = -8
 	add_child(grate)
 	grate.play("fogo")
+	# a DF108 v3 quase não pulsa (quadros 1/2/6 e 3/4/5 quase iguais): um brilho âmbar acompanha o
+	# quadro do fogo, mais forte no 4, para o fogo respirar (revisão, 30/11/2026)
+	grate_glow = Art.glow(Color(0.94, 0.67, 0.33, 0.0), 120.0)
+	grate_glow.position = GRATE + Vector2(0, 4)
+	grate_glow.z_index = -6
+	add_child(grate_glow)
 	body = DFArt.sprite("DF100", Vector2(1024, 2008))
 	body.position = BASE
 	body.z_index = -7
@@ -338,10 +353,19 @@ func _physics_process(dt: float) -> void:
 	_update_vents(dt, p)
 	_update_arms(dt, p)
 	_update_beam(dt, p)
+	_update_beam_sprites()
 	_update_drones(dt)
 	grate_area.set_on(grate_open > 0.0)
 	if grate_open <= 0.0 and grate.animation == "aberta":
 		grate.play("fogo")
+	if grate_glow != null:
+		var w := 0.0
+		match grate.animation:
+			"fogo":
+				w = [0.35, 0.55, 0.8, 1.0, 0.7, 0.5][grate.frame % 6]
+			"aberta":
+				w = 1.0
+		grate_glow.modulate.a = lerpf(grate_glow.modulate.a, 0.55 * w, minf(1.0, dt * 14.0))
 	chest_core.set_on(phase == 3 and chest_open > 0.0)
 	if phase == 3:
 		chest.texture = DFArt.cell("DF102", (1 if hp > 4 else 2) if chest_open > 0.0 else 0)
@@ -569,16 +593,23 @@ func _update_beam(dt: float, p: Player) -> void:
 # ---------------------------------------------------------------- drones (fase 2)
 func _update_drones(dt: float) -> void:
 	if phase != 2:
+		for g in hatch_glows:
+			g.modulate.a = 0.0
 		return
 	drones = drones.filter(func(d): return is_instance_valid(d) and not d.dead)
 	drones_t -= dt
 	if drones_t <= 1.0 and drones_t + dt > 1.0 and drones.size() < 2:
 		for h in hatches:
 			h.texture = DFArt.cell("DF107", 1)
-			# paliativo mantido: a luz vermelha do aviso existe na DF107 v3, mas mede ~4 px no jogo (q2 ≈ q1,
-			# diferença média 0,08 nível); a tinta deixa o aviso legível. Pedido REV-03.
-			h.modulate = Color(1.0, 0.45, 0.35)
 		AudioMgr.sfx("alarme", HATCH[0], -8.0, 0.0)
+	# aviso: a luz vermelha da DF107 v3 mede ~4 px no jogo. As escotilhas piscam em vermelho (4 vezes no
+	# segundo do aviso) e um brilho vermelho acende atrás delas; tudo some quando abrem.
+	var avisando := drones_t > 0.0 and drones_t <= 1.0 and drones.size() < 2
+	var pisca := 0.5 + 0.5 * cos((1.0 - drones_t) * TAU * 4.0) if avisando else 0.0
+	for i in hatches.size():
+		if avisando:
+			hatches[i].modulate = Color.WHITE.lerp(Color(1.0, 0.35, 0.28), pisca)
+		hatch_glows[i].modulate.a = 0.75 * pisca
 	if drones_t <= 0.0:
 		drones_t = 10.0
 		if drones.size() >= 2:
@@ -713,10 +744,13 @@ func _set_defeated(animated: bool) -> void:
 	phase = 4
 	act = ""
 	beam_x = -1.0
+	_update_beam_sprites()
 	belt_on = 0.0
 	belt_warn = 0.0
 	lens.texture = DFArt.cell("DF101", 3)
 	grate.play("fria")
+	if grate_glow != null:
+		grate_glow.modulate.a = 0.0
 	chest.texture = DFArt.cell("DF102", 1)
 	for a: Arm in arms:
 		a.state = "broken"
@@ -800,10 +834,49 @@ func _draw() -> void:
 		var sx := lerpf(ROOM_X.y - 30.0, ROOM_X.x + 30.0, 1.0 - beam_warn)
 		draw_line(LENS, Vector2(sx, FLOOR_Y - 20.0), Color(1.0, 0.25, 0.2, 0.55), 1.5, true)
 	if beam_x > 0.0:
-		var a := LENS
-		var b := Vector2(beam_x, FLOOR_Y - 20.0)
-		draw_line(a, b, Color(1.0, 0.35, 0.25, 0.35), 14.0, true)
-		draw_line(a, b, Color(1.0, 0.8, 0.6, 0.95), 4.0, true)
+		# halo largo por baixo dos segmentos da DF110 (o desenho do feixe vem de _update_beam_sprites)
+		draw_line(LENS, Vector2(beam_x, FLOOR_Y - 20.0), Color(1.0, 0.35, 0.25, 0.22), 22.0, true)
 	# fragmento visível pelo peito aberto
 	if chest_open > 0.0:
 		draw_circle(CHEST, 26.0 + 3.0 * sin(t * 8.0), Color(0.55, 1.0, 0.95, 0.22))
+
+
+## Feixe da lente com a arte da DF110 v3: os 4 segmentos repetíveis (faixa de cima, eixo em y 128 da célula)
+## em fila da lente até o ponto varrido no chão, girados na direção do feixe e com escala uniforme; o último
+## é recortado no comprimento exato. Cada segmento começa num quadro diferente da animação (20 qps).
+func _update_beam_sprites() -> void:
+	if beam_node == null:
+		beam_node = Node2D.new()
+		add_child(beam_node)
+		for i in 4:
+			beam_tex.append(DFArt.strip("DF110", 0, i))
+	for c in beam_node.get_children():
+		c.visible = false
+	if beam_x <= 0.0:
+		return
+	var a := LENS
+	var d := Vector2(beam_x, FLOOR_Y - 20.0) - a
+	var comp := d.length()
+	var seg := 256.0 * DFArt.K                  # px do mundo por segmento
+	var n := int(ceil(comp / seg))
+	while beam_node.get_child_count() < n:
+		var s := Sprite2D.new()
+		s.centered = false
+		s.scale = Vector2.ONE * DFArt.NODE
+		beam_node.add_child(s)
+	var f := int(t * 20.0)
+	for i in n:
+		var s: Sprite2D = beam_node.get_child(i)
+		var base: AtlasTexture = beam_tex[(f + i) % 4]
+		var resto := minf(seg, comp - i * seg)
+		if resto < seg - 0.5:
+			var at := AtlasTexture.new()
+			at.atlas = base.atlas
+			at.region = Rect2(base.region.position, Vector2(base.region.size.x * resto / seg, base.region.size.y))
+			s.texture = at
+		else:
+			s.texture = base
+		s.offset = Vector2(0, -base.region.size.y / 2.0)
+		s.rotation = d.angle()
+		s.position = a + d.normalized() * (i * seg)
+		s.visible = true
