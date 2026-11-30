@@ -275,7 +275,9 @@ func _draw_abilities(p: Player) -> void:
 			"chute":
 				draw_arc(mc, 8.0, 0.4, TAU - 0.4, 18, col, 2.5, true)
 				draw_colored_polygon(PackedVector2Array([mc + Vector2(8, -6), mc + Vector2(12, 1), mc + Vector2(4, 0)]), col)
-		Art.text(self, mc + Vector2(18, 5), "%s  %s" % [r[0], r[1]], 13, Color(0.8, 0.9, 1.0, 0.95) if on else Color(0.6, 0.66, 0.72, 0.7))
+		# contorno escuro: sem ele o texto sumia contra o céu claro e a areia do Deserto
+		Art.text(self, mc + Vector2(18, 5), "%s  %s" % [r[0], r[1]], 13, Color(0.85, 0.94, 1.0, 1.0) if on else Color(0.62, 0.68, 0.74, 0.9),
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 4, Color(0.02, 0.03, 0.06, 0.85))
 		y += 30.0
 
 

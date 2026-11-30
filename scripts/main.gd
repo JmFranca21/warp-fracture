@@ -53,7 +53,37 @@ var auto_t := 0.0
 var _auto_pressed := {}
 
 
+## Sair do jogo (menu ou X da janela): para a música e os efeitos, espera o servidor de áudio soltar o
+## que estava tocando e só então fecha. Fechar com a música do menu tocando deixava a mensagem
+## "2 resources still in use at exit" (menu.ogg e o OggPacketSequence dela) no console.
+func quit_game() -> void:
+	if AudioMgr.inst != null:
+		AudioMgr.inst.shutdown()
+	for i in 3:
+		await get_tree().process_frame
+	get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+
+## Ao fechar o jogo, solta as texturas e materiais guardados em variáveis estáticas (brilho, caches de
+## arte). Sem isso o Godot avisava "2 resources still in use at exit" (Art._glow e Art._add).
+func _exit_tree() -> void:
+	Art._glow = null
+	Art._add = null
+	EnergyField._cache.clear()
+	FxAnim._cache.clear()
+	DFArt._cache.clear()
+	NvArt._cache.clear()
+	Props._cache.clear()
+	LevelData._cache.clear()
+
+
 func _ready() -> void:
+	get_tree().auto_accept_quit = false      # o X da janela passa por quit_game()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	randomize()
 	_setup_input()
@@ -270,8 +300,7 @@ func _on_menu(action: String) -> void:
 		"continue":
 			start_game(true)
 		"quit":
-			AudioMgr.inst.shutdown()
-			get_tree().quit()
+			quit_game()
 
 
 var paused_for_logs := false
@@ -928,5 +957,4 @@ func _auto_process(delta: float) -> void:
 		if auto.has("shot"):
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(String(auto["shot"]))
-		AudioMgr.inst.shutdown()
-		get_tree().quit()
+		quit_game()
