@@ -190,7 +190,7 @@ L1.append(ficha("UM00", "Prancha de referência do universo: Umbra", UNIV_UMBRA,
 ], MED_CEN))
 
 L1.append(ficha("UM01", "Ficha de personagem: o Espectro (forma de Daymon em Umbra)", UNIV_UMBRA, PAL_UMBRA, [
-    "> Depende da UM00 aprovada e da decisão D09 (manto com capuz, sem pernas).",
+    "> Depende da UM00 aprovada. Decisão D09 (30/11/2026): manto com capuz, sem pernas.",
     "",
     "**Conceito:** em Umbra, o corpo de Daymon vira sombra. O Espectro é um **manto com capuz, sem pernas**, flutuando um palmo acima do "
     "chão; a barra do manto se desfaz em **três pontas** que balançam. Tem **duas mãos longas e finas** saindo das mangas (o Toque "
@@ -259,8 +259,8 @@ L1.append(ficha("UM02", "Ficha de inimigos: Sombra Imitadora, Olho Farol e Rasga
 ], MED_INI))
 
 L1.append(ficha("UM03", "Ficha do chefe final: o Eco (base, quatro formas e colosso)", UNIV_FINAL, PAL_FINAL, [
-    "> Depende da UM01 aprovada e da decisão D13 (rachadura magenta). Atualiza o Eco da A0 para a luta final; a A0 continua valendo "
-    "para o Hélix.",
+    "> Depende da UM01 aprovada. Decisão D13 (30/11/2026): rachadura magenta. Atualiza o Eco da A0 para a luta final; a A0 "
+    "continua valendo para o Hélix.",
     "",
     "**Conceito:** o Eco é a cópia da mente de Daymon que ficou presa em Umbra na explosão. No final, ele absorveu a energia dos "
     "quatro fragmentos e **copia as formas de Daymon**. Toda forma do Eco é a forma de Daymon **\"errada\"**: a mesma silhueta, a "
@@ -378,8 +378,8 @@ L2.append(prod("UM10", "Espectro: folhas de movimento", UNIV_UMBRA, PAL_UMBRA, U
 }, prancha="UM00"))
 L2.append(prod("UM11", "Espectro: Toque Drenante e Eclipse", UNIV_UMBRA, PAL_UMBRA, U1, {
     "arquivos": "`UM11_toque.png`, `UM11_eclipse.png`",
-    "finalidade": "o ataque (Toque Drenante, alcance 70 px de jogo, 0,25 s) e a habilidade segurada (Eclipse, apaga as luzes num raio "
-                  "de 360 px por 4 s).",
+    "finalidade": "o ataque (Toque Drenante, alcance 70 px de jogo, 0,25 s) e o Eclipse (tecla F: apaga as luzes num raio de 360 px "
+                  "por 4 s).",
     "escala": ESCALA_ESP + "; a mão esticada alcança ~300 px à frente do apoio na escala D (70 px de jogo)",
     "ancora": ANCORA_ESP,
     "quadros": "toque 6 (quadro 3 = acerto: a mão no ponto mais longe; quadros 4–6: fios finos voltam para a mão) · eclipse 8 "
@@ -786,7 +786,7 @@ def tabela(lst):
 CAB1 = f"""# Pedido UM (lote 1): fichas e pranchas de Umbra e da final
 
 **Lote 1: fichas de referência.** Fase 4 (Umbra) e final (Câmara Central), [roteiro]({ROTEIRO}).
-**Estado:** UM00 ABERTO. UM04 e UM05 depois da UM00. UM01 depois da UM00 e da decisão D09. UM02 depois da UM01. UM03 depois da UM01 e da D13.
+**Estado:** UM00 ABERTO. UM04, UM05 e UM01 depois da UM00. UM02 e UM03 depois da UM01. (Decisões D09–D14 tomadas em 30/11/2026.)
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 **Diretrizes obrigatórias:** DA-01, DA-02, DA-03 e DA-04, que prevalecem sobre este pedido.
 
@@ -803,7 +803,7 @@ CAB2 = f"""# Pedido UM (lote 2): produção de Umbra
 **Estado:** SUSPENSO até as fichas UM00–UM02 e UM04 serem aprovadas. Cada pedido diz qual ficha usa.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 
-A fase vai rodar primeiro com **placeholders** desenhados por código (como Nivária). Ordem sugerida: **cenário primeiro** (UM55 → UM50 → UM51 → UM53 → UM52 → UM54 → UM56 → UM57 → UM58 → UM59), depois o Espectro (UM10 → UM11 → UM12 → UM14 → UM13), as superfícies especiais (UM60 → UM61 → UM62 → UM63), os inimigos (UM30 → UM31 → UM32), os objetos (UM70 → UM71 → UM72) e o glifo (UM90). **Os pedidos de cenário seguem a DA-03** e cada entrega traz a prancha de cena ao lado do Laboratório e de Verdâmia.
+A fase já roda com **placeholders** desenhados por código (menu → "Prévia: Umbra"): compare cada entrega com o que está no jogo. Ordem sugerida: **cenário primeiro** (UM55 → UM50 → UM51 → UM53 → UM52 → UM54 → UM56 → UM57 → UM58 → UM59), depois o Espectro (UM10 → UM11 → UM12 → UM14 → UM13), as superfícies especiais (UM60 → UM61 → UM62 → UM63), os inimigos (UM30 → UM31 → UM32), os objetos (UM70 → UM71 → UM72) e o glifo (UM90). **Os pedidos de cenário seguem a DA-03** e cada entrega traz a prancha de cena ao lado do Laboratório e de Verdâmia.
 
 Cada bloco é um prompt completo. Copie **um por vez** e mande o seguinte só depois de aprovar o anterior.
 

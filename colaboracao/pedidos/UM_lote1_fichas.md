@@ -1,7 +1,7 @@
 # Pedido UM (lote 1): fichas e pranchas de Umbra e da final
 
 **Lote 1: fichas de referência.** Fase 4 (Umbra) e final (Câmara Central), [roteiro](../../docs/fases/umbra_final/roteiro_fase4_e_final.md).
-**Estado:** UM00 ABERTO. UM04 e UM05 depois da UM00. UM01 depois da UM00 e da decisão D09. UM02 depois da UM01. UM03 depois da UM01 e da D13.
+**Estado:** UM00 ABERTO. UM04, UM05 e UM01 depois da UM00. UM02 e UM03 depois da UM01. (Decisões D09–D14 tomadas em 30/11/2026.)
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · 30/11/2026
 **Diretrizes obrigatórias:** DA-01, DA-02, DA-03 e DA-04, que prevalecem sobre este pedido.
 
@@ -77,7 +77,7 @@ Régua DA-02 (resumo):
 
 Paleta-base proposta para Umbra (ajuste na UM00 e use a aprovada depois): vazio #07060F → #120E24; névoa #2A1B4D; rocha-vazio #1A1730 / #2C2650 / #4A3F7A; **borda das superfícies onde se pousa** violeta-claro #B98CFF (fina, em toda superfície jogável: é como o jogador sabe onde pisar); tecido do vazio (Pontes de Sombra) #1C1538 com trama #3B2B70; membrana #8B5CF6 translúcida; **luz estrangeira (perigo do universo)** branco-dourado #FFE9A8 com halo #FFD27A; destroços do Hélix congelados no azul-aço do laboratório, dessaturados (#3A4A5E, #5B6B80) com bordas de luz parada #9FD8FF; **cor do universo no portal** violeta #9D6BFF; perigo dos inimigos **vermelho #E0303A**; marca do Traje Âncora **ciano #39E6FF** (só no Daymon e no Espectro).
 
-> Depende da UM00 aprovada e da decisão D09 (manto com capuz, sem pernas).
+> Depende da UM00 aprovada. Decisão D09 (30/11/2026): manto com capuz, sem pernas.
 
 **Conceito:** em Umbra, o corpo de Daymon vira sombra. O Espectro é um **manto com capuz, sem pernas**, flutuando um palmo acima do chão; a barra do manto se desfaz em **três pontas** que balançam. Tem **duas mãos longas e finas** saindo das mangas (o Toque Drenante). Dentro do capuz, só os **olhos ovais ciano** do Daymon (os mesmos da ficha oficial). As **faixas ciano #39E6FF** do Traje Âncora viram **costuras** que atravessam o manto (regra do GDD: em toda forma, a marca ciano fica visível). Ele **não pode parecer o Eco**: o Eco é um Daymon humanoide inteiro, roxo-grafite; o Espectro é um manto azul-noite sem pernas.
 
@@ -155,7 +155,7 @@ Régua DA-02 (resumo):
 
 Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
 
-> Depende da UM01 aprovada e da decisão D13 (rachadura magenta). Atualiza o Eco da A0 para a luta final; a A0 continua valendo para o Hélix.
+> Depende da UM01 aprovada. Decisão D13 (30/11/2026): rachadura magenta. Atualiza o Eco da A0 para a luta final; a A0 continua valendo para o Hélix.
 
 **Conceito:** o Eco é a cópia da mente de Daymon que ficou presa em Umbra na explosão. No final, ele absorveu a energia dos quatro fragmentos e **copia as formas de Daymon**. Toda forma do Eco é a forma de Daymon **"errada"**: a mesma silhueta, a paleta roxo-grafite da A0 e a **rachadura magenta** no lugar da marca ciano. A inquietação vem do rosto, da postura e da cor, **não de uma mudança de estilo** (regra da A0).
 

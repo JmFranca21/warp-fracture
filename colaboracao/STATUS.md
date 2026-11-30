@@ -213,14 +213,14 @@ Pedido: [REV_pedidos_de_arte.md](pedidos/REV_pedidos_de_arte.md). Saíram da rev
 
 ## Fase 4 e final: Umbra e Câmara Central (proposta de 30/11/2026)
 
-Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_final.md). Pedidos gerados por `tools/gen_pedidos_umbra_final.py`. Decisões D09–D14 pendentes com o João; nada aqui mexe em Nivária.
+Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_final.md). Pedidos gerados por `tools/gen_pedidos_umbra_final.py`. Decisões D09–D14 tomadas em 30/11/2026; nada aqui mexe em Nivária.
 
 | ID | O que é | Estado | Pedido | Entrega | Revisão |
 |---|---|---|---|---|---|
 | UM00 | Prancha de referência de Umbra | ABERTO | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
-| UM01 | Ficha do Espectro | SUSPENSO (UM00 e D09) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
+| UM01 | Ficha do Espectro | SUSPENSO (UM00; D09 decidida) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM02 | Ficha dos inimigos de Umbra | SUSPENSO (UM01) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
-| UM03 | Ficha do Eco final (base, quatro formas e colosso) | SUSPENSO (UM01 e D13) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
+| UM03 | Ficha do Eco final (base, quatro formas e colosso) | SUSPENSO (UM01; D13 decidida) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM04 | Prancha de objetos, perigos e coletáveis de Umbra | SUSPENSO (UM00) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM05 | Prancha da Câmara Central | SUSPENSO (UM00) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM10–UM90 | Produção de Umbra (26 pedidos) | SUSPENSO (fichas) | [UM lote 2](pedidos/UM_lote2_producao.md) | — | — |

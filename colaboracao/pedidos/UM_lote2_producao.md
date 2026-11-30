@@ -4,7 +4,7 @@
 **Estado:** SUSPENSO até as fichas UM00–UM02 e UM04 serem aprovadas. Cada pedido diz qual ficha usa.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · 30/11/2026
 
-A fase vai rodar primeiro com **placeholders** desenhados por código (como Nivária). Ordem sugerida: **cenário primeiro** (UM55 → UM50 → UM51 → UM53 → UM52 → UM54 → UM56 → UM57 → UM58 → UM59), depois o Espectro (UM10 → UM11 → UM12 → UM14 → UM13), as superfícies especiais (UM60 → UM61 → UM62 → UM63), os inimigos (UM30 → UM31 → UM32), os objetos (UM70 → UM71 → UM72) e o glifo (UM90). **Os pedidos de cenário seguem a DA-03** e cada entrega traz a prancha de cena ao lado do Laboratório e de Verdâmia.
+A fase já roda com **placeholders** desenhados por código (menu → "Prévia: Umbra"): compare cada entrega com o que está no jogo. Ordem sugerida: **cenário primeiro** (UM55 → UM50 → UM51 → UM53 → UM52 → UM54 → UM56 → UM57 → UM58 → UM59), depois o Espectro (UM10 → UM11 → UM12 → UM14 → UM13), as superfícies especiais (UM60 → UM61 → UM62 → UM63), os inimigos (UM30 → UM31 → UM32), os objetos (UM70 → UM71 → UM72) e o glifo (UM90). **Os pedidos de cenário seguem a DA-03** e cada entrega traz a prancha de cena ao lado do Laboratório e de Verdâmia.
 
 Cada bloco é um prompt completo. Copie **um por vez** e mande o seguinte só depois de aprovar o anterior.
 
@@ -95,7 +95,7 @@ Paleta-base proposta para Umbra (ajuste na UM00 e use a aprovada depois): vazio 
 
 - **ID:** UM11
 - **Arquivo(s):** `UM11_toque.png`, `UM11_eclipse.png`
-- **Finalidade no jogo:** o ataque (Toque Drenante, alcance 70 px de jogo, 0,25 s) e a habilidade segurada (Eclipse, apaga as luzes num raio de 360 px por 4 s).
+- **Finalidade no jogo:** o ataque (Toque Drenante, alcance 70 px de jogo, 0,25 s) e o Eclipse (tecla F: apaga as luzes num raio de 360 px por 4 s).
 - **Ficha aprovada de referência:** UM01 aprovada (`colaboracao/entregas/UM01/`)
 - **Escala:** D = 400 px; o Espectro com ~0,85 D (340 px) do capuz à ponta do manto, como na UM01; no jogo ~77 px (fator 0,2275, uniforme); a mão esticada alcança ~300 px à frente do apoio na escala D (70 px de jogo)
 - **Orientação:** de perfil, olhando para a **direita** (o jogo espelha)

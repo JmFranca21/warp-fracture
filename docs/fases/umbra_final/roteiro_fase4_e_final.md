@@ -1,6 +1,6 @@
 # Fase 4 e final: Umbra e Câmara Central (roteiro completo)
 
-**Estado:** PROPOSTA (30/11/2026), aguardando as decisões D09–D14 do João.
+**Estado:** EM PRODUÇÃO. Decisões D09–D14 tomadas em 30/11/2026 (o João deu liberdade ao Claude para decidir; seção 14). Prévia jogável da Zona A e do começo da Zona B no menu ("Prévia: Umbra").
 **Autor:** Claude (design e desenvolvimento).
 **Branch:** `dev/fase-final`. Nada aqui altera Nivária: a fase 3 continua com o Caio (`dev/neve-fase`), e esta proposta só depende de ela entregar o **3º fragmento**.
 **Diretrizes de arte:** DA-01, DA-02, DA-03 e DA-04 (`colaboracao/entregas/00_padrao_visual/`), que prevalecem sobre qualquer pedido.
@@ -95,9 +95,9 @@ As teclas são as mesmas do jogo (GDD, pág. 3). Física pensada sobre a do huma
 | Mover | A / D | 300 px/s, aceleração macia (flutua) |
 | Pular | Espaço | Altura ≈170 px; gravidade 1.400 px/s²; queda máxima 600 px/s. **Segurar no ar = planar** (queda limitada a 200 px/s) |
 | Atacar | J / clique | **Toque Drenante**: alcance 70 px, 0,25 s. 1 de dano; o alvo drenado devolve +1/6 de energia. Numa **Lâmpada de Fase**, apaga a luz por 6 s |
-| Habilidade | K / clique direito | **Toque curto = Inversão** (sem custo de energia; regra do universo): a gravidade troca de sinal em 0,12 s, a velocidade vertical zera e o horizontal é mantido. Uma inversão no ar; recarrega ao tocar chão ou teto. **Segurar 0,5 s = Eclipse** (1/3 de energia): por 4 s, toda luz num raio de 360 px se apaga e os Olhos Farol fecham |
+| Habilidade | K / clique direito | **Inversão** (sem custo de energia; regra do universo): a gravidade troca de sinal na hora, a velocidade vertical zera e a horizontal é mantida. Uma inversão no ar; recarrega ao tocar chão ou teto |
 | Esquiva | Shift / L | **Atravessar**: 0,18 s, 300 px, invulnerável à luz e aos golpes; passa pelas **Membranas** (paredes finas de fratura, com trama violeta) |
-| Arpão | F | Não existe no Espectro (ele não tem braço). Os "ganchos" de Umbra são as superfícies: a Inversão substitui o Arpão |
+| Arpão | F | O Espectro não tem braço nem Arpão: a tecla vira o **Eclipse** (1/3 de energia): por 4 s, nenhum ponto a até 360 px de onde foi lançado conta como iluminado (Lâmpadas, Faróis e Olhos), e as Pontes de Sombra ficam inteiras ali. Antes era "segurar K"; separar em outra tecla deixa a Inversão instantânea |
 | Interagir | E | Terminais, Relógios, Espelhos, Lanternas Negras |
 
 ### 3.3 Regra do universo: Exposição
@@ -204,7 +204,7 @@ Inimigos: 2 Rasga-Vão (na perseguição, saindo das paredes); 4 Lanternas no to
 | Inimigo | Tamanho (DA-02) | Comportamento | Como vencer | Onde |
 | --- | --- | --- | --- | --- |
 | **Sombra Imitadora** | 0,85 D (silhueta do Espectro, sem as faixas ciano, olhos vermelhos) | Repete o percurso do jogador com **1 s de atraso**, inclusive Inversões. Encostar dá 1 de dano. **Imune ao Toque Drenante na sombra**; na luz, se desfaz em 0,6 s | Atravessar uma área iluminada para que ela venha atrás e se desfaça, ou fazer uma luz pegá-la (Lâmpada que volta a acender, Relógio do Instante). No escuro ela é imune: só a luz a vence | A (2), B (1), C (2) |
-| **Olho Farol** | voador, L ≥ 0,70 D | Um olho de pedra com pálpebra que flutua e varre um cone de luz (90°, 300 px) de um lado para o outro (3 s). Ao ver o Espectro, para o cone sobre ele por 1,5 s (Exposição rápida). O foco vermelho é a pupila | Chegar por trás ou pelo teto (Inversão) e drenar: 2 toques. O Eclipse fecha a pálpebra por 4 s | A (1), B (2), C (1) |
+| **Olho Farol** | voador, L ≥ 0,70 D | Um olho de pedra com pálpebra que flutua e varre um cone de luz (50° de abertura, 300 px), que vai e volta 40° para cada lado em 6 s. Ao ver o Espectro, para o cone sobre ele por 1,5 s (Exposição rápida). O foco vermelho é a pupila | Chegar por trás ou pelo teto (Inversão) e drenar: 2 toques. O Eclipse fecha a pálpebra por 4 s | A (1), B (2), C (1) |
 | **Rasga-Vão** | corpo 1,0 D de comprimento (enguia de vazio) | Vive dentro dos Rasgos (M10). Quando o Espectro passa na frente, o rasgo brilha 0,6 s e ele dá um bote em linha reta de 260 px; depois fica **preso 1 s** no fim do bote | Esquivar o bote (Atravessar) e drenar enquanto ele está preso: 3 toques | B (2), D (2) |
 
 O comportamento da Sombra Imitadora é a base do Ato I do chefe: o jogador chega à luta final já sabendo que "o que copia pode ser enganado".
@@ -412,6 +412,8 @@ Exposição (fumaça, 3 estágios) · Toque Drenante (fios) · Eclipse (onda esc
 
 ## 12. Implementação (fica comigo, com arte provisória por código até a arte chegar)
 
+**Feito em 30/11/2026 (prévia jogável, menu → "Prévia: Umbra"):** etapas 1, 2 e 3 completas e a etapa 4 em parte (a Zona A inteira e o Jardim até a Ponte de Sombra). Arquivos: `scripts/umbra.gd` (layout, Exposição, Eclipse, ilhas), `espectro.gd` (forma), `um_lampada.gd`, `um_farol.gd`, `um_ponte.gd`, `um_membrana.gd`, `um_lanterna.gd`, `um_sombra.gd`, `um_olho.gd`, `um_fundo.gd` e `um_art.gd` (desenhos provisórios); sons e trilha em `tools/gen_audio.py --so-umbra`; teste `tools/test_umbra.gd` (28 verificações por input real) e capturas em `tools/captura_umbra.gd`. Falta: Espelhos de Fase, Salão Torto (Correntes laterais), Rasga-Vão, Zonas C e D, e a final.
+
 | Etapa | Conteúdo | Teste novo |
 | --- | --- | --- |
 | 1 | Destino Umbra no Arco (calibração invertida), save com o 4º fragmento, atalho de depuração para começar com 3 fragmentos (enquanto Nivária não chega) | `test_portal` ampliado |
@@ -443,7 +445,7 @@ Prefixos novos, sem colisão com os do `STATUS.md`: **UM** (Umbra), **EC** (Eco 
 
 | Lote | Peças | Começa quando |
 | --- | --- | --- |
-| **1. Fichas** | UM00 prancha de Umbra · UM01 ficha do Espectro · UM02 ficha dos inimigos · UM03 ficha do Eco final (base + 4 formas + colosso) · UM04 prancha de objetos, perigos e coletáveis · UM05 prancha da Câmara Central | UM00 já; UM04 e UM05 depois da UM00; UM01 depois da D09; UM02 depois da UM01; UM03 depois da D13 |
+| **1. Fichas** | UM00 prancha de Umbra · UM01 ficha do Espectro · UM02 ficha dos inimigos · UM03 ficha do Eco final (base + 4 formas + colosso) · UM04 prancha de objetos, perigos e coletáveis · UM05 prancha da Câmara Central | UM00 já; UM04, UM05 e UM01 depois da UM00; UM02 e UM03 depois da UM01 |
 | **2. Produção de Umbra** | Espectro (UM10–UM14), inimigos (UM30–UM32), cenário (UM50–UM63), objetos (UM70–UM72), glifo e ícone (UM90) | a ficha correspondente aprovada |
 | **3. Final** | Eco (EC100–EC107), Câmara Central (CC50–CC55), Daymon das cenas (CC60), cenas-chave (CC70–CC72) | UM03 e UM05 aprovadas |
 
@@ -451,12 +453,16 @@ Como nas fases anteriores, os prompts de produção pedem as **âncoras, cotas e
 
 ---
 
-## 14. Decisões para o João
+## 14. Decisões
 
 | # | Decisão | Recomendação |
 | --- | --- | --- |
+Em 30/11/2026 o João deu liberdade ao Claude para decidir. Ficaram as recomendações, com um ajuste de controle (Eclipse no F).
+
+| # | Decisão | Decidido |
+| --- | --- | --- |
 | D09 | Visual do Espectro | **Manto com capuz, sem pernas**, azul-noite, faixas ciano como costuras (3.1), para não se confundir com o Eco |
-| D10 | Estrutura | **Umbra (fragmento 4) + Câmara Central como a fase final contínua**, liberada só com os quatro fragmentos |
+| D10 | Estrutura | **Umbra (fragmento 4) + Câmara Central como a fase final contínua**, liberada só com os quatro fragmentos. Enquanto Nivária não liga a campanha, o menu tem a **Prévia: Umbra** (não lê nem grava o save) |
 | D11 | Seletor de Dobra na luta final | **Sim, com as cinco formas**. É o "cinco jogos em um" do GDD virando mecânica |
 | D12 | Desfecho | **O Eco é a cópia de Daymon do espelho neural; Daymon o reabsorve no traje** (o GDD diz que Daymon "inverte a máquina e fecha os portais"; isso continua igual, só ganha o motivo) |
 | D13 | Cor do Eco no final | **Rachadura magenta #C04BFF** depois que ele absorve os fragmentos, para o jogador (ciano) nunca confundir os dois no Ato I |
