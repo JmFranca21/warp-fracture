@@ -75,7 +75,7 @@ func _physics_process(dt: float) -> void:
 func drenar(pl) -> void:
 	if umbra.lit_at(center()) > 0.0:
 		die()
-		pl.on_hit_enemy(Vector2(pl.facing, 0))
+		pl.spec.drain_hit()
 		return
 	if _imune_t <= 0.0:
 		_imune_t = 0.6

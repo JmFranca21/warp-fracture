@@ -20,7 +20,10 @@ const H := 56.0                 # altura da caixa do corpo
 const MEMB_LAYER := 512
 
 var p: Player
-var gs := 1.0                   # 1 = gravidade para baixo; -1 = invertida
+var gs := 1.0                   # 1 = gravidade da zona; -1 = invertida (Inversão)
+var z := Vector2.DOWN           # "para baixo" da zona: para baixo, ou para o lado nas Correntes laterais (M6)
+var down := Vector2.DOWN        # para onde o Espectro cai agora (z × gs)
+var flip_ctrl := 1.0            # -1 logo depois de uma Corrente girar a tela ao contrário, até soltar a direção
 var inv_air := 1                # inversões disponíveis no ar
 var inv_cd := 0.0
 var flip_t := 0.0               # animação do giro da inversão
@@ -38,7 +41,17 @@ func _ready() -> void:
 
 ## Centro do corpo (ponto usado para luz, golpes e câmera).
 func center() -> Vector2:
-	return p.global_position + Vector2(0, -H * 0.5 * gs)
+	return p.global_position - down * H * 0.5
+
+
+## Direção "para a direita" na tela: o A / D andam por ela. Depende só da zona (a Inversão não troca os lados).
+func side() -> Vector2:
+	return Vector2(z.y, -z.x)
+
+
+## Rotação da câmera para a zona: o "para baixo" da Corrente fica embaixo na tela.
+func cam_angle() -> float:
+	return z.angle() - PI / 2.0
 
 
 func umbra():
@@ -47,18 +60,27 @@ func umbra():
 
 ## Volta à gravidade normal (retorno ao ponto seguro, morte).
 func reset_gravity() -> void:
-	if gs < 0.0:
-		_set_gs(1.0, false)
+	if gs < 0.0 or z != Vector2.DOWN:
+		_set_frame(Vector2.DOWN, 1.0, false)
+
+
+## Troca a zona e/ou a inversão. Com shift, o corpo fica no mesmo lugar (a origem passa para os novos "pés").
+func _set_frame(nz: Vector2, ngs: float, shift: bool) -> void:
+	var c := center()
+	z = nz
+	gs = ngs
+	down = z * gs
+	if shift:
+		p.global_position = c + down * H * 0.5
+	p.up_direction = -down
+	var rot := z.angle() - PI / 2.0
+	for cs: CollisionShape2D in [p.body_cs, p.hurt_cs]:
+		cs.rotation = rot
+		cs.position = -down * H * 0.5
 
 
 func _set_gs(v: float, shift: bool) -> void:
-	if shift:
-		# mantém o corpo no mesmo lugar: a origem passa dos pés para a cabeça (ou o contrário)
-		p.position.y += -H if v < 0.0 else H
-	gs = v
-	p.up_direction = Vector2(0, -gs)
-	p.body_cs.position.y = -H * 0.5 * gs
-	p.hurt_cs.position.y = -H * 0.5 * gs
+	_set_frame(z, v, shift)
 
 
 func invert() -> void:
@@ -69,13 +91,13 @@ func invert() -> void:
 		inv_air -= 1
 	inv_cd = 0.12
 	_set_gs(-gs, true)
-	p.velocity.y = 0.0
+	p.velocity = side() * p.velocity.dot(side())      # zera o "vertical" do Espectro, mantém o andar
 	p.coyote = 0.0
 	flip_t = 0.2
 	p.squash = -0.5
 	AudioMgr.sfx("inversao", Vector2.INF, -3.0, 0.05)
 	var c := center()
-	Fx.ring(p.level.fx, c + Vector2(0, H * 0.5 * gs), Color(UmArt.BORDA, 0.8), 34, 0.3, 3)
+	Fx.ring(p.level.fx, c + down * H * 0.5, Color(UmArt.BORDA, 0.8), 34, 0.3, 3)
 	Fx.burst(p.level.fx, c, Color(UmArt.BORDA, 0.6), 8, 140, 0.35, 0.04, 0)
 
 
@@ -86,7 +108,10 @@ func physics(dt: float) -> void:
 	toque_t -= dt
 	transform_t -= dt
 	var locked := p.controls_locked or transform_t > 0.0
-	var dir := 0.0 if locked else Input.get_axis("left", "right")
+	var raw := 0.0 if locked else Input.get_axis("left", "right")
+	if raw == 0.0:
+		flip_ctrl = 1.0
+	var dir := raw * flip_ctrl
 	var on_floor := p.is_on_floor()
 	if on_floor:
 		p.coyote = 0.1
@@ -98,11 +123,17 @@ func physics(dt: float) -> void:
 		p.jbuf = 0.13
 	p.jbuf -= dt
 	var holding_jump := not locked and Input.is_action_pressed("jump")
+	_check_corrente()
+	# física no referencial do Espectro: vs ao longo do chão (side), vy para o "baixo" dele (down)
+	var sd := side()
+	var vs := p.velocity.dot(sd)
+	var vy := p.velocity.dot(down)
 
 	if p.dash_t > 0.0:
 		# Atravessar: corpo de sombra, sem colisão com as Membranas e imune à luz
 		p.dash_t -= dt
-		p.velocity = Vector2(p.facing * DASH_V, 0.0)
+		vs = p.facing * DASH_V
+		vy = 0.0
 		p.collision_mask &= ~MEMB_LAYER
 		if int(t * 60.0) % 2 == 0:
 			_ghost()
@@ -110,16 +141,15 @@ func physics(dt: float) -> void:
 			if _inside_membrane():
 				p.dash_t = 0.02          # não termina dentro de uma Membrana
 			else:
-				p.velocity.x = p.facing * RUN
+				vs = p.facing * RUN
 				p.collision_mask |= MEMB_LAYER
 	elif p.knock_t > 0.0:
 		p.knock_t -= dt
-		p.velocity.y = clampf(p.velocity.y + GRAV * gs * dt, -MAX_FALL, MAX_FALL)
+		vy = minf(vy + GRAV * dt, MAX_FALL)
 	else:
-		p.velocity.x = move_toward(p.velocity.x, dir * RUN, (2600.0 if on_floor else 2000.0) * dt)
+		vs = move_toward(vs, dir * RUN, (2600.0 if on_floor else 2000.0) * dt)
 		if dir != 0.0:
 			p.facing = int(signf(dir))
-		var vy := p.velocity.y * gs                      # velocidade vertical no "para baixo" do Espectro
 		var g := GRAV
 		if vy < 0.0 and not holding_jump:
 			g *= 2.8
@@ -127,9 +157,8 @@ func physics(dt: float) -> void:
 		plan = move_toward(plan, 1.0 if (holding_jump and vy > 0.0 and not on_floor) else 0.0, dt * 6.0)
 		if holding_jump and vy > PLANAR and not on_floor:
 			vy = move_toward(vy, PLANAR, 2400.0 * dt)
-		p.velocity.y = vy * gs
 		if p.jbuf > 0.0 and p.coyote > 0.0:
-			p.velocity.y = -JUMP_V * gs
+			vy = -JUMP_V
 			p.jbuf = 0.0
 			p.coyote = 0.0
 			p.squash = -0.6
@@ -142,6 +171,7 @@ func physics(dt: float) -> void:
 			if not on_floor:
 				p.air_dash = false
 			AudioMgr.sfx("atravessar", Vector2.INF, -3.0, 0.05)
+	p.velocity = sd * vs + down * vy
 	if not locked:
 		if Input.is_action_just_pressed("special"):
 			invert()
@@ -157,25 +187,43 @@ func physics(dt: float) -> void:
 	if now_floor and not p.was_floor:
 		p.squash = 1.0
 		AudioMgr.sfx("pouso", Vector2.INF, -10.0, 0.1)
-		Fx.burst(p.level.fx, p.global_position, Color(UmArt.BORDA, 0.45), 6, 90, 0.35, 0.04, -40.0 * gs)
+		Fx.burst(p.level.fx, p.global_position, Color(UmArt.BORDA, 0.45), 6, 90, 0.35, 0.04, -40.0 * down.y)
 	p.was_floor = now_floor
 	p.squash = move_toward(p.squash, 0.0, dt * 6.0)
-	mov = move_toward(mov, clampf(absf(p.velocity.x) / RUN, 0.0, 1.0) if now_floor else 0.3, dt * 5.0)
-	if gs > 0.0:
+	mov = move_toward(mov, clampf(absf(p.velocity.dot(sd)) / RUN, 0.0, 1.0) if now_floor else 0.3, dt * 5.0)
+	if down == Vector2.DOWN:
 		p._update_safe(dt, now_floor)
 	else:
 		p.safe_t = 0.0
 	p._check_hurt()
 	var b: Rect2 = p.level.data["bounds"]
-	if p.global_position.y > float(p.level.data["kill_y"]) or p.global_position.y < b.position.y + 30.0:
-		p.hurt(p.global_position, 1, true)         # caiu no vazio (para baixo ou para cima)
+	if p.global_position.y > float(p.level.data["kill_y"]) or not b.grow(-30.0).has_point(p.global_position):
+		p.hurt(p.global_position, 1, true)         # caiu no vazio (para baixo, para cima ou para os lados)
 	queue_redraw()
+
+
+## Correntes laterais (M6): ao entrar numa zona, a gravidade passa a ser a dela (sem inversão); ao sair, volta
+## para baixo. O corpo fica no mesmo lugar; a câmera gira em main._process.
+func _check_corrente() -> void:
+	var um = umbra()
+	if um == null:
+		return
+	var nz: Vector2 = um.corrente_at(center())
+	if nz != z:
+		var antes := side()
+		_set_frame(nz, 1.0, true)
+		if side().dot(antes) < -0.5:
+			# a tela girou meia volta: quem segura a direção continua andando para o mesmo lado do mundo
+			flip_ctrl = -flip_ctrl
+			p.facing = -p.facing
+		inv_air = 1
+		AudioMgr.sfx("inversao", Vector2.INF, -8.0, 0.05)
 
 
 func _inside_membrane() -> bool:
 	var q := PhysicsShapeQueryParameters2D.new()
 	q.shape = p.body_cs.shape
-	q.transform = Transform2D(0.0, p.global_position + p.body_cs.position)
+	q.transform = Transform2D(p.body_cs.rotation, p.global_position + p.body_cs.position)
 	q.collision_mask = MEMB_LAYER
 	return not p.get_world_2d().direct_space_state.intersect_shape(q, 1).is_empty()
 
@@ -186,11 +234,11 @@ func _toque() -> void:
 	toque_t = 0.25
 	AudioMgr.sfx("drenar", Vector2.INF, -4.0, 0.1)
 	var c := center()
-	var d0 := Vector2(p.facing, 0)
+	var d0 := side() * p.facing
 	if Input.is_action_pressed("up"):
-		d0 = Vector2(0, -1)
+		d0 = -z
 	elif Input.is_action_pressed("down"):
-		d0 = Vector2(0, 1)
+		d0 = z
 	var reach := c + d0 * TOQUE_ALCANCE * 0.75
 	var hit := false
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -198,12 +246,12 @@ func _toque() -> void:
 			continue
 		var ec: Vector2 = e.center() if e.has_method("center") else e.global_position + Vector2(0, -16)
 		var d := ec - c
-		if (d.x * p.facing > -12.0 and d.length() < TOQUE_ALCANCE + 14.0) or ec.distance_to(reach) < 34.0:
+		if (d.dot(d0) > -12.0 and d.length() < TOQUE_ALCANCE + 14.0) or ec.distance_to(reach) < 34.0:
 			if e.has_method("drenar"):
 				e.drenar(p)
 			else:
 				e.take_hit(1, c)
-				p.on_hit_enemy(Vector2(p.facing, 0))
+				drain_hit()
 			hit = true
 	for n in get_tree().get_nodes_in_group("drenavel"):
 		if is_instance_valid(n) and n.has_method("drain") and n.global_position.distance_to(reach) < 58.0:
@@ -212,6 +260,14 @@ func _toque() -> void:
 				hit = true
 	if hit:
 		Fx.burst(p.level.fx, reach, Color(UmArt.CIANO, 0.8), 10, 160, 0.3, 0.04, 0)
+
+
+## Acerto do Toque Drenante: energia como os outros golpes, sem recuo (o Espectro flutua; o recuo jogava ele
+## para fora do alcance do Rasga-Vão preso).
+func drain_hit() -> void:
+	p.energy = minf(99.0, p.energy + 11.0 * Upgrades.energy_mult(p.main))
+	p.main.hitstop(0.035)
+	p.main.add_shake(3.0)
 
 
 func _eclipse() -> void:
@@ -228,6 +284,7 @@ func _ghost() -> void:
 	var g := EspectroRastro.new()
 	g.global_position = p.global_position
 	g.gs = gs
+	g.rot = z.angle() - PI / 2.0
 	g.facing = p.facing
 	g.t0 = t
 	p.level.add_fx(g)
@@ -253,11 +310,12 @@ func _draw() -> void:
 	if p.dead:
 		a = 0.6
 	var s := Vector2(p.facing, gs)
+	var rot := z.angle() - PI / 2.0
 	if flip_t > 0.0:
 		s.y *= absf(cos((0.2 - flip_t) / 0.2 * PI)) * 0.8 + 0.2
 	var sq := p.squash
 	s *= Vector2(1.0 + sq * 0.12, 1.0 - sq * 0.12)
-	draw_set_transform(Vector2.ZERO, 0.0, s)
+	draw_set_transform(Vector2.ZERO, rot, s)
 	if transform_t > 0.0:
 		var k := clampf(1.0 - transform_t / 1.4, 0.0, 1.0)
 		# silhueta humana se desfazendo de baixo para cima, manto se fechando por cima
@@ -276,6 +334,7 @@ func _draw() -> void:
 ## Rastro do Atravessar (3 cópias translúcidas que somem).
 class EspectroRastro extends Node2D:
 	var gs := 1.0
+	var rot := 0.0
 	var facing := 1
 	var t0 := 0.0
 	var life := 0.22
@@ -288,5 +347,5 @@ class EspectroRastro extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing * 1.15, gs * 0.95))
+		draw_set_transform(Vector2.ZERO, rot, Vector2(facing * 1.15, gs * 0.95))
 		UmArt.draw_manto(self, Vector2.ZERO, t0, {"mov": 1.0, "alpha": life / 0.22 * 0.35, "costura": false})

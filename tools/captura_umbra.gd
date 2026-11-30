@@ -46,7 +46,9 @@ func _run() -> void:
 	game.calib.active = false
 	game.calib.visible = false
 	for spot in [["umbra_lampada", Vector2(700, 690), 1.0], ["umbra_teto", Vector2(1300, 690), -1.0],
-			["umbra_olho", Vector2(3560, 690), -1.0], ["umbra_ponte", Vector2(4560, 690), 1.0]]:
+			["umbra_olho", Vector2(3560, 690), -1.0], ["umbra_ponte", Vector2(4560, 690), 1.0],
+			["umbra_espelho", Vector2(5700, 690), 1.0], ["umbra_rasgos", Vector2(6560, 690), 1.0],
+			["umbra_salao", Vector2(7700, 690), -1.0]]:
 		var p: Player = game.player
 		if p.spec.gs < 0.0:
 			p.spec.reset_gravity()
@@ -57,9 +59,10 @@ func _run() -> void:
 			for i in 10:
 				await physics_frame
 			p.spec.invert()
-		for i in 70:
+		for i in (120 if spot[0] == "umbra_salao" else 70):
 			await physics_frame
 		game.cam.position = game._cam_target()
+		game.cam.rotation = p.spec.cam_angle()
 		game.cam.reset_smoothing()
 		await _shot(spot[0])
 	quit(0)

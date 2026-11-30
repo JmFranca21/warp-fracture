@@ -1337,7 +1337,9 @@ func hurt(from: Vector2, dmg: int = 1, hazard: bool = false) -> void:
 		if form == "yeti":
 			velocity *= 0.6           # pesado: recua menos
 		if spec != null:
-			velocity.y *= spec.gs     # invertido, o recuo é para o "alto" dele
+			# Espectro: o recuo segue o referencial dele (invertido ou numa Corrente lateral)
+			var sl := signf((global_position - from).dot(spec.side()))
+			velocity = spec.side() * (sl if sl != 0.0 else -float(facing)) * 340.0 - spec.down * 360.0
 	throw_t = 0.0
 	kick_t = 0.0
 	main.on_player_hurt()

@@ -205,7 +205,7 @@ Inimigos: 2 Rasga-Vão (na perseguição, saindo das paredes); 4 Lanternas no to
 | --- | --- | --- | --- | --- |
 | **Sombra Imitadora** | 0,85 D (silhueta do Espectro, sem as faixas ciano, olhos vermelhos) | Repete o percurso do jogador com **1 s de atraso**, inclusive Inversões. Encostar dá 1 de dano. **Imune ao Toque Drenante na sombra**; na luz, se desfaz em 0,6 s | Atravessar uma área iluminada para que ela venha atrás e se desfaça, ou fazer uma luz pegá-la (Lâmpada que volta a acender, Relógio do Instante). No escuro ela é imune: só a luz a vence | A (2), B (1), C (2) |
 | **Olho Farol** | voador, L ≥ 0,70 D | Um olho de pedra com pálpebra que flutua e varre um cone de luz (50° de abertura, 300 px), que vai e volta 40° para cada lado em 6 s. Ao ver o Espectro, para o cone sobre ele por 1,5 s (Exposição rápida). O foco vermelho é a pupila | Chegar por trás ou pelo teto (Inversão) e drenar: 2 toques. O Eclipse fecha a pálpebra por 4 s | A (1), B (2), C (1) |
-| **Rasga-Vão** | corpo 1,0 D de comprimento (enguia de vazio) | Vive dentro dos Rasgos (M10). Quando o Espectro passa na frente, o rasgo brilha 0,6 s e ele dá um bote em linha reta de 260 px; depois fica **preso 1 s** no fim do bote | Esquivar o bote (Atravessar) e drenar enquanto ele está preso: 3 toques | B (2), D (2) |
+| **Rasga-Vão** | corpo 1,0 D de comprimento (enguia de vazio) | Vive dentro dos Rasgos (M10). Quando o Espectro passa na frente, o rasgo brilha 0,6 s e ele dá um bote em linha reta de 260 px; depois fica **preso 1,8 s** no fim do bote | Esquivar o bote (Atravessar) e drenar enquanto ele está preso: 3 toques | B (2), D (2) |
 
 O comportamento da Sombra Imitadora é a base do Ato I do chefe: o jogador chega à luta final já sabendo que "o que copia pode ser enganado".
 

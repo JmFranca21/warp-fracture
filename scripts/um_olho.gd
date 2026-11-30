@@ -97,7 +97,7 @@ func drenar(pl) -> void:
 		level.main.hud.notice("Ele te vê. Chegue por trás ou pelo teto.")
 		return
 	take_hit(1, pl.spec.center())
-	pl.on_hit_enemy(Vector2(pl.facing, 0))
+	pl.spec.drain_hit()
 
 
 func _process(_dt: float) -> void:

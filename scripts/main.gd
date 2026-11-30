@@ -502,6 +502,7 @@ func load_level(id: String, pos: Vector2, show_title: bool) -> void:
 	cam.limit_bottom = int(b.end.y)
 	world.add_child(cam)
 	cam.zoom = Vector2(1.1, 1.1)
+	cam.ignore_rotation = false
 	cam.make_current()
 	cam.position = _cam_target()
 	cam.reset_smoothing()
@@ -520,9 +521,10 @@ func _cam_target() -> Vector2:
 	if player.is_on_floor() and Input.is_action_pressed("down") and absf(player.velocity.x) < 5.0:
 		look = 140.0
 	var tg := player.global_position + Vector2(player.facing * 70.0, -165.0 + look)
-	if player.spec != null and player.spec.gs < 0.0:
-		# Espectro invertido: o corpo pende do teto; a câmera espelha (mostra o teto e o chão lá embaixo)
-		tg.y = player.global_position.y + 165.0
+	if player.spec != null and player.spec.down != Vector2.DOWN:
+		# Espectro invertido ou numa Corrente lateral: a câmera segue o referencial dele
+		# (invertido, o corpo pende do teto e a câmera espelha: mostra o teto e o chão lá embaixo)
+		tg = player.global_position - player.spec.down * 165.0 + player.spec.side() * player.facing * 70.0
 	if level != null and level.boss_active:
 		if level.boss_cam != Vector2.INF:
 			return level.boss_cam
@@ -536,6 +538,9 @@ func _process(delta: float) -> void:
 		_track_rooms()
 	if cam != null and is_instance_valid(player):
 		cam.position = cam.position.lerp(_cam_target(), 1.0 - exp(-delta * 6.0))
+		# Correntes laterais de Umbra: a câmera gira para o "para baixo" da zona ficar embaixo na tela
+		var rot_alvo: float = player.spec.cam_angle() if player.spec != null else 0.0
+		cam.rotation = lerp_angle(cam.rotation, rot_alvo, 1.0 - exp(-delta * 7.0))
 		cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake
 	shake = move_toward(shake, 0.0, delta * 45.0)
 	_auto_process(delta)

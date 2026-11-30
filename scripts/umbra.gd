@@ -23,6 +23,7 @@ var luzes: Array = []         # nós com lit(pt) -> float e soon(pt) -> bool
 var _iris_luz := false
 var _iris_sombra := false
 var motes: Node2D
+var correntes: Array = []
 
 
 # ------------------------------------------------------------------ layout
@@ -47,29 +48,43 @@ static func layout() -> Dictionary:
 		Rect2(4290, 560, 90, 40),
 		Rect2(4400, G, 80, 160),           # pilar antes da Ponte
 		Rect2(4790, 200, 80, 50),          # rocha de onde o Farol 2 pende
-		Rect2(5180, G, 620, 160),          # I6 fim da prévia
+		Rect2(5180, G, 1200, 160),         # I6 Espelho de Fase e a Porta (B4)
+		Rect2(6260, 330, 110, 170),        # rocha sobre a Porta (não se passa por cima)
+		Rect2(6380, G, 920, 160),          # I8 corredor dos Rasgos
+		Rect2(7020, 350, 200, 40),         # teto sobre o segundo Olho Farol
+		# Salão Torto (B5): 900 × 900, entrada embaixo à esquerda, saída no alto à direita
+		Rect2(7300, G, 900, 160),          # chão
+		Rect2(7240, -200, 60, 780),        # parede esquerda (deixa a entrada em y 580–700)
+		Rect2(8200, -80, 60, 940),         # parede direita (deixa a saída em y −200 a −80)
+		Rect2(7240, -260, 1080, 60),       # teto
+		Rect2(8260, -80, 560, 40),         # beiral de saída
 	]
 	var cells := [Vector2(300, 670), Vector2(820, 670), Vector2(1200, 290), Vector2(1400, 290), Vector2(1600, 290),
 		Vector2(2080, 670), Vector2(2900, 670), Vector2(3580, 670), Vector2(4140, 660), Vector2(4700, 660),
-		Vector2(5000, 660), Vector2(5400, 670)]
+		Vector2(5000, 660), Vector2(5400, 670), Vector2(6600, 670), Vector2(7500, 670), Vector2(7340, 250),
+		Vector2(8160, 0), Vector2(8500, -110)]
 	var pickups := []
 	for i in cells.size():
 		pickups.append(["cell", cells[i], "um_c%d" % i])
 	pickups.append(["nucleo", Vector2(2208, 370), "um_nucleo1"])
+	pickups.append(["nucleo", Vector2(7750, 160), "um_nucleo2"])
 	pickups.append(["registro", Vector2(3300, 660), "log_14"])
 	return {
 		"theme": "umbra", "form": "espectro", "name": "UMBRA", "sub": "O Avesso",
-		"bounds": Rect2(-300, -400, 6100, 1500), "kill_y": 1050.0,
+		"bounds": Rect2(-300, -700, 9200, 1800), "kill_y": 1050.0,
 		"spawn": Vector2(110, 690), "arrival_rift": Vector2(40, 690),
 		"solids": solids, "hazards": [], "hooks": [], "enemies": [], "terminals": [], "checkpoints": [],
 		"signs": [
 			[Vector2(470, 690), "Em Umbra a luz machuca.\nNa sombra, os inimigos perdem você de vista."],
 			[Vector2(940, 690), "K / clique direito: Inversão (o teto vira chão).\nUma no ar; recarrega ao pousar."],
 			[Vector2(1860, 690), "Shift: Atravessar. Passa pelas Membranas\ne não sente a luz enquanto dura."],
-			[Vector2(5560, 690), "Fim da prévia de Umbra.\nO Jardim continua: Espelhos de Fase e o Salão Torto."],
+			[Vector2(5440, 690), "E no Espelho de Fase: grava 5 s.\nA gravação repete o que você fez e segura a placa."],
+			[Vector2(7180, 690), "Salão Torto: a gravidade daqui puxa para os lados.\nInverta para entrar."],
+			[Vector2(8680, -90), "Fim da prévia de Umbra.\nO Instante vem a seguir."],
 		],
 		"pickups": pickups,
-		"rooms": [["margem", Rect2(-300, -400, 3770, 1500), "Margem do Vazio"], ["jardim", Rect2(3470, -400, 2330, 1500), "Jardim de Faróis"]],
+		"rooms": [["margem", Rect2(-300, -400, 3725, 1500), "Margem do Vazio"], ["jardim", Rect2(3425, -400, 3815, 1500), "Jardim de Faróis"],
+			["torto", Rect2(7240, -400, 1660, 1500), "Salão Torto"]],
 		"umbra": {
 			"lampadas": [Vector2(820, 625), Vector2(3060, 620)],      # na altura da cabeça: o Toque alcança
 			"farois": [
@@ -78,9 +93,15 @@ static func layout() -> Dictionary:
 			],
 			"membranas": [Rect2(1960, 400, 24, 300), Rect2(2240, 110, 24, 290)],
 			"pontes": [Rect2(4480, G, 700, 22)],
-			"lanternas": [Vector2(3390, G), Vector2(5300, G)],
-			"sombras": [[Vector2(2520, G), 1.0], [Vector2(2760, G), 1.5]],      # [posição, atraso em s]
-			"olhos": [{"pos": Vector2(3640, 432), "base": 100.0}, {"pos": Vector2(5560, 450), "base": 80.0}],
+			"lanternas": [Vector2(3390, G), Vector2(5300, G), Vector2(8380, -80)],
+			"sombras": [[Vector2(2520, G), 1.0], [Vector2(2760, G), 1.5], [Vector2(6480, G), 1.0]],      # [posição, atraso em s]
+			"olhos": [{"pos": Vector2(3640, 432), "base": 100.0}, {"pos": Vector2(7120, 452), "base": 95.0}],
+			"espelhos": [Vector2(5560, G)],
+			"placas": [{"pos": Vector2(5820, G), "id": "b4"}],
+			"portas": [{"rect": Rect2(6290, 500, 50, 200), "id": "b4"}],
+			"rasgos": [{"pos": Vector2(6700, G), "dir": Vector2.UP}, {"pos": Vector2(7300, 200), "dir": Vector2.RIGHT}],
+			# Correntes laterais (M6): retângulo e o "para baixo" da zona
+			"correntes": [[Rect2(7300, 100, 900, 300), Vector2.LEFT], [Rect2(7300, -200, 900, 300), Vector2.RIGHT]],
 		},
 	}
 
@@ -126,6 +147,33 @@ func _ready() -> void:
 		s.position = c[0]
 		s.atraso = c[1]
 		level.entities.add_child.call_deferred(s)
+	for c in d.get("espelhos", []):
+		var es := UmEspelho.new()
+		es.main = main
+		es.umbra = self
+		es.theme = "umbra"
+		es.position = c
+		level.objects.add_child(es)
+	for pl in d.get("placas", []):
+		var pc := UmPlaca.new()
+		pc.umbra = self
+		pc.pid = pl["id"]
+		pc.position = pl["pos"]
+		level.objects.add_child(pc)
+	for pt in d.get("portas", []):
+		var po := UmPorta.new()
+		po.umbra = self
+		po.pid = pt["id"]
+		po.rect = pt["rect"]
+		level.objects.add_child(po)
+	for rg in d.get("rasgos", []):
+		var rv := UmRasga.new()
+		rv.level = level
+		rv.umbra = self
+		rv.dir = rg["dir"]
+		rv.position = rg["pos"]
+		level.entities.add_child.call_deferred(rv)
+	correntes = d.get("correntes", [])
 	for o in d["olhos"]:
 		var e := UmOlho.new()
 		e.level = level
@@ -182,6 +230,14 @@ func ray_end(a: Vector2, b: Vector2) -> Vector2:
 	var q := PhysicsRayQueryParameters2D.create(a, b, 1)
 	var hit := get_world_2d().direct_space_state.intersect_ray(q)
 	return b if hit.is_empty() else hit["position"]
+
+
+## "Para baixo" das Correntes laterais no ponto (Vector2.DOWN fora delas).
+func corrente_at(pt: Vector2) -> Vector2:
+	for c in correntes:
+		if (c[0] as Rect2).has_point(pt):
+			return c[1]
+	return Vector2.DOWN
 
 
 func in_eclipse(pt: Vector2) -> bool:
@@ -247,10 +303,24 @@ func _draw() -> void:
 	for r: Rect2 in level.data["solids"]:
 		rng.seed = int(r.position.x * 7.0 + r.position.y)
 		_ilha(r, rng)
+	for c in correntes:
+		var r: Rect2 = c[0]
+		var dv: Vector2 = c[1]
+		draw_rect(r, Color(UmArt.MEMBRANA, 0.05))
+		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
+		for i in 4:
+			_tracejado(pts[i], pts[i + 1], Color(UmArt.BORDA, 0.35))
 	if eclipse_t > 0.0:
 		var a := clampf(eclipse_t, 0.0, 1.0)
 		draw_circle(eclipse_c, ECLIPSE_R, Color(UmArt.VAZIO[0], 0.28 * a))
 		draw_arc(eclipse_c, ECLIPSE_R, 0, TAU, 64, Color(UmArt.BORDA, 0.25 * a), 2.0, true)
+
+
+func _tracejado(a: Vector2, b: Vector2, col: Color) -> void:
+	var n := int(a.distance_to(b) / 24.0)
+	for i in n:
+		if i % 2 == 0:
+			draw_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), col, 2.0)
 
 
 ## Ilha de rocha-vazio: a borda violeta-clara marca as faces onde se pousa (em cima e embaixo).
@@ -287,3 +357,16 @@ func _draw_motes() -> void:
 		var x := c.x + sx + sin(t * 0.7 + i) * 12.0
 		var a := 0.12 + 0.18 * fmod(i * 0.37, 1.0)
 		motes.draw_circle(Vector2(x, y), 1.2 + fmod(i * 0.61, 1.6), Color(UmArt.BORDA.lightened(0.3), a))
+	# setas de poeira nas Correntes: correm na direção da gravidade da zona
+	for cr in correntes:
+		var r: Rect2 = cr[0]
+		if not r.grow(400.0).has_point(c):
+			continue
+		var dv: Vector2 = cr[1]
+		for i in 40:
+			var u := fmod(i * 0.618, 1.0)
+			var w := fmod(i * 0.381 + t * 0.35, 1.0)
+			var q := r.position + Vector2(r.size.x * (w if dv.x != 0.0 else u), r.size.y * (u if dv.x != 0.0 else w))
+			if dv.x < 0.0:
+				q.x = r.end.x - (q.x - r.position.x)
+			motes.draw_line(q, q + dv * 10.0, Color(UmArt.BORDA, 0.35), 1.5)

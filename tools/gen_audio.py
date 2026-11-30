@@ -547,6 +547,21 @@ def umbra():
     d = 0.4    # Olho Farol vendo o Espectro: dois toques agudos
     a1 = osc(1320, 0.12) * expdec(int(SR * 0.12), 0.05)
     save_wav("olho_alerta", mix(pad(a1, d), np.concatenate([np.zeros(int(SR * 0.14)), osc(1760, 0.12) * expdec(int(SR * 0.12), 0.05)]) * 0.9))
+    d = 0.5    # Espelho de Fase: grava (sino que sobe) e toca (sino que desce)
+    save_wav("espelho_grava", mix(sweep(600, 1400, d, "tri", 0.8) * env(int(SR * d), 0.01, 0.2, 0.3, 0.2) * 0.4,
+                                  osc(2400, d) * expdec(int(SR * d), 0.15) * 0.15))
+    save_wav("espelho_toca", mix(sweep(1400, 600, d, "tri", 0.8) * env(int(SR * d), 0.01, 0.2, 0.3, 0.2) * 0.4,
+                                 osc(1200, d) * expdec(int(SR * d), 0.2) * 0.15))
+    d = 0.45   # Porta de laje: arrasta (abre) e bate (fecha)
+    save_wav("porta_abre", mix(lp(noise(d), 900) * env(int(SR * d), 0.05, 0.3, 0.4, 0.1) * 0.6,
+                               osc(80, d, "saw") * env(int(SR * d), 0.05, 0.3, 0.3, 0.1) * 0.2))
+    save_wav("porta_fecha", mix(sweep(120, 40, 0.3) * expdec(int(SR * 0.3), 0.08) * 0.9,
+                                lp(noise(0.3), 1500) * expdec(int(SR * 0.3), 0.06) * 0.6))
+    d = 0.6    # Rasgo: brilho de aviso (chiado que cresce) e o bote (estalo grave)
+    save_wav("rasgo_aviso", mix(hp(noise(d), 1500) * env(int(SR * d), 0.5, 0.05, 0.0, 0.05) * 0.4,
+                                sweep(200, 900, d, "saw", 1.5) * env(int(SR * d), 0.5, 0.05, 0.0, 0.05) * 0.2))
+    save_wav("rasgo_bote", mix(sweep(300, 60, 0.35) * expdec(int(SR * 0.35), 0.1) * 0.9,
+                               bp(noise(0.35), 400, 3000) * expdec(int(SR * 0.35), 0.05) * 0.6))
     # trilha de Umbra: o tema do Laboratório ao contrário, ~3 semitons abaixo, mais lento e com eco
     src = os.path.join(MUS, "laboratorio.ogg")
     if os.path.exists(src):

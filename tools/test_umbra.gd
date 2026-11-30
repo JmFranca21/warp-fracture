@@ -152,7 +152,7 @@ func _run() -> void:
 	var sombras := func() -> int:
 		var n := 0
 		for e in get_nodes_in_group("enemies"):
-			if e is UmSombra:
+			if e is UmSombra and e.global_position.x < 4000.0:
 				n += 1
 		return n
 	_check(sombras.call() == 2, "duas Sombras Imitadoras na Margem")
@@ -210,6 +210,74 @@ func _run() -> void:
 			if ponte.cell_top(k).distance_to(game.level.umbra.eclipse_c) < 330.0 and not ponte.solid[k]:
 				fechada = false
 	_check(fechada and _p().energy < 70.0, "Eclipse: a Ponte fica inteira em volta dele por 4 s")
+
+	# --- Espelho de Fase: a Porta não abre sozinha; a gravação segura a Placa e o Espectro passa
+	for e in get_nodes_in_group("enemies"):
+		if e is UmSombra:
+			e.queue_free()         # a Sombra do corredor não entra nesta parte do teste
+	_p().hp = _p().max_hp
+	await _place(Vector2(6150, 690))
+	await _walk_to(6400.0, 1.2)
+	_check(_p().global_position.x < 6290.0, "a Porta fechada bloqueia (x %.0f)" % _p().global_position.x)
+	await _place(Vector2(5560, 690))
+	await _wait(0.2)
+	_check(game.interact_target is UmEspelho, "o Espelho de Fase oferece gravar")
+	await _tap("interact")
+	_p().inv = 60.0
+	await _walk_to(5822.0, 3.0)
+	await _wait(5.0)
+	var eco_ok := false
+	for e in get_nodes_in_group("um_corpo"):
+		eco_ok = true
+	_check(eco_ok, "depois de 5 s, a Sombra Gravada repete o percurso")
+	await _walk_to(6420.0, 6.0)
+	_check(_p().global_position.x > 6345.0, "com a gravação na Placa, a Porta abre e o Espectro passa (x %.0f)" % _p().global_position.x)
+
+	# --- Rasga-Vão: desvia do bote e drena o corpo preso (3 toques)
+	var rasga: UmRasga = null
+	for e in get_nodes_in_group("enemies"):
+		if e is UmRasga and e.dir == Vector2.UP:
+			rasga = e
+	await _place(Vector2(6560, 690))
+	_p().inv = 0.0
+	var hp2 := _p().hp
+	_p().global_position = Vector2(6700, 690)
+	await _wait(0.1)
+	await _walk_to(6645.0, 1.0)
+	await _wait(0.7)
+	_check(rasga.estado == "presa" and _p().hp == hp2, "o Rasgo avisa, o bote erra quem saiu da linha (estado %s)" % rasga.estado)
+	_p().facing = 1
+	for k in 3:
+		await _tap("attack")
+		await _wait(0.32)
+	_check(not is_instance_valid(rasga) or rasga.dead, "Rasga-Vão drenado enquanto preso")
+
+	# --- Salão Torto: Correntes laterais, câmera girando, Núcleo 2 e a saída no alto
+	await _place(Vector2(7700, 690))
+	_p().inv = 60.0
+	await _tap("special")
+	await _wait(1.6)
+	_check(_p().spec.z == Vector2.LEFT and _p().is_on_floor() and absf(_p().global_position.x - 7300.0) < 4.0,
+		"Corrente: invertendo, sobe até a zona e cai na parede esquerda (%s)" % _p().global_position.round())
+	_check(absf(wrapf(game.cam.rotation - PI / 2.0, -PI, PI)) < 0.2, "a câmera gira 90° com a Corrente (%.2f)" % game.cam.rotation)
+	Input.action_press("left")
+	var tt := 0.0
+	while tt < 3.0 and _p().global_position.y > 160.0:
+		await physics_frame
+		tt += 1.0 / 60.0
+	Input.action_release("left")
+	await _tap("special")
+	await _wait(1.6)
+	_check(game.collected.has("um_nucleo2") and absf(_p().global_position.x - 8200.0) < 4.0, "invertendo na Corrente, cruza o salão e pega o Núcleo 2 (%s)" % _p().global_position.round())
+	Input.action_press("left")
+	tt = 0.0
+	while tt < 4.0 and _p().spec.z != Vector2.DOWN:
+		await physics_frame
+		tt += 1.0 / 60.0
+	Input.action_release("left")
+	await _wait(1.0)
+	_check(_p().spec.z == Vector2.DOWN and _p().is_on_floor() and absf(_p().global_position.y + 80.0) < 4.0 and _p().global_position.x > 8200.0,
+		"sobe pela parede, passa a Corrente de cima (tela meia volta, mesma direção) e sai no alto (%s)" % _p().global_position.round())
 
 	# --- vazio: cair do fim da I1 volta ao ponto seguro com 1 de dano
 	await _place(Vector2(980, 690))
