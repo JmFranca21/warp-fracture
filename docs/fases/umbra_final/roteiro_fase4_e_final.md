@@ -430,7 +430,7 @@ Exposição (fumaça, 3 estágios) · Toque Drenante (fios) · Eclipse (onda esc
 | Risco | Plano |
 | --- | --- |
 | Luz e sombra injustas | A Exposição é calculada por raio contra a física, não pelos pixels; os cones são desenhados a partir do mesmo cálculo |
-| Correntes laterais (câmera girando) custam caro | A física do Daymon já usa um vetor de gravidade; a rotação é uma etapa isolada. **Plano B:** as Correntes sem girar a câmera |
+| Correntes laterais (câmera girando) custam caro | Hoje a física do Daymon usa gravidade só para baixo (um número, não um vetor). A Inversão só troca o sinal e é barata; as Correntes pedem passar para um vetor de gravidade, numa etapa isolada. **Plano B:** só a Inversão, sem Correntes, e o Salão Torto vira uma sala de inversões |
 | Seletor de Dobra depende do Yeti | O Yeti já existe no `player.gd`. Sem ele, o ciclo do Ato I fica com 3 formas (Lince → Espectro → Autômato → Lince) e a dobra de Nivária usa o Autômato |
 | Nivária ainda não está pronta | O atalho de depuração da etapa 1. Nada em `dev/neve-fase` é tocado |
 | Fase longa demais | Umbra ~25–30 min; final ~12–15 min. Cada ato do chefe é ponto de retorno |
