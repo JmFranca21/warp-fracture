@@ -4,6 +4,7 @@ config_version=5
 
 config/name="Warp Fracture - Prototipo"
 run/main_scene="res://main.tscn"
+config/icon="res://assets/ui/icone_warp_fracture.png"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [display]

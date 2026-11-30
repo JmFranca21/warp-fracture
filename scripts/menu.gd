@@ -4,6 +4,8 @@ extends Control
 
 signal chosen(action: String)
 
+const LOGO := preload("res://assets/ui/logo_warp_fracture.png")
+
 var main
 var t := 0.0
 var stars: Array = []
@@ -86,21 +88,14 @@ func _draw() -> void:
 		var p: Vector2 = s[0] * sz
 		var a := 0.35 + 0.35 * sin(t * 1.5 + float(s[2]))
 		draw_circle(p, float(s[1]), Color(0.8, 0.9, 1.0, a))
-	var c := Vector2(sz.x / 2.0, sz.y * 0.22)
-	for i in 10:
-		var r := 30.0 + i * 10.0
-		var sp := (0.5 + i * 0.12) * (1.0 if i % 2 == 0 else -1.0)
-		var a0 := t * sp + i * 0.7
-		var col := Color(0.55, 0.4, 1.0).lerp(Color(0.35, 0.92, 1.0), float(i) / 9.0)
-		col.a = 0.75 - i * 0.05
-		draw_arc(c, r, a0, a0 + 2.2, 40, col, 3.0, true)
-		draw_arc(c, r, a0 + PI, a0 + PI + 1.1, 24, Color(col, col.a * 0.5), 2.0, true)
-	Art.poly(self, Art.circle(c, 24.0 + 2.0 * sin(t * 2.0), 32), Color(0.35, 0.92, 1.0, 0.9))
-	var crack := PackedVector2Array([c + Vector2(-11, -27), c + Vector2(-2, -10), c + Vector2(-8, -2), c + Vector2(5, 11), c + Vector2(-2, 18), c + Vector2(8, 32)])
-	draw_polyline(crack, Color("04060c"), 4.0, true)
-	var ty := sz.y * 0.46
-	Art.text(self, Vector2(0, ty), "WARP", 88, Color(0.35, 0.92, 1.0), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 10, Color(0.02, 0.05, 0.1, 1))
-	Art.text(self, Vector2(0, ty + 52), "F R A C T U R E", 38, Color(0.8, 0.72, 1.0), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 8, Color(0.02, 0.05, 0.1, 1))
+	# logo do caderno (capa), tratada por tools/tratar_logo.py; escala uniforme, flutua de leve
+	var lh := minf(sz.y * 0.42, 300.0)
+	var ls := LOGO.get_size() * (lh / LOGO.get_size().y)
+	var lp := Vector2(sz.x / 2.0, sz.y * 0.31 + 3.0 * sin(t * 1.2)) - ls / 2.0
+	var orbe := lp + Vector2(176.0, 173.0) * (lh / LOGO.get_size().y)
+	for i in 4:
+		draw_circle(orbe, lh * (0.34 - i * 0.06), Color(0.35, 0.92, 1.0, 0.025 + 0.012 * sin(t * 2.0)))
+	draw_texture_rect(LOGO, Rect2(lp, ls), false)
 	var ly := sz.y * 0.66
 	if screen == "options":
 		Art.text(self, Vector2(0, ly - 30), "OPÇÕES", 22, Color(0.8, 0.88, 0.95), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
