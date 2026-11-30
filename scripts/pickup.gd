@@ -71,6 +71,10 @@ func _physics_process(dt: float) -> void:
 			position = position.move_toward(tgt, (500.0 + t * 400.0) * dt)
 	else:
 		position.y = base_y + sin(t * 2.5) * 5.0
+		if art is AnimatedSprite2D and kind in ["cell", "nucleo"]:
+			# a DF210 tem os quadros iguais: o brilho pulsa para o coletável não parecer parado
+			g.modulate.a = (0.55 if kind == "cell" else 0.8) * (0.7 + 0.3 * sin(t * 4.0))
+			art.modulate = Color.WHITE.lerp(Color(1.25, 1.2, 1.1), 0.5 + 0.5 * sin(t * 4.0))
 		if p != null and kind == "cell" and global_position.distance_to(p.global_position + Vector2(0, -24)) < 110.0:
 			position = position.move_toward(p.global_position + Vector2(0, -24), 500.0 * dt)
 			base_y = position.y

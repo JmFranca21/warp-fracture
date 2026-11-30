@@ -28,7 +28,8 @@ func _ready() -> void:
 	if rivet:
 		g.modulate.a = 0.45
 		var sf := SpriteFrames.new()
-		DFArt.add_anim(sf, "spin", "DF87", range(4), 18.0, true)
+		# rastro em vai-e-volta: na DF87 v2 os quadros 1–3 quase não mudam (revisão, 30/11/2026)
+		DFArt.add_anim(sf, "spin", "DF87", [0, 1, 3, 2, 3, 1], 22.0, true)
 		spr = AnimatedSprite2D.new()
 		spr.sprite_frames = sf
 		spr.scale = Vector2.ONE * DFArt.NODE * 1.6
@@ -42,6 +43,8 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	position += dir * speed * dt
 	life -= dt
+	if rivet:
+		g.modulate.a = 0.38 + 0.14 * sin(life * 55.0)      # brilho do rastro tremula
 	for a in get_overlapping_areas():
 		if a.has_meta("enemy") and not hit.has(a):
 			hit[a] = true
