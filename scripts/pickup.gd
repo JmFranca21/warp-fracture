@@ -52,7 +52,7 @@ func _ready() -> void:
 	elif kind in ["modulo", "nucleo"]:
 		g.modulate = Color(0.35, 0.92, 1.0, 0.8) if kind == "modulo" else Color(1.0, 0.85, 0.45, 0.8)
 		g.scale = Vector2.ONE * 70.0 * 2.0 / 128.0
-	elif tema in ["lab", "deserto", "nivaria"] and kind in ["heal", "energy"]:
+	elif tema in ["lab", "deserto", "nivaria", "umbra"] and kind in ["heal", "energy"]:
 		art = Props.centered("kit_reparo" if kind == "heal" else "celula_energia", 0.42 if kind == "heal" else 0.4)
 		add_child(art)
 	z_index = 2

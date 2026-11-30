@@ -1,0 +1,111 @@
+class_name UmSombra
+extends Enemy
+## Sombra Imitadora (Umbra): repete o percurso do jogador com 1 s de atraso, inclusive as Inversões.
+## Encostar dá 1 de dano. No escuro é imune ao Toque Drenante; na luz, se desfaz em 0,6 s (roteiro, seção 6).
+## Arte provisória: o manto do Espectro sem as costuras ciano, preto-violeta, olhos vermelhos.
+
+const DESFAZ := 0.6
+const ACORDA := 460.0
+
+var umbra: Umbra
+var atraso := 1.0             # quanto tempo atrás do jogador (1 s no roteiro; a segunda Sombra de uma sala vem mais atrás)
+var ativa := false
+var surgir := 0.0             # 0→1 ao acordar (sai do chão)
+var buf: Array = []           # [tempo, posição, gs, facing]
+var gs := 1.0
+var face := 1
+var luz_t := 0.0
+var mov := 0.0
+var _imune_t := 0.0
+
+
+func _ready() -> void:
+	hp = 1
+	max_hp = 1
+	heavy = true
+	drops = 2
+	main_color = UmArt.SOMBRA[2].lightened(0.3)
+	setup_hurt(Vector2(22, 48), Vector2(0, -28))
+	hurt_area.monitorable = false
+	z_index = 1
+
+
+func center() -> Vector2:
+	return global_position + Vector2(0, -28.0 * gs)
+
+
+func _physics_process(dt: float) -> void:
+	tick(dt)
+	_imune_t -= dt
+	var p := player()
+	if not ativa:
+		if p != null and absf(p.global_position.x - global_position.x) < ACORDA and absf(p.global_position.y - global_position.y) < 300.0:
+			ativa = true
+			AudioMgr.sfx("sombra_surge", global_position, -4.0, 0.1)
+			umbra.on_sombra_vista()
+		return
+	surgir = minf(1.0, surgir + dt * 2.0)
+	hurt_area.monitorable = surgir >= 1.0 and luz_t < DESFAZ * 0.5
+	if p != null:
+		buf.append([t, p.global_position, p.spec.gs if p.spec != null else 1.0, p.facing])
+	# alcança o ponto onde o jogador estava há 1 s
+	while buf.size() > 1 and t - float(buf[0][0]) > atraso:
+		var b: Array = buf.pop_front()
+		var alvo: Vector2 = b[1]
+		mov = clampf(alvo.distance_to(global_position) / 6.0, 0.0, 1.0)
+		if alvo.x != global_position.x:
+			face = 1 if alvo.x > global_position.x else -1
+		global_position = global_position.lerp(alvo, 0.6) if global_position.distance_to(alvo) > 40.0 else alvo
+		gs = b[2]
+	hurt_area.get_child(0).position = Vector2(0, -28.0 * gs)
+	# a luz desfaz
+	if umbra.lit_at(center()) > 0.0:
+		luz_t += dt
+		if int(t * 20.0) % 2 == 0:
+			Fx.burst(level.fx, center(), Color(1, 1, 1, 0.6), 2, 90, 0.3, 0.03, -60)
+		if luz_t >= DESFAZ:
+			AudioMgr.sfx("sombra_desfaz", global_position, -2.0, 0.05)
+			die()
+	else:
+		luz_t = maxf(0.0, luz_t - dt * 0.5)
+	queue_redraw()
+
+
+## Toque Drenante: no escuro não pega.
+func drenar(pl) -> void:
+	if umbra.lit_at(center()) > 0.0:
+		die()
+		pl.on_hit_enemy(Vector2(pl.facing, 0))
+		return
+	if _imune_t <= 0.0:
+		_imune_t = 0.6
+		flash = 0.1
+		AudioMgr.sfx("negado", global_position, -6.0, 0.0)
+		level.main.hud.notice("No escuro ela é imune. Só a luz desfaz a Sombra.")
+
+
+func take_hit(dmg: int, from: Vector2) -> void:
+	if umbra.lit_at(center()) > 0.0:
+		super.take_hit(dmg, from)
+
+
+func _process(_dt: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not ativa:
+		# poça escura no chão, com dois pontinhos vermelhos
+		draw_colored_polygon(Art.ellipse(Vector2(0, -2), 22.0, 4.0, 16), Color(UmArt.SOMBRA[0], 0.9))
+		draw_circle(Vector2(-4, -3), 1.2, Color(UmArt.PERIGO, 0.7))
+		draw_circle(Vector2(4, -3), 1.2, Color(UmArt.PERIGO, 0.7))
+		return
+	var a := 1.0 - clampf(luz_t / DESFAZ, 0.0, 1.0) * 0.8
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, gs * surgir))
+	UmArt.draw_manto(self, Vector2.ZERO, t, {"cols": UmArt.SOMBRA, "olhos": UmArt.PERIGO, "costura": false,
+		"mov": mov, "alpha": a})
+	if luz_t > 0.0:
+		UmArt.draw_exposicao(self, Vector2.ZERO, t, clampf(luz_t / DESFAZ, 0.0, 1.0) * 1.5)
+	if flash > 0.0:
+		draw_rect(Rect2(-14, -58, 28, 52), Color(1, 1, 1, 0.3))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

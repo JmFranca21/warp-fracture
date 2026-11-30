@@ -3,6 +3,8 @@ Sem amostras externas: tudo é oscilador + ruído + filtro + envelope.
 uso: python gen_audio.py <pasta_projeto> [--so-fuga | --so-fase2]
    --so-fuga: gera só os sons e a trilha da Fuga do Eco (v0.7), sem regravar o resto.
    --so-fase2: gera só os sons e a trilha da Fase 2 (Deserto, portais e Forja-Mãe, v0.8).
+   --so-umbra: gera só os sons e a trilha de Umbra (Fase 4). A trilha é o tema do Laboratório tocado ao
+               contrário, mais grave e com eco (roteiro da Fase 4, seção 11); precisa do laboratorio.ogg.
 """
 import os, sys, subprocess
 import numpy as np
@@ -13,6 +15,7 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 OUT = ARGS[0] if ARGS else "."
 SO_FUGA = "--so-fuga" in sys.argv
 SO_FASE2 = "--so-fase2" in sys.argv
+SO_UMBRA = "--so-umbra" in sys.argv
 SFX = os.path.join(OUT, "assets/audio/sfx")
 MUS = os.path.join(OUT, "assets/audio/music")
 os.makedirs(SFX, exist_ok=True)
@@ -513,6 +516,49 @@ def fase2():
     ], master=0.72)
 
 
+def umbra():
+    global rng
+    rng = np.random.default_rng(4404)   # semente própria: não altera os sons anteriores
+    d = 0.32   # Inversão: prato invertido (cresce e corta) com um grave que sobe
+    rev = (bp(noise(d), 2500, 9000) * expdec(int(SR * d), 0.08))[::-1]
+    save_wav("inversao", mix(rev * 0.6, sweep(70, 180, d, "sine", 0.6) * env(int(SR * d), 0.2, 0.05, 0.0, 0.02) * 0.7))
+    d = 0.22   # Atravessar: sopro rápido e abafado
+    save_wav("atravessar", mix(lp(noise(d), 1800) * np.sin(np.linspace(0, np.pi, int(SR * d))) * 0.8,
+                               sweep(600, 200, d, "sine", 0.6) * env(int(SR * d), 0.01, 0.15) * 0.25))
+    d = 0.3    # Toque Drenante: sucção para dentro (ruído que fecha) e um brilho que cai
+    save_wav("drenar", mix(lp_sweep(noise(d), 6000, 400) * env(int(SR * d), 0.01, 0.2, 0.3, 0.08) * 0.6,
+                           sweep(1400, 300, d, "tri", 0.7) * env(int(SR * d), 0.01, 0.2, 0.2, 0.08) * 0.25))
+    d = 1.2    # Eclipse: o mundo escurece (grave que desce, ruído que some)
+    save_wav("eclipse", mix(sweep(220, 45, d, "saw", 0.5) * env(int(SR * d), 0.02, 0.4, 0.4, 0.4) * 0.45,
+                            lp_sweep(noise(d), 4000, 200) * env(int(SR * d), 0.01, 0.3, 0.3, 0.4) * 0.5,
+                            osc(55, d) * env(int(SR * d), 0.05, 0.5, 0.5, 0.4) * 0.5))
+    d = 0.12   # Exposição: chiado curto (toca em pulsos enquanto a luz pega)
+    save_wav("exposicao", hp(noise(d), 3500) * np.sin(np.linspace(0, np.pi, int(SR * d))) * 0.6)
+    d = 0.35   # Lâmpada apagando e acendendo
+    save_wav("lampada_apaga", mix(sweep(1800, 200, d, "sine", 0.5) * expdec(int(SR * d), 0.12) * 0.5,
+                                  bp(noise(0.06), 2000, 8000) * expdec(int(SR * 0.06), 0.02) * 0.4))
+    save_wav("lampada_acende", mix(sweep(200, 1600, d, "sine", 1.5) * env(int(SR * d), 0.02, 0.1, 0.4, 0.15) * 0.35,
+                                   osc(3200, d) * env(int(SR * d), 0.2, 0.05, 0.3, 0.1) * 0.08))
+    d = 0.6    # Sombra Imitadora surgindo do chão e se desfazendo na luz
+    save_wav("sombra_surge", mix(sweep(60, 160, d, "saw", 0.8) * env(int(SR * d), 0.2, 0.2, 0.3, 0.2) * 0.4,
+                                 lp(noise(d), 900) * env(int(SR * d), 0.1, 0.3, 0.2, 0.2) * 0.5))
+    save_wav("sombra_desfaz", mix(hp(noise(d), 2000) * expdec(int(SR * d), 0.2) * 0.5,
+                                  sweep(900, 2600, d, "sine", 0.7) * expdec(int(SR * d), 0.18) * 0.25))
+    d = 0.4    # Olho Farol vendo o Espectro: dois toques agudos
+    a1 = osc(1320, 0.12) * expdec(int(SR * 0.12), 0.05)
+    save_wav("olho_alerta", mix(pad(a1, d), np.concatenate([np.zeros(int(SR * 0.14)), osc(1760, 0.12) * expdec(int(SR * 0.12), 0.05)]) * 0.9))
+    # trilha de Umbra: o tema do Laboratório ao contrário, ~3 semitons abaixo, mais lento e com eco
+    src = os.path.join(MUS, "laboratorio.ogg")
+    if os.path.exists(src):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
+                        "areverse,asetrate=44100*0.84,aresample=44100,lowpass=f=2600,aecho=0.8:0.7:420|900:0.35|0.22,"
+                        "volume=0.85,afade=t=in:d=2", "-c:a", "libvorbis", "-q:a", "4",
+                        os.path.join(MUS, "umbra.ogg")], check=True)
+
+
+if SO_UMBRA:
+    umbra()
+    sys.exit(0)
 if SO_FASE2:
     fase2()
     sys.exit(0)
@@ -522,3 +568,4 @@ if not SO_FUGA:
     music()
 fuga()
 fase2()
+umbra()

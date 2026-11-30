@@ -37,6 +37,7 @@ var arrival_rift: Rift = null
 var boss_cam := Vector2.INF       # centro fixo da câmera durante a luta (INF = segue o jogador)
 var desert: Desert = null
 var nivaria: Nivaria = null
+var umbra: Umbra = null
 
 
 func _ready() -> void:
@@ -51,7 +52,7 @@ func _build() -> void:
 	var theme: String = data["theme"]
 	var bounds: Rect2 = data["bounds"]
 	_build_sky(theme)
-	var own_art: bool = theme in ["deserto", "nivaria"]      # fases que desenham o próprio cenário
+	var own_art: bool = theme in ["deserto", "nivaria", "umbra"]      # fases que desenham o próprio cenário
 	if theme == "verd":
 		_build_verd_bg(bounds)
 	elif not own_art:
@@ -269,6 +270,11 @@ func _build() -> void:
 		niv.level = self
 		nivaria = niv
 		add_child(niv)
+		return
+	if theme == "umbra":
+		umbra = Umbra.new()      # Fase 4: montada pelo código (scripts/umbra.gd), arte provisória
+		umbra.level = self
+		add_child(umbra)
 		return
 
 	var fg := FgLayer.new()

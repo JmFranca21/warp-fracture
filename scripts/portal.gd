@@ -12,6 +12,7 @@ const DESTS := {
 	"verdamia": {"nome": "Verdâmia", "cor": Color("a6e05a"), "glifo": 1},
 	"deserto": {"nome": "Deserto de Ferrugem", "cor": Color("f2b24c"), "glifo": 2},
 	"nivaria": {"nome": "Nivária", "cor": Color("ff8fd0"), "glifo": 3},
+	"umbra": {"nome": "Umbra", "cor": Color("9d6bff"), "glifo": 4},
 }
 const OPEN_C := Vector2(0, -344)       # centro da abertura (original) em relação ao centro da base
 
@@ -35,6 +36,8 @@ var parts: CPUParticles2D
 static func glyph_tex(id: String, lit: bool) -> Texture2D:
 	if id == "nivaria":
 		return NvArt.glyph(lit)
+	if id == "umbra":
+		return UmArt.glyph(lit)     # onda invertida, provisória até a UM90
 	return DFArt.cell("PT13", DESTS[id]["glifo"] + (4 if lit else 0))
 
 
@@ -206,5 +209,10 @@ func _move_membrane(_dt: float, _col: Color) -> void:
 			# cristaliza: a membrana pulsa devagar e treme de frio
 			memb.scale *= 1.0 + 0.03 * sin(t * 0.9)
 			memb.position.y += sin(t * 23.0) * 0.6
+		"umbra":
+			# avesso: a membrana encolhe e cresce ao contrário, girando devagar no sentido oposto
+			memb.flip_h = true
+			memb.scale *= 1.0 - 0.04 * sin(t * 1.2)
+			memb.rotation = -t * 0.15
 		_:
 			memb.scale *= 1.0 - 0.05 * fmod(t * 0.8, 1.0)

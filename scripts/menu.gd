@@ -32,12 +32,13 @@ func refresh() -> void:
 	if SaveGame.exists():
 		items.append({"id": "continue", "label": "Continuar"})
 	items.append({"id": "new", "label": "Novo jogo"})
+	items.append({"id": "preview_umbra", "label": "Prévia: Umbra"})
 	items.append({"id": "options", "label": "Opções"})
 	items.append({"id": "quit", "label": "Sair"})
 	list.set_items(items)
 	list.sel = 0
 	list.font_size = 26
-	list.spacing = 46.0
+	list.spacing = 46.0 if items.size() <= 4 else 40.0
 
 
 func handle(event: InputEvent) -> void:
@@ -61,6 +62,8 @@ func handle(event: InputEvent) -> void:
 					list.set_items(MenuList.options_items())
 					list.sel = 0
 					list.font_size = 24
+				"preview_umbra":
+					chosen.emit("preview_umbra")
 				"quit":
 					chosen.emit("quit")
 		"options":

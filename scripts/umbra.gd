@@ -1,0 +1,289 @@
+class_name Umbra
+extends Node2D
+## Umbra, Fase 4 (roteiro: docs/fases/umbra_final/roteiro_fase4_e_final.md). Montada pelo código, com arte
+## provisória até o lote UM chegar. Esta versão traz a Zona A (Margem do Vazio) e o começo da Zona B (Jardim de
+## Faróis): Inversão, Lâmpadas, Membranas, Sombras Imitadoras, Olho Farol, Faróis e a Ponte de Sombra.
+##
+## Regra do universo (Exposição, roteiro 3.3): a luz direta enche o medidor (0,85/s); a sombra esvazia (1,2/s);
+## cheio = 1 de dano, volta a 0,4. A luz é calculada por raio contra os sólidos (camada 1), não pelos pixels.
+## Eclipse: por 4 s, nenhum ponto a até 360 px do centro conta como iluminado.
+
+const EXPO_SOBE := 0.85
+const EXPO_DESCE := 1.2
+const ECLIPSE_R := 360.0
+const ECLIPSE_T := 4.0
+const G := 700.0              # altura do chão das ilhas principais
+
+var level: Level
+var main
+var t := 0.0
+var eclipse_c := Vector2.INF
+var eclipse_t := 0.0
+var luzes: Array = []         # nós com lit(pt) -> float e soon(pt) -> bool
+var _iris_luz := false
+var _iris_sombra := false
+var motes: Node2D
+
+
+# ------------------------------------------------------------------ layout
+## Dicionário da fase (mesmo formato das outras); os objetos próprios de Umbra vão em "umbra".
+static func layout() -> Dictionary:
+	var solids := [
+		Rect2(-300, G, 820, 160),          # I0 chegada
+		Rect2(600, G, 440, 160),           # I1 Lâmpada sobre o caminho (A1)
+		Rect2(980, 150, 820, 90),          # teto do vão (A2): só passa invertendo
+		Rect2(1780, G, 820, 160),          # I2 Membrana (A3)
+		Rect2(1900, 300, 120, 100),        # rocha sobre a Membrana (não dá para pular por cima)
+		Rect2(2180, 400, 300, 36),         # beiral do Núcleo 1
+		Rect2(2120, 60, 460, 50),          # teto sobre o beiral
+		Rect2(2610, G, 800, 160),          # I3 Sombra e Lâmpada (A4); frestas entre ilhas menores que o corpo
+		Rect2(3425, G, 375, 160),          # I4 começo do Jardim
+		Rect2(3470, 330, 330, 40),         # teto sobre o Olho Farol: chega-se por ele (roteiro, B3)
+		Rect2(3980, 380, 90, 60),          # torre do Farol 1
+		Rect2(3880, 720, 120, 50),         # ilhotas sob o Farol 1
+		Rect2(4080, 700, 120, 50),
+		Rect2(4280, 720, 120, 50),
+		Rect2(3900, 560, 80, 40),          # rochas que fazem sombra
+		Rect2(4290, 560, 90, 40),
+		Rect2(4400, G, 80, 160),           # pilar antes da Ponte
+		Rect2(4790, 200, 80, 50),          # rocha de onde o Farol 2 pende
+		Rect2(5180, G, 620, 160),          # I6 fim da prévia
+	]
+	var cells := [Vector2(300, 670), Vector2(820, 670), Vector2(1200, 290), Vector2(1400, 290), Vector2(1600, 290),
+		Vector2(2080, 670), Vector2(2900, 670), Vector2(3580, 670), Vector2(4140, 660), Vector2(4700, 660),
+		Vector2(5000, 660), Vector2(5400, 670)]
+	var pickups := []
+	for i in cells.size():
+		pickups.append(["cell", cells[i], "um_c%d" % i])
+	pickups.append(["nucleo", Vector2(2208, 370), "um_nucleo1"])
+	pickups.append(["registro", Vector2(3300, 660), "log_14"])
+	return {
+		"theme": "umbra", "form": "espectro", "name": "UMBRA", "sub": "O Avesso",
+		"bounds": Rect2(-300, -400, 6100, 1500), "kill_y": 1050.0,
+		"spawn": Vector2(110, 690), "arrival_rift": Vector2(40, 690),
+		"solids": solids, "hazards": [], "hooks": [], "enemies": [], "terminals": [], "checkpoints": [],
+		"signs": [
+			[Vector2(470, 690), "Em Umbra a luz machuca.\nNa sombra, os inimigos perdem você de vista."],
+			[Vector2(940, 690), "K / clique direito: Inversão (o teto vira chão).\nUma no ar; recarrega ao pousar."],
+			[Vector2(1860, 690), "Shift: Atravessar. Passa pelas Membranas\ne não sente a luz enquanto dura."],
+			[Vector2(5560, 690), "Fim da prévia de Umbra.\nO Jardim continua: Espelhos de Fase e o Salão Torto."],
+		],
+		"pickups": pickups,
+		"rooms": [["margem", Rect2(-300, -400, 3770, 1500), "Margem do Vazio"], ["jardim", Rect2(3470, -400, 2330, 1500), "Jardim de Faróis"]],
+		"umbra": {
+			"lampadas": [Vector2(820, 625), Vector2(3060, 620)],      # na altura da cabeça: o Toque alcança
+			"farois": [
+				{"pos": Vector2(4025, 360), "modo": "gira", "periodo": 8.0, "alcance": 720.0, "abertura": 7.0, "fase": 0.15},
+				{"pos": Vector2(4830, 268), "modo": "pendulo", "periodo": 7.0, "alcance": 560.0, "abertura": 6.0, "amplitude": 52.0, "pendurado": true},
+			],
+			"membranas": [Rect2(1960, 400, 24, 300), Rect2(2240, 110, 24, 290)],
+			"pontes": [Rect2(4480, G, 700, 22)],
+			"lanternas": [Vector2(3390, G), Vector2(5300, G)],
+			"sombras": [[Vector2(2520, G), 1.0], [Vector2(2760, G), 1.5]],      # [posição, atraso em s]
+			"olhos": [{"pos": Vector2(3640, 432), "base": 100.0}, {"pos": Vector2(5560, 450), "base": 80.0}],
+		},
+	}
+
+
+# ------------------------------------------------------------------ montagem
+func _ready() -> void:
+	main = level.main
+	var d: Dictionary = level.data["umbra"]
+	z_index = -5
+	for c in d["lampadas"]:
+		var l := UmLampada.new()
+		l.umbra = self
+		l.position = c
+		level.objects.add_child(l)
+		luzes.append(l)
+	for f in d["farois"]:
+		var fr := UmFarol.new()
+		fr.umbra = self
+		fr.cfg = f
+		fr.position = f["pos"]
+		level.objects.add_child(fr)
+		luzes.append(fr)
+	for r in d["membranas"]:
+		var m := UmMembrana.new()
+		m.rect = r
+		level.objects.add_child(m)
+	for r in d["pontes"]:
+		var pt := UmPonte.new()
+		pt.umbra = self
+		pt.rect = r
+		level.add_child(pt)
+	for c in d["lanternas"]:
+		var ln := UmLanterna.new()
+		ln.main = main
+		ln.umbra = self
+		ln.theme = "umbra"
+		ln.position = c
+		level.objects.add_child(ln)
+	for c in d["sombras"]:
+		var s := UmSombra.new()
+		s.level = level
+		s.umbra = self
+		s.position = c[0]
+		s.atraso = c[1]
+		level.entities.add_child.call_deferred(s)
+	for o in d["olhos"]:
+		var e := UmOlho.new()
+		e.level = level
+		e.umbra = self
+		e.base_deg = o["base"]
+		e.position = o["pos"]
+		level.entities.add_child.call_deferred(e)
+		luzes.append(e)
+	var cl := CanvasLayer.new()
+	cl.layer = -10
+	cl.follow_viewport_enabled = false
+	add_child(cl)
+	var fundo := UmFundo.new()
+	fundo.umbra = self
+	cl.add_child(fundo)
+	motes = Node2D.new()
+	motes.z_index = 25
+	motes.draw.connect(_draw_motes)
+	add_child(motes)
+	queue_redraw()
+
+
+# ------------------------------------------------------------------ luz
+## Intensidade da luz direta no ponto (0 = sombra). O Olho Farol travado vale 1,6.
+func lit_at(pt: Vector2) -> float:
+	if eclipse_t > 0.0 and pt.distance_to(eclipse_c) < ECLIPSE_R:
+		return 0.0
+	var best := 0.0
+	for l in luzes:
+		if is_instance_valid(l):
+			best = maxf(best, l.lit(pt))
+	return best
+
+
+## A luz chega a pt em ~0,25 s? (aviso das Pontes de Sombra)
+func lit_soon(pt: Vector2) -> bool:
+	if eclipse_t > 0.25 and pt.distance_to(eclipse_c) < ECLIPSE_R:
+		return false
+	for l in luzes:
+		if is_instance_valid(l) and l.soon(pt):
+			return true
+	return false
+
+
+## Raio livre de sólidos (camada 1) entre a fonte e o ponto?
+func clear_line(a: Vector2, b: Vector2) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(a, b, 1)
+	var hit := get_world_2d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit["position"] as Vector2).distance_to(b) < 3.0
+
+
+## Ponto onde o raio da fonte para (para desenhar a luz recortada pelas rochas).
+func ray_end(a: Vector2, b: Vector2) -> Vector2:
+	var q := PhysicsRayQueryParameters2D.create(a, b, 1)
+	var hit := get_world_2d().direct_space_state.intersect_ray(q)
+	return b if hit.is_empty() else hit["position"]
+
+
+func in_eclipse(pt: Vector2) -> bool:
+	return eclipse_t > 0.0 and pt.distance_to(eclipse_c) < ECLIPSE_R
+
+
+func eclipse(c: Vector2) -> void:
+	eclipse_c = c
+	eclipse_t = ECLIPSE_T
+	AudioMgr.sfx("eclipse", Vector2.INF, -2.0, 0.0)
+	Fx.ring(level.fx, c, Color(UmArt.VAZIO[2], 0.9), ECLIPSE_R, 0.45, 8)
+	if not main.events.has("um_eclipse"):
+		main.events["um_eclipse"] = true
+
+
+# ------------------------------------------------------------------ ciclo
+func _physics_process(dt: float) -> void:
+	t += dt
+	eclipse_t = maxf(0.0, eclipse_t - dt)
+	var p: Player = level.player
+	if p == null or not is_instance_valid(p) or p.dead or p.spec == null:
+		return
+	var c := p.spec.center()
+	var k := lit_at(c)
+	if p.dash_t > 0.0 or main.transitioning or p.spec.transform_t > 0.0:
+		k = 0.0                                   # Atravessar: corpo de sombra, a luz não pega
+	if k > 0.0:
+		p.exposure = minf(1.0, p.exposure + EXPO_SOBE * k * dt * Upgrades.expo_mult(main))
+		if int(t * 10.0) != int((t - dt) * 10.0):
+			AudioMgr.sfx("exposicao", Vector2.INF, -14.0 + 8.0 * p.exposure, 0.1)
+		if not _iris_luz:
+			_iris_luz = true
+			main.hud.say(["IRIS: \"Essa luz está te desfazendo. Encoste nela e puxe a energia (J / clique).\""])
+	else:
+		p.exposure = maxf(0.0, p.exposure - EXPO_DESCE * dt)
+	if p.exposure >= 1.0:
+		p.exposure = 0.4
+		p.hurt(c + Vector2(-p.facing * 20.0, 0.0))
+		Fx.burst(level.fx, c, Color(1, 1, 1), 18, 260, 0.4, 0.06)
+
+
+func on_sombra_vista() -> void:
+	if _iris_sombra:
+		return
+	_iris_sombra = true
+	main.hud.say(["IRIS: \"Ela faz o que você faz, um segundo depois. Faça ela ir para a luz.\""])
+
+
+var _ecl_era := false
+
+
+func _process(_dt: float) -> void:
+	if motes != null:
+		motes.queue_redraw()
+	if eclipse_t > 0.0 or _ecl_era:
+		queue_redraw()
+	_ecl_era = eclipse_t > 0.0
+
+
+# ------------------------------------------------------------------ desenho
+func _draw() -> void:
+	var rng := RandomNumberGenerator.new()
+	for r: Rect2 in level.data["solids"]:
+		rng.seed = int(r.position.x * 7.0 + r.position.y)
+		_ilha(r, rng)
+	if eclipse_t > 0.0:
+		var a := clampf(eclipse_t, 0.0, 1.0)
+		draw_circle(eclipse_c, ECLIPSE_R, Color(UmArt.VAZIO[0], 0.28 * a))
+		draw_arc(eclipse_c, ECLIPSE_R, 0, TAU, 64, Color(UmArt.BORDA, 0.25 * a), 2.0, true)
+
+
+## Ilha de rocha-vazio: a borda violeta-clara marca as faces onde se pousa (em cima e embaixo).
+func _ilha(r: Rect2, rng: RandomNumberGenerator) -> void:
+	draw_rect(r, UmArt.ROCHA[0])
+	var band := minf(14.0, r.size.y * 0.3)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, band)), UmArt.ROCHA[1])
+	draw_rect(Rect2(Vector2(r.position.x, r.end.y - band * 0.6), Vector2(r.size.x, band * 0.6)), UmArt.ROCHA[1].darkened(0.2))
+	# veios e pedrinhas (planos chapados, sem textura espalhada)
+	var n := int(r.size.x / 70.0)
+	for i in n:
+		var x := r.position.x + rng.randf_range(8, r.size.x - 8)
+		var y := r.position.y + rng.randf_range(band + 6, maxf(band + 8, r.size.y - 12))
+		var w := rng.randf_range(10, 30)
+		draw_colored_polygon(PackedVector2Array([Vector2(x - w, y), Vector2(x, y - 4), Vector2(x + w, y + 1), Vector2(x + 2, y + 5)]), UmArt.ROCHA[0].lightened(0.06))
+	var glow := Color(UmArt.BORDA, 0.22)
+	draw_line(r.position + Vector2(0, 1), Vector2(r.end.x, r.position.y + 1), glow, 7.0)
+	draw_line(r.position, Vector2(r.end.x, r.position.y), UmArt.BORDA, 2.5)
+	draw_line(Vector2(r.position.x, r.end.y - 1), r.end - Vector2(0, 1), glow, 7.0)
+	draw_line(Vector2(r.position.x, r.end.y), r.end, UmArt.BORDA, 2.5)
+	draw_line(r.position, Vector2(r.position.x, r.end.y), UmArt.ROCHA[2].darkened(0.3), 2.0)
+	draw_line(Vector2(r.end.x, r.position.y), r.end, UmArt.ROCHA[2].darkened(0.3), 2.0)
+
+
+## Poeira que sobe (em Umbra a gravidade não é confiável): partículas em volta da câmera.
+func _draw_motes() -> void:
+	if main.cam == null:
+		return
+	var c: Vector2 = main.cam.global_position
+	for i in 90:
+		var sx := fmod(i * 97.13, 1500.0) - 750.0
+		var spd := 18.0 + fmod(i * 13.7, 30.0)
+		var y := c.y + 420.0 - fmod(t * spd + i * 53.0, 900.0)
+		var x := c.x + sx + sin(t * 0.7 + i) * 12.0
+		var a := 0.12 + 0.18 * fmod(i * 0.37, 1.0)
+		motes.draw_circle(Vector2(x, y), 1.2 + fmod(i * 0.61, 1.6), Color(UmArt.BORDA.lightened(0.3), a))

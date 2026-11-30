@@ -12,7 +12,7 @@ void fragment() {
 """
 
 var state := "menu"
-const MUSIC := {"lab": "laboratorio", "verd": "verdamia", "deserto": "deserto", "nivaria": "menu"}   # Nivária: trilha própria no lote 2
+const MUSIC := {"lab": "laboratorio", "verd": "verdamia", "deserto": "deserto", "nivaria": "menu", "umbra": "umbra"}   # Nivária: trilha própria no lote 2
 var world: Node2D
 var level: Level
 var player: Player
@@ -49,6 +49,7 @@ var _hitstop := false
 
 # Automação de testes (argumentos depois de "--")
 var auto := {}
+var preview := false      # "Prévia de Umbra" do menu: joga sem tocar no save
 var auto_t := 0.0
 var _auto_pressed := {}
 
@@ -299,6 +300,8 @@ func _on_menu(action: String) -> void:
 			start_game(false)
 		"continue":
 			start_game(true)
+		"preview_umbra":
+			start_preview()
 		"quit":
 			quit_game()
 
@@ -339,7 +342,7 @@ func apply_upgrades() -> void:
 
 
 func save_now() -> void:
-	if not auto.is_empty() and not auto.has("save"):
+	if preview or (not auto.is_empty() and not auto.has("save")):
 		return
 	SaveGame.write(self)
 
@@ -402,6 +405,7 @@ func start_game(from_save := false) -> void:
 	if transitioning:
 		return
 	transitioning = true
+	preview = false
 	_reset_progress()
 	checkpoint_level = "lab"
 	checkpoint_pos = LevelData.get_level("lab")["spawn"]
@@ -432,6 +436,33 @@ func start_game(from_save := false) -> void:
 	hud.visible = true
 	hud.reset()
 	load_level(checkpoint_level, checkpoint_pos, true)
+	await _fade_to(Color(0, 0, 0, 0), 0.9)
+	transitioning = false
+
+
+## Prévia de Umbra (menu): entra direto na Fase 4 com os três primeiros fragmentos, sem ler nem gravar o save.
+## Existe enquanto Nivária (Caio) não liga a campanha até Umbra.
+func start_preview() -> void:
+	if transitioning:
+		return
+	transitioning = true
+	_reset_progress()
+	preview = true
+	for f in ["verdamia", "deserto", "nivaria"]:
+		frags[f] = true
+		installed[f] = true
+		portal_cal[f] = true
+	fragments = frags.size()
+	modules["arpao"] = true
+	events["fuga_lab"] = true
+	checkpoint_level = "umbra"
+	checkpoint_pos = LevelData.get_level("umbra")["spawn"]
+	await _fade_to(Color(0, 0, 0, 1), 0.5)
+	menu.visible = false
+	hud.visible = true
+	hud.reset()
+	load_level("umbra", checkpoint_pos, true)
+	_form_banner()
 	await _fade_to(Color(0, 0, 0, 0), 0.9)
 	transitioning = false
 
@@ -489,6 +520,9 @@ func _cam_target() -> Vector2:
 	if player.is_on_floor() and Input.is_action_pressed("down") and absf(player.velocity.x) < 5.0:
 		look = 140.0
 	var tg := player.global_position + Vector2(player.facing * 70.0, -165.0 + look)
+	if player.spec != null and player.spec.gs < 0.0:
+		# Espectro invertido: o corpo pende do teto; a câmera espelha (mostra o teto e o chão lá embaixo)
+		tg.y = player.global_position.y + 165.0
 	if level != null and level.boss_active:
 		if level.boss_cam != Vector2.INF:
 			return level.boss_cam
@@ -610,12 +644,15 @@ func _on_calib_done(ok: bool) -> void:
 		AudioMgr.sfx("calibra_ok")
 	if not is_instance_valid(calib_portal):
 		return
-	if ok and calib.pattern in ["deserto", "nivaria"]:
+	if ok and calib.pattern in ["deserto", "nivaria", "umbra"]:
 		# D02 passo 9: o diafragma abre, mas só o último E começa a viagem
 		portal_cal[calib.pattern] = true
 		calib_portal.arm(calib.pattern)
 		if calib.pattern == "deserto":
 			hud.say(["IRIS: \"Sinal travado. O Deserto está do outro lado. Quando estiver pronto, atravesse.\""])
+		elif calib.pattern == "umbra":
+			hud.say(["IRIS: \"Travado. Não tem chão do outro lado, Daymon. Tem um avesso.\"",
+				"IRIS: \"O traje vai fazer o que puder. Fique longe de qualquer luz.\""])
 		else:
 			hud.say(["IRIS: \"Sinal travado. Do outro lado faz quarenta graus negativos. O traje vai se adaptar.\""])
 		save_now()
@@ -642,6 +679,8 @@ func portal_action() -> Dictionary:
 		tg = "deserto"
 	elif installed.has("deserto") and not frags.has("nivaria"):
 		tg = "nivaria"
+	elif installed.has("nivaria") and not frags.has("umbra"):
+		tg = "umbra"
 	return {"target": tg, "state": "sinal", "prompt": "[E] Escolher destino"}
 
 
@@ -666,6 +705,11 @@ func portal_interact(portal: Portal) -> void:
 				"status": "calibrado" if portal_cal.has("nivaria") else "sinal frio · calibração necessária"})
 			if not frags.has("nivaria"):
 				pick = 2
+		if installed.has("nivaria"):
+			items.append({"id": "umbra", "nome": "Umbra",
+				"status": "calibrado" if portal_cal.has("umbra") else "sinal invertido · calibração necessária"})
+			if not frags.has("umbra"):
+				pick = 3
 		dest_select.open(items, pick)
 
 
@@ -677,7 +721,7 @@ func _on_dest_chosen(choice: String) -> void:
 		if is_instance_valid(portal):
 			portal.refresh_state()
 		return
-	if choice in ["deserto", "nivaria"] and not portal_cal.has(choice):
+	if choice in ["deserto", "nivaria", "umbra"] and not portal_cal.has(choice):
 		portal.target = choice
 		open_calibration(portal, choice)
 		return
@@ -720,6 +764,11 @@ func install_fragment(f: String, rec: Node) -> void:
 			"IRIS: \"Escolha Nivária no portal. Vamos ter de calibrar de novo.\""])
 		collected["log_10"] = true
 		hud.notice("Registro novo: Análise de IRIS — terceiro sinal (Pausa → Registros)")
+	elif f == "nivaria":
+		hud.show_banner("FRAGMENTO INSTALADO · 3/4", "A Máquina de Dobra quase completa")
+		hud.say(["IRIS: \"Três fragmentos. O último sinal... não é um sinal, Daymon. É um buraco.\"",
+			"IRIS: \"Fica entre os universos, por onde as fraturas passam. Chamei de Umbra.\"",
+			"IRIS: \"A onda está invertida. Vamos ter de calibrar ao contrário.\""])
 	else:
 		hud.show_banner("FRAGMENTO INSTALADO · %d/4" % installed.size(), "A Máquina de Dobra está mais estável")
 	save_now()
@@ -781,6 +830,15 @@ func _form_banner() -> void:
 			events["forma_automato"] = true
 			hud.show_banner("NOVA FORMA: AUTÔMATO" if first else "FORMA: AUTÔMATO",
 				"Ímã de Fase (F)  ·  Rebitadeira  ·  Pulso Magnético  ·  Arranque")
+		"espectro":
+			var first := not events.has("forma_espectro")
+			events["forma_espectro"] = true
+			hud.show_banner("NOVA FORMA: ESPECTRO" if first else "UMBRA · ESPECTRO",
+				"Inversão (K)  ·  Atravessar (Shift)  ·  Toque Drenante (J)  ·  Eclipse (F)")
+			if first:
+				player.spec.play_transform()
+				hud.say(["IRIS: \"Assinatura física... instável. Daymon, você está virando sombra.\"",
+					"IRIS: \"Fique longe da luz. E se o chão acabar, procure o teto.\""])
 		"yeti":
 			var first := not events.has("forma_yeti")
 			events["forma_yeti"] = true

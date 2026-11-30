@@ -122,6 +122,11 @@ const PULSE_SHOW := 90.0      # anel de alcance aparece quando um alvo do Pulso 
 var beam_t := 0.0           # feixe do ímã visível (puxando um drone)
 var beam_to := Vector2.ZERO
 var pulse_cd := 0.0
+# Espectro (Umbra): o controle e o desenho ficam em espectro.gd
+var spec: Espectro = null
+var body_cs: CollisionShape2D
+var hurt_cs: CollisionShape2D
+var exposure := 0.0           # medidor de Exposição de Umbra (0–1); calculado em umbra.gd
 const SHOULDER := {
 	"idle": Vector2(3, -50), "run": Vector2(8, -47), "jump": Vector2(6, -48),
 	"fall": Vector2(4, -50), "dash": Vector2(8, -36), "hurt": Vector2(0, -48), "death": Vector2(0, -40),
@@ -130,14 +135,16 @@ const SHOULDER := {
 
 func _ready() -> void:
 	collision_layer = 2
-	collision_mask = 1 | ONEWAY_LAYER
+	collision_mask = 1 | ONEWAY_LAYER | Espectro.MEMB_LAYER     # Membranas de Umbra: só o Atravessar passa
 	floor_snap_length = 6.0
 	var size := Vector2(24, 62)
 	match form:
 		"automato": size = Vector2(30, 62)
 		"lince": size = Vector2(32, 34)
 		"yeti": size = Vector2(38, 76)
+		"espectro": size = Vector2(26, Espectro.H)
 	var cs := CollisionShape2D.new()
+	body_cs = cs
 	var r := RectangleShape2D.new()
 	r.size = size
 	cs.shape = r
@@ -151,6 +158,7 @@ func _ready() -> void:
 	hr.size = size - Vector2(6, 8)
 	hc.shape = hr
 	hc.position = cs.position
+	hurt_cs = hc
 	hurtbox.add_child(hc)
 	add_child(hurtbox)
 	if form == "human":
@@ -176,6 +184,15 @@ func _ready() -> void:
 		accel_air = 760.0          # carrega o embalo do pulo e do Arpão; corrige pouco no ar
 		glow_a = Art.glow(Color(0.8, 0.92, 1.0, 0.5), 22)
 		_build_yeti()
+	elif form == "espectro":
+		run_speed = Espectro.RUN
+		max_air_jumps = 0
+		grav = Espectro.GRAV
+		jump_v = Espectro.JUMP_V
+		glow_a = Art.glow(Color(0.25, 0.85, 1.0, 0.0), 22)
+		spec = Espectro.new()
+		spec.p = self
+		add_child(spec)
 	else:
 		run_speed = 360.0
 		max_air_jumps = 1
@@ -188,6 +205,8 @@ func _ready() -> void:
 	add_child(glow_b)
 	# halo suave atrás do personagem; mais forte no Lince, que é escuro contra a floresta
 	var amb := Art.glow(Color(0.5, 0.7, 1.0, 0.10), 150) if form in ["human", "yeti"] else Art.glow(Color(0.55, 0.95, 0.9, 0.20), 120)
+	if form == "espectro":
+		amb = Art.glow(Color(0.45, 0.55, 1.0, 0.16), 120)     # o manto azul-noite precisa de um halo frio no vazio
 	amb.position = Vector2(0, -30)
 	amb.z_index = -1
 	add_child(amb)
@@ -382,6 +401,9 @@ func _physics_process(dt: float) -> void:
 		move_and_slide()
 		queue_redraw()
 		return
+	if form == "espectro":
+		spec.physics(dt)
+		return
 
 	var dir := 0.0
 	if not controls_locked:
@@ -560,6 +582,9 @@ func _process(dt: float) -> void:
 		_update_automato(dt)
 		glow_a.global_position = gun_tip()
 		glow_a.modulate.a = 0.2 + (0.6 if atk_anim > 0.0 or hook != null or beam_t > 0.0 else 0.0)
+	elif form == "espectro":
+		glow_a.global_position = spec.center()
+		glow_a.modulate.a = 0.0
 	else:
 		_update_lynx(dt)
 		# o brilho acompanha a lanterna da cauda, quadro a quadro
@@ -585,7 +610,7 @@ func has_module(id: String) -> bool:
 
 ## gancho mais próximo dentro do alcance, à frente/acima, com linha de visão livre
 func hook_candidate() -> Node2D:
-	if form == "lince" or dead:
+	if form in ["lince", "espectro"] or dead:
 		return null
 	var best: Node2D = null
 	var best_score := INF
@@ -1289,6 +1314,8 @@ func hurt(from: Vector2, dmg: int = 1, hazard: bool = false) -> void:
 		if hp <= 0:
 			die()
 			return
+		if spec != null:
+			spec.reset_gravity()
 		main.hazard_respawn(last_safe)
 		return
 	if inv > 0.0:
@@ -1309,6 +1336,8 @@ func hurt(from: Vector2, dmg: int = 1, hazard: bool = false) -> void:
 		velocity = Vector2(sx * 340.0, -360.0)
 		if form == "yeti":
 			velocity *= 0.6           # pesado: recua menos
+		if spec != null:
+			velocity.y *= spec.gs     # invertido, o recuo é para o "alto" dele
 	throw_t = 0.0
 	kick_t = 0.0
 	main.on_player_hurt()

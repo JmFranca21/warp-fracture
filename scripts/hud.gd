@@ -212,6 +212,8 @@ func _draw_stats(p: Player) -> void:
 	_draw_abilities(p)
 	if p.form == "inverno":
 		_draw_geada(p, Vector2(222, 88))
+	elif p.form == "espectro":
+		_draw_exposicao(p, Vector2(226, 90))
 	var cc := Vector2(126, 90)
 	var s := 1.0 + cell_pulse * 1.5
 	Art.poly(self, PackedVector2Array([cc + Vector2(0, -8) * s, cc + Vector2(5, 0) * s, cc + Vector2(0, 8) * s, cc + Vector2(-5, 0) * s]), Color(0.55, 0.95, 1.0))
@@ -238,6 +240,9 @@ func _draw_abilities(p: Player) -> void:
 			rows = [["F", "ÍMÃ: argola ou drone", "ima", true], ["K", "PULSO MAGNÉTICO", "pulso", pronto]]
 		"lince":
 			rows = [["K", "CLARÃO", "pulso", pronto]]
+		"espectro":
+			rows = [["K", "INVERSÃO", "inversao", true], ["SHIFT", "ATRAVESSAR", "atravessar", true],
+				["J", "TOQUE DRENANTE", "toque", true], ["F", "ECLIPSE", "eclipse", pronto]]
 		"yeti":
 			if main.modules.has("arpao"):
 				rows.append(["F", "ARPÃO", "arpao", true])
@@ -272,6 +277,22 @@ func _draw_abilities(p: Player) -> void:
 			"carga":
 				draw_circle(mc, 5.0 + (1.0 if on else 0.0), col)
 				draw_line(mc + Vector2(-10, 0), mc + Vector2(-6, 0), white, 2.0)
+			"inversao":
+				draw_line(mc + Vector2(-3, -9), mc + Vector2(-3, 9), col, 2.0)
+				draw_colored_polygon(PackedVector2Array([mc + Vector2(-7, 4), mc + Vector2(1, 4), mc + Vector2(-3, 10)]), col)
+				draw_line(mc + Vector2(4, 9), mc + Vector2(4, -9), white, 2.0)
+				draw_colored_polygon(PackedVector2Array([mc + Vector2(0, -4), mc + Vector2(8, -4), mc + Vector2(4, -10)]), white)
+			"atravessar":
+				for k2 in 3:
+					draw_line(mc + Vector2(-9 + k2 * 4, -7), mc + Vector2(-9 + k2 * 4, 7), Color(col, 0.35 + 0.3 * k2), 2.0)
+				draw_line(mc + Vector2(5, -9), mc + Vector2(5, 9), Color(0.55, 0.36, 0.96, 0.9), 3.0)
+			"toque":
+				draw_line(mc + Vector2(-8, 4), mc + Vector2(6, -2), col, 2.5, true)
+				for f in 3:
+					draw_line(mc + Vector2(6, -2), mc + Vector2(10, -6 + f * 3), white, 1.5, true)
+			"eclipse":
+				draw_circle(mc, 8.0, col)
+				draw_circle(mc + Vector2(3, -2), 7.0, Color(0.02, 0.03, 0.05, 1.0))
 			"chute":
 				draw_arc(mc, 8.0, 0.4, TAU - 0.4, 18, col, 2.5, true)
 				draw_colored_polygon(PackedVector2Array([mc + Vector2(8, -6), mc + Vector2(12, 1), mc + Vector2(4, 0)]), col)
@@ -294,6 +315,24 @@ func _draw_geada(p: Player, c: Vector2) -> void:
 	draw_circle(c, 3.0, base)
 	if frozen:
 		Art.text(self, c + Vector2(20, 6), "CONGELADO", 13, Color(0.85, 0.95, 1.0))
+
+
+## Exposição de Umbra: olho com três pétalas que se enchem de branco (lê sem cor); pisca perto do dano.
+func _draw_exposicao(p: Player, c: Vector2) -> void:
+	var e: float = p.exposure
+	var hot := e > 0.66
+	var base := Color(1, 1, 1, 0.95) if not hot else Color(1, 1, 1, 0.55 + 0.45 * sin(t * 16.0))
+	draw_circle(c, 17.0, Color(0.02, 0.03, 0.05, 0.75))
+	for i in 3:
+		var a := -PI / 2.0 + TAU * i / 3.0
+		var ponta := c + Vector2(cos(a), sin(a)) * 13.0
+		var fill := clampf(e * 3.0 - i, 0.0, 1.0)
+		var pet := PackedVector2Array([c + Vector2(cos(a - 0.5), sin(a - 0.5)) * 6.0, ponta, c + Vector2(cos(a + 0.5), sin(a + 0.5)) * 6.0])
+		draw_colored_polygon(pet, Color(0.3, 0.32, 0.42, 0.8).lerp(base, fill))
+	draw_colored_polygon(Art.ellipse(c, 6.5, 4.0, 14), Color(0.85, 0.9, 1.0))
+	draw_circle(c, 2.5, Color(0.1, 0.08, 0.2))
+	if e > 0.05:
+		Art.text(self, c + Vector2(22, 6), "EXPOSIÇÃO", 12, Color(1, 1, 1, 0.5 + 0.5 * e), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 4, Color(0.02, 0.03, 0.06, 0.85))
 
 
 func _draw_title(sz: Vector2) -> void:

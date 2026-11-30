@@ -20,6 +20,7 @@ TESTES=(
 	"test_gancho -- fps=144"
 	"test_pulso"
 	"test_ponto_seguro"
+	"test_umbra -- level=umbra at=999"
 	"test_fuga -- level=lab terminals arpao pos=4250,790 save at=999"
 )
 falhas=0
