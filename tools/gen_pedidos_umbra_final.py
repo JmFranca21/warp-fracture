@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PED = ROOT / "colaboracao" / "pedidos"
 DATA = "01/12/2026"
-APROVADAS = {"UM00": "01/12/2026"}     # fichas já aprovadas: saem do documento como uma linha
+APROVADAS = {"UM00": "01/12/2026", "UM01": "01/12/2026", "UM02": "01/12/2026"}     # fichas já aprovadas: saem do documento como uma linha
 ROTEIRO = "../../docs/fases/umbra_final/roteiro_fase4_e_final.md"
 
 # ---------------------------------------------------------------- textos comuns
@@ -814,11 +814,11 @@ def tabela(lst):
 CAB1 = f"""# Pedido UM (lote 1): fichas e pranchas de Umbra e da final
 
 **Lote 1: fichas de referência.** Fase 4 (Umbra) e final (Câmara Central), [roteiro]({ROTEIRO}).
-**Estado:** UM00 APROVADA (01/12/2026). **UM01, UM04 e UM05 ABERTOS.** UM02 e UM03 depois da UM01. (Decisões D09–D14 tomadas em 30/11/2026.)
+**Estado:** UM00, UM01 e UM02 APROVADAS (01/12/2026). **UM03, UM04 e UM05 ABERTOS.** (Decisões D09–D14 tomadas em 30/11/2026.)
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 **Diretrizes obrigatórias:** DA-01, DA-02, DA-03 e DA-04, que prevalecem sobre este pedido.
 
-Cada bloco abaixo é um prompt completo. Copie **um por vez**, nesta ordem: **UM01 → UM04 → UM05 → UM02 → UM03**, e mande cada um só depois de aprovar o anterior: as fichas seguintes usam a paleta e o traço aprovados nas primeiras. A UM01 vem primeiro porque o contraste do Espectro, medido na UM00, é o problema em aberto, e a UM02 e a UM03 dependem dela. Anexe à UM05 o esboço `docs/fases/umbra_final/esboco_camara_central.png`.
+Cada bloco abaixo é um prompt completo. Copie **um por vez**, nesta ordem: **UM04 → UM05 → UM03**, e mande cada um só depois de aprovar o anterior. A UM04 libera as superfícies e os objetos do lote 2; a UM05 e a UM03, juntas, liberam o lote 3. Anexe à UM05 o esboço `docs/fases/umbra_final/esboco_camara_central.png`.
 
 As folhas de produção (lotes 2 e 3) usam as âncoras, cotas e cores **medidas** nestas fichas.
 
@@ -828,7 +828,7 @@ Gerado por `tools/gen_pedidos_umbra_final.py`: para mudar um pedido, mude o scri
 CAB2 = f"""# Pedido UM (lote 2): produção de Umbra
 
 **Lote 2: folhas de produção.** Fase 4, Umbra ([roteiro]({ROTEIRO})).
-**Estado:** SUSPENSO até as fichas UM00–UM02 e UM04 serem aprovadas. Cada pedido diz qual ficha usa.
+**Estado:** com a UM00, a UM01 e a UM02 aprovadas, estão **ABERTOS** o cenário (UM50–UM59), o glifo (UM90), o Espectro (UM10–UM14) e os inimigos (UM30–UM32). As superfícies especiais (UM60–UM63) e os objetos (UM70–UM72) esperam a UM04. Cada pedido diz qual ficha usa.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 
 A fase já roda com **placeholders** desenhados por código (menu → "Prévia: Umbra"): compare cada entrega com o que está no jogo. Ordem sugerida: **cenário primeiro** (UM55 → UM50 → UM51 → UM53 → UM52 → UM54 → UM56 → UM57 → UM58 → UM59), depois o Espectro (UM10 → UM11 → UM12 → UM14 → UM13), as superfícies especiais (UM60 → UM61 → UM62 → UM63), os inimigos (UM30 → UM31 → UM32), os objetos (UM70 → UM71 → UM72) e o glifo (UM90). **Os pedidos de cenário seguem a DA-03** e cada entrega traz a prancha de cena ao lado do Laboratório e de Verdâmia.

@@ -16,7 +16,8 @@ const CIANO := Color("39e6ff")           # marca do Traje Âncora (só no Daymon
 const UNIVERSO := Color("9d6bff")        # cor do destino no Arco
 
 # Espectro (decisão D09: manto com capuz, sem pernas, azul-noite) e Sombra Imitadora (preto-violeta, olhos vermelhos)
-const MANTO := [Color("141a33"), Color("232c52"), Color("3a4a7e")]
+const MANTO := [Color("1c2944"), Color("4c658b"), Color("a8b8f0")]   # UM01 aprovada: miolo, plano médio, recorte frio
+const FORRO := Color("101923")
 const SOMBRA := [Color("0c0814"), Color("1a1226"), Color("2e2140")]
 
 static var _cache := {}
@@ -117,13 +118,13 @@ static func draw_manto(ci: CanvasItem, base: Vector2, t: float, k: Dictionary) -
 		# recorte azul-gelo (UM00: o manto escuro só tinha 11–28% do contorno legível no vazio; a UM01 traz o definitivo)
 		var rim := body.duplicate()
 		rim.append(body[0])
-		ci.draw_polyline(rim, Color(Color("b8c6f4"), 0.85 * a), 1.8, true)
+		ci.draw_polyline(rim, Color(MANTO[2], 0.9 * a), 1.8, true)
 	var hood := PackedVector2Array()
 	var hc := Vector2(base.x + 3.0 + lean * 0.8, top + 12.0)
 	for i in 14:
 		var ang := PI * 0.95 + PI * 1.1 * i / 13.0
 		hood.append(hc + Vector2(cos(ang) * 10.0, sin(ang) * 11.0))
-	ci.draw_colored_polygon(hood, Color(cols[0].darkened(0.3), a))
+	ci.draw_colored_polygon(hood, Color(FORRO if cols == MANTO else cols[0].darkened(0.3), a))
 	# luz de recorte num lado só (DA-02 R10)
 	ci.draw_line(body[body.size() - 1], body[body.size() - 3], Color(cols[2], a * 0.9), 2.0, true)
 	ci.draw_line(body[body.size() - 3], body[body.size() - 4], Color(cols[2], a * 0.7), 2.0, true)
