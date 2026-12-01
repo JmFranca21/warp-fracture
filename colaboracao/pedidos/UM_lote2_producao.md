@@ -1,7 +1,7 @@
 # Pedido UM (lote 2): produção de Umbra
 
 **Lote 2: folhas de produção.** Fase 4, Umbra ([roteiro](../../docs/fases/umbra_final/roteiro_fase4_e_final.md)).
-**Estado:** com a UM00, a UM01 e a UM02 aprovadas, estão **ABERTOS** o cenário (UM50–UM59), o glifo (UM90), o Espectro (UM10–UM14) e os inimigos (UM30–UM32). As superfícies especiais (UM60–UM63) e os objetos (UM70–UM72) esperam a UM04. Cada pedido diz qual ficha usa.
+**Estado:** **ABERTO** (fichas UM00 a UM05 aprovadas em 01/12/2026). A ordem está logo abaixo. Cada pedido diz qual ficha usa.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · 01/12/2026
 
 A fase já roda com **placeholders** desenhados por código (menu → "Prévia: Umbra"): compare cada entrega com o que está no jogo. Ordem sugerida: **cenário primeiro** (UM55 → UM50 → UM51 → UM53 → UM52 → UM54 → UM56 → UM57 → UM58 → UM59), depois o Espectro (UM10 → UM11 → UM12 → UM14 → UM13), as superfícies especiais (UM60 → UM61 → UM62 → UM63), os inimigos (UM30 → UM31 → UM32), os objetos (UM70 → UM71 → UM72) e o glifo (UM90). **Os pedidos de cenário seguem a DA-03** e cada entrega traz a prancha de cena ao lado do Laboratório e de Verdâmia.

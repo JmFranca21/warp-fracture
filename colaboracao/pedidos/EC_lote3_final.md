@@ -1,7 +1,7 @@
 # Pedido EC/CC (lote 3): o Eco e a Câmara Central
 
 **Lote 3: a final.** ([roteiro](../../docs/fases/umbra_final/roteiro_fase4_e_final.md), seções 7–9.)
-**Estado:** SUSPENSO até a UM03 (Eco) e a UM05 (Câmara Central) serem aprovadas.
+**Estado:** **ABERTO** (UM03 e UM05 aprovadas em 01/12/2026). Ordem sugerida: **EC100 → EC101–EC104 → EC105 → EC106 → CC50–CC55 → CC60 → EC107 → CC70–CC72**. As folhas EC101–EC104 usam a grade das folhas de cada forma de Daymon, e a EC104 usa a UM10: mande a EC104 depois da UM10 aprovada.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · 01/12/2026
 
 Ordem sugerida: **CC50 → CC51 → CC52 → CC54 → CC53 → EC100 → EC106 → EC101 → EC102 → EC103 → EC104 → EC105 → EC107 → CC55 → CC60 → CC70 → CC71 → CC72**. As formas do Eco (EC101–EC104) usam **a mesma grade das formas de Daymon**, para o jogo trocar a forma sem mexer no rig.
@@ -48,12 +48,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC100
 - **Arquivo(s):** `EC100_idle.png`, `EC100_flutuar.png`, `EC100_copiar.png`, `EC100_abraco.png`, `EC100_dano.png`, `EC100_grito.png`
 - **Finalidade no jogo:** o Eco humanoide nos Atos I e II (entre as formas).
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso)
 - **Escala:** 1,0 D, como o Daymon (UM03)
 - **Orientação:** de perfil, olhando para a **direita** (o jogo espelha)
 - **Âncora e pivô:** o apoio dos pés no mesmo lugar de cada célula (x 256, y 496) e o **núcleo** marcado em cada quadro
@@ -83,12 +83,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC101
 - **Arquivo(s):** `EC101_lince.png`
 - **Finalidade no jogo:** o Eco na forma copiada (Ato I) e na dobra do seu universo (Ato II), com o golpe-assinatura daquele mundo.
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`) (prancha 2)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso) (prancha 2)
 - **Escala:** a mesma escala da forma de Daymon correspondente; mesma silhueta da UM03, paleta do Eco e rachadura magenta
 - **Orientação:** de perfil, olhando para a **direita** (o jogo espelha)
 - **Âncora e pivô:** **o mesmo apoio e a mesma grade** das folhas do Lince (`colaboracao/entregas/VD_verdamia/D_lince_*.png`), para o jogo trocar a forma sem mexer no rig; núcleo marcado
@@ -118,12 +118,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC102
 - **Arquivo(s):** `EC102_automato.png`
 - **Finalidade no jogo:** o Eco na forma copiada (Ato I) e na dobra do seu universo (Ato II), com o golpe-assinatura daquele mundo.
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`) (prancha 2)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso) (prancha 2)
 - **Escala:** a mesma escala da forma de Daymon correspondente; mesma silhueta da UM03, paleta do Eco e rachadura magenta
 - **Orientação:** de perfil, olhando para a **direita** (o jogo espelha)
 - **Âncora e pivô:** **o mesmo apoio e a mesma grade** das folhas do Autômato (`colaboracao/entregas/DF87` a `DF99`, só a forma), para o jogo trocar a forma sem mexer no rig; núcleo marcado
@@ -153,12 +153,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC103
 - **Arquivo(s):** `EC103_yeti.png`
 - **Finalidade no jogo:** o Eco na forma copiada (Ato I) e na dobra do seu universo (Ato II), com o golpe-assinatura daquele mundo.
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`) (prancha 2)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso) (prancha 2)
 - **Escala:** a mesma escala da forma de Daymon correspondente; mesma silhueta da UM03, paleta do Eco e rachadura magenta
 - **Orientação:** de perfil, olhando para a **direita** (o jogo espelha)
 - **Âncora e pivô:** **o mesmo apoio e a mesma grade** das folhas do Yeti (`assets/nivaria/yeti/yeti_sheet.png`, branch `dev/neve-fase`), para o jogo trocar a forma sem mexer no rig; núcleo marcado
@@ -188,12 +188,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC104
 - **Arquivo(s):** `EC104_espectro.png`
 - **Finalidade no jogo:** o Eco na forma copiada (Ato I) e na dobra do seu universo (Ato II), com o golpe-assinatura daquele mundo.
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`) (prancha 2)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso) (prancha 2)
 - **Escala:** a mesma escala da forma de Daymon correspondente; mesma silhueta da UM03, paleta do Eco e rachadura magenta
 - **Orientação:** de perfil, olhando para a **direita** (o jogo espelha)
 - **Âncora e pivô:** **o mesmo apoio e a mesma grade** das folhas do Espectro (UM10), para o jogo trocar a forma sem mexer no rig; núcleo marcado
@@ -223,12 +223,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC105
 - **Arquivo(s):** `EC105_colosso.png`
 - **Finalidade no jogo:** o Eco saindo do topo da Máquina no fim do Poço: joga destroços enquanto o jogador sobe; no alto, cai sobre a máquina e expõe o núcleo para os 6 tiros finais.
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso)
 - **Escala:** 2,5 D (torso, braços e cabeça)
 - **Orientação:** frontal (o jogador está embaixo)
 - **Âncora e pivô:** a linha em que o torso sai do anel da máquina e o núcleo marcados
@@ -258,12 +258,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC106
 - **Arquivo(s):** `EC106_janela.png`, `EC106_reflexo.png`, `EC106_nucleo.png`, `EC106_dobra.png`, `EC106_troca.png`, `EC106_tiro.png`, `EC106_vazio.png`, `EC106_aviso.png`
 - **Finalidade no jogo:** o anel da janela de 0,8 s (Ato I), o tiro espelhado (Reflexo), o brilho do núcleo exposto, as fendas da dobra da arena (Ato II), o flash de troca de forma (uma cor por forma), o tiro carregado de quatro cores, o vazio subindo (Ato III) e a sombra de aviso dos destroços.
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso)
 - **Escala:** anel 1,4 D; flash 1,2 D; fendas na altura da tela (720 px de jogo, a 2×); vazio repetível na horizontal (900 px de jogo, a 2×)
 - **Orientação:** —
 - **Âncora e pivô:** centro (anel, núcleo, flash, tiro, aviso); borda de cima (vazio); borda esquerda (fendas)
@@ -293,12 +293,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** EC107
 - **Arquivo(s):** `EC107_agarrar.png`, `EC107_espelho.png`, `EC107_mao.png`, `EC107_dissolver.png`
 - **Finalidade no jogo:** a cena interativa do fim: o Eco agarra Daymon pelas costas; tela dividida (o Eco espelhado no escuro); as mãos se tocam; o Eco se desfaz em fumaça que entra nas faixas do traje (que ficam violeta por um instante e voltam ao ciano).
-- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`)
+- **Ficha aprovada de referência:** UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso)
 - **Escala:** 1,0 D (Daymon e Eco juntos)
 - **Orientação:** de perfil, olhando para a **direita** (o jogo espelha)
 - **Âncora e pivô:** o apoio dos pés do Daymon fixo em todas as células (x 384, y 496)
@@ -328,12 +328,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC50
 - **Arquivo(s):** `CC50_*.png` (um PNG por peça, nomes descritivos)
 - **Finalidade no jogo:** Fundo da Câmara Central (Câmara Central, seção 7 do roteiro). Substitui o placeholder desenhado por código.
-- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`)
+- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`: prancha da Câmara e **`UM05_esquema_arena.png`, com as cotas da arena e do Poço que o jogo usa**)
 - **Escala:** medidas de jogo na UM05; entregue a 2× da escala de jogo
 - **Orientação:** lateral
 - **Âncora e pivô:** linha de apoio e bordas de encaixe marcadas em cada peça
@@ -363,12 +363,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC51
 - **Arquivo(s):** `CC51_*.png` (um PNG por peça, nomes descritivos)
 - **Finalidade no jogo:** Máquina de Dobra animada (Câmara Central, seção 7 do roteiro). Substitui o placeholder desenhado por código.
-- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`)
+- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`: prancha da Câmara e **`UM05_esquema_arena.png`, com as cotas da arena e do Poço que o jogo usa**)
 - **Escala:** medidas de jogo na UM05; entregue a 2× da escala de jogo
 - **Orientação:** lateral
 - **Âncora e pivô:** linha de apoio e bordas de encaixe marcadas em cada peça
@@ -398,12 +398,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC52
 - **Arquivo(s):** `CC52_*.png` (um PNG por peça, nomes descritivos)
 - **Finalidade no jogo:** Arena: chão e plataformas nas quatro dobras (Câmara Central, seção 7 do roteiro). Substitui o placeholder desenhado por código.
-- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`)
+- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`: prancha da Câmara e **`UM05_esquema_arena.png`, com as cotas da arena e do Poço que o jogo usa**)
 - **Escala:** medidas de jogo na UM05; entregue a 2× da escala de jogo
 - **Orientação:** lateral
 - **Âncora e pivô:** linha de apoio e bordas de encaixe marcadas em cada peça
@@ -433,12 +433,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC53
 - **Arquivo(s):** `CC53_*.png` (um PNG por peça, nomes descritivos)
 - **Finalidade no jogo:** Poço da Máquina (Câmara Central, seção 7 do roteiro). Substitui o placeholder desenhado por código.
-- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`)
+- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`: prancha da Câmara e **`UM05_esquema_arena.png`, com as cotas da arena e do Poço que o jogo usa**)
 - **Escala:** medidas de jogo na UM05; entregue a 2× da escala de jogo
 - **Orientação:** lateral
 - **Âncora e pivô:** linha de apoio e bordas de encaixe marcadas em cada peça
@@ -468,12 +468,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC54
 - **Arquivo(s):** `CC54_*.png` (um PNG por peça, nomes descritivos)
 - **Finalidade no jogo:** Corredor do Hélix fraturado (Câmara Central, seção 7 do roteiro). Substitui o placeholder desenhado por código.
-- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`)
+- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`: prancha da Câmara e **`UM05_esquema_arena.png`, com as cotas da arena e do Poço que o jogo usa**)
 - **Escala:** medidas de jogo na UM05; entregue a 2× da escala de jogo
 - **Orientação:** lateral
 - **Âncora e pivô:** linha de apoio e bordas de encaixe marcadas em cada peça
@@ -503,12 +503,12 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC55
 - **Arquivo(s):** `CC55_*.png` (um PNG por peça, nomes descritivos)
 - **Finalidade no jogo:** HUD da final: Seletor de Dobra, ciclo e barras (Câmara Central, seção 7 do roteiro). Substitui o placeholder desenhado por código.
-- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`)
+- **Ficha aprovada de referência:** UM05 aprovada (`colaboracao/entregas/UM05/`: prancha da Câmara e **`UM05_esquema_arena.png`, com as cotas da arena e do Poço que o jogo usa**)
 - **Escala:** medidas de jogo na UM05; entregue a 2× da escala de jogo
 - **Orientação:** frontal
 - **Âncora e pivô:** linha de apoio e bordas de encaixe marcadas em cada peça
@@ -538,7 +538,7 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC60
 - **Arquivo(s):** `CC60_instalar.png`, `CC60_alavanca.png`, `CC60_agarrado.png`, `CC60_mao.png`, `CC60_monitor.png`
@@ -573,7 +573,7 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC70
 - **Arquivo(s):** `CC70_painel_1.png` … (um PNG por painel)
@@ -608,7 +608,7 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC71
 - **Arquivo(s):** `CC71_painel_1.png` … (um PNG por painel)
@@ -643,7 +643,7 @@ Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo.
 
-Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento.
+Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, **Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix #E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.
 
 - **ID:** CC72
 - **Arquivo(s):** `CC72_painel_1.png` … (um PNG por painel)

@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PED = ROOT / "colaboracao" / "pedidos"
 DATA = "01/12/2026"
-APROVADAS = {"UM00": "01/12/2026", "UM01": "01/12/2026", "UM02": "01/12/2026"}     # fichas já aprovadas: saem do documento como uma linha
+APROVADAS = {f"UM0{i}": "01/12/2026" for i in range(6)}     # fichas já aprovadas: saem do documento como uma linha     # fichas já aprovadas: saem do documento como uma linha
 ROTEIRO = "../../docs/fases/umbra_final/roteiro_fase4_e_final.md"
 
 # ---------------------------------------------------------------- textos comuns
@@ -73,9 +73,10 @@ REF_UM00 = ("`colaboracao/entregas/UM00/UM00_prancha_umbra.png` e `UM00_comparac
 PAL_FINAL = ("Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) "
              "com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). "
              "Cores dos soquetes e das dobras: **Verdâmia lima #A6E05A**, **Ferrumgrado âmbar #F2B24C**, **Nivária rosa #FF8FD0**, "
-             "**Umbra violeta #9D6BFF**. **O Eco no final** é roxo-grafite (#1E1430, #2E1F4A, #4A3270, da ficha A0) com a "
-             "rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o **ciano #39E6FF**. Os dois nunca "
-             "dividem a mesma cor de acento.")
+             "**Umbra violeta #9D6BFF**. **O Eco no final** (UM03 aprovada) é roxo-grafite (#1E1430, #2E1F4A, #4A3270) com recorte "
+             "frio #715C92, olhos e centro #F2E9FF e a rachadura **magenta #C04BFF** (decisão D13); o Daymon e as formas dele mantêm o "
+             "**ciano #39E6FF**. Os dois nunca dividem a mesma cor de acento. Na Câmara (UM05 aprovada): aço #141B26, luz do Hélix "
+             "#E8F4FF, fratura #B26CEB, borda de apoio de Umbra #B98CFF.")
 
 REF_BASE = ("`arte_original/00_Referencias_oficiais/Ficha de Personagem Daymon Sagan.png` (escala, traço e sombreamento: **a referência "
             "principal**); `arte_original/00_Referencias_oficiais/Prancha de Elementos do Laboratório Hélix.png` e "
@@ -667,8 +668,9 @@ L2.append(prod("UM90", "Glifo de Umbra no Arco e ícone de Exposição", UNIV_UM
 }))
 
 # ================================================================= LOTE 3: final
-U3 = "UM03 aprovada (`colaboracao/entregas/UM03/`)"
-U5 = "UM05 aprovada (`colaboracao/entregas/UM05/`)"
+U3 = "UM03 aprovada (`colaboracao/entregas/UM03/`: ficha do Eco, formas e colosso)"
+U5 = ("UM05 aprovada (`colaboracao/entregas/UM05/`: prancha da Câmara e **`UM05_esquema_arena.png`, com as cotas da arena e do "
+      "Poço que o jogo usa**)")
 ANC_ECO = "o apoio dos pés no mesmo lugar de cada célula (x 256, y 496) e o **núcleo** marcado em cada quadro"
 L3 = []
 L3.append(prod("EC100", "Eco base: folhas da luta final", UNIV_FINAL, PAL_FINAL, U3, {
@@ -814,11 +816,11 @@ def tabela(lst):
 CAB1 = f"""# Pedido UM (lote 1): fichas e pranchas de Umbra e da final
 
 **Lote 1: fichas de referência.** Fase 4 (Umbra) e final (Câmara Central), [roteiro]({ROTEIRO}).
-**Estado:** UM00, UM01 e UM02 APROVADAS (01/12/2026). **UM03, UM04 e UM05 ABERTOS.** (Decisões D09–D14 tomadas em 30/11/2026.)
+**Estado:** UM00 a UM05 **APROVADAS** (01/12/2026). Este lote está completo: os pedidos seguintes estão no lote 2 (Umbra) e no lote 3 (final). (Decisões D09–D14 tomadas em 30/11/2026.)
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 **Diretrizes obrigatórias:** DA-01, DA-02, DA-03 e DA-04, que prevalecem sobre este pedido.
 
-Cada bloco abaixo é um prompt completo. Copie **um por vez**, nesta ordem: **UM04 → UM05 → UM03**, e mande cada um só depois de aprovar o anterior. A UM04 libera as superfícies e os objetos do lote 2; a UM05 e a UM03, juntas, liberam o lote 3. Anexe à UM05 o esboço `docs/fases/umbra_final/esboco_camara_central.png`.
+Nada a mandar daqui: as seis fichas estão aprovadas e ficam como registro.
 
 As folhas de produção (lotes 2 e 3) usam as âncoras, cotas e cores **medidas** nestas fichas.
 
@@ -828,7 +830,7 @@ Gerado por `tools/gen_pedidos_umbra_final.py`: para mudar um pedido, mude o scri
 CAB2 = f"""# Pedido UM (lote 2): produção de Umbra
 
 **Lote 2: folhas de produção.** Fase 4, Umbra ([roteiro]({ROTEIRO})).
-**Estado:** com a UM00, a UM01 e a UM02 aprovadas, estão **ABERTOS** o cenário (UM50–UM59), o glifo (UM90), o Espectro (UM10–UM14) e os inimigos (UM30–UM32). As superfícies especiais (UM60–UM63) e os objetos (UM70–UM72) esperam a UM04. Cada pedido diz qual ficha usa.
+**Estado:** **ABERTO** (fichas UM00 a UM05 aprovadas em 01/12/2026). A ordem está logo abaixo. Cada pedido diz qual ficha usa.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 
 A fase já roda com **placeholders** desenhados por código (menu → "Prévia: Umbra"): compare cada entrega com o que está no jogo. Ordem sugerida: **cenário primeiro** (UM55 → UM50 → UM51 → UM53 → UM52 → UM54 → UM56 → UM57 → UM58 → UM59), depois o Espectro (UM10 → UM11 → UM12 → UM14 → UM13), as superfícies especiais (UM60 → UM61 → UM62 → UM63), os inimigos (UM30 → UM31 → UM32), os objetos (UM70 → UM71 → UM72) e o glifo (UM90). **Os pedidos de cenário seguem a DA-03** e cada entrega traz a prancha de cena ao lado do Laboratório e de Verdâmia.
@@ -839,7 +841,7 @@ Cada bloco é um prompt completo. Copie **um por vez** e mande o seguinte só de
 CAB3 = f"""# Pedido EC/CC (lote 3): o Eco e a Câmara Central
 
 **Lote 3: a final.** ([roteiro]({ROTEIRO}), seções 7–9.)
-**Estado:** SUSPENSO até a UM03 (Eco) e a UM05 (Câmara Central) serem aprovadas.
+**Estado:** **ABERTO** (UM03 e UM05 aprovadas em 01/12/2026). Ordem sugerida: **EC100 → EC101–EC104 → EC105 → EC106 → CC50–CC55 → CC60 → EC107 → CC70–CC72**. As folhas EC101–EC104 usam a grade das folhas de cada forma de Daymon, e a EC104 usa a UM10: mande a EC104 depois da UM10 aprovada.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 
 Ordem sugerida: **CC50 → CC51 → CC52 → CC54 → CC53 → EC100 → EC106 → EC101 → EC102 → EC103 → EC104 → EC105 → EC107 → CC55 → CC60 → CC70 → CC71 → CC72**. As formas do Eco (EC101–EC104) usam **a mesma grade das formas de Daymon**, para o jogo trocar a forma sem mexer no rig.

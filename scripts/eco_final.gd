@@ -20,7 +20,7 @@ const NOMES := {1: "O ECO  ·  ATO I: ESPELHO", 2: "O ECO  ·  ATO II: QUATRO MU
 const MAGENTA := Color("c04bff")            # rachadura do Eco na luta final (D13; hex da UM00)
 const CORPO := Color("2e1f4a")              # roxo-grafite da ficha A0 (#1E1430, #2E1F4A, #4A3270)
 const CORPO2 := Color("4a3270")
-const RECORTE := Color("8f78c8")             # luz fria de recorte: sem ela o Eco some no fundo escuro
+const RECORTE := Color("715c92")             # recorte frio da UM03: sem ele o Eco some no fundo escuro
 const EXPOSTO_T := 2.5
 const POLEIROS := [Vector2(1830, -560), Vector2(3290, -560)]
 
@@ -528,7 +528,7 @@ func _draw() -> void:
 				Vector2(40, -36), Vector2(36, -20), Vector2(30, -4), Vector2(-34, 0)]), bc)
 			_poly(PackedVector2Array([Vector2(26, -44), Vector2(30, -58), Vector2(36, -46)]), b2)
 			draw_line(Vector2(-38, -20), Vector2(-56, -40), b2, 5.0)
-			draw_circle(Vector2(34, -38), 2.5, Color(1, 0.8, 1, a))
+			draw_circle(Vector2(34, -38), 2.5, Color(Color("f2e9ff"), a))
 			draw_line(Vector2(-20, -28), Vector2(6, -18), rach, 2.0)
 			nucleo = Vector2(-2, -20)
 		"automato":
@@ -538,7 +538,7 @@ func _draw() -> void:
 			draw_rect(Rect2(-20, -20, 14, 20), b2)
 			draw_rect(Rect2(6, -20, 14, 20), b2)
 			draw_rect(Rect2(24, -64, 16, 10), b2)
-			draw_circle(Vector2(6, -82), 3.0, Color(1, 0.8, 1, a))
+			draw_circle(Vector2(6, -82), 3.0, Color(Color("f2e9ff"), a))
 			if placa:
 				draw_rect(Rect2(-16, -62, 32, 26), Color(Camara.COR["deserto"].darkened(0.5), a))
 				draw_rect(Rect2(-16, -62, 32, 26), Color(Camara.COR["deserto"], a * 0.8), false, 2.0)
@@ -548,15 +548,15 @@ func _draw() -> void:
 			_poly(PackedVector2Array([Vector2(-34, 0), Vector2(-40, -50), Vector2(-26, -86), Vector2(0, -96),
 				Vector2(26, -86), Vector2(40, -50), Vector2(34, 0)]), bc)
 			_poly(PackedVector2Array([Vector2(-12, -78), Vector2(12, -78), Vector2(10, -64), Vector2(-10, -64)]), b2)
-			draw_circle(Vector2(6, -74), 2.5, Color(1, 0.8, 1, a))
+			draw_circle(Vector2(6, -74), 2.5, Color(Color("f2e9ff"), a))
 			draw_line(Vector2(-30, -30), Vector2(-6, -70), rach, 2.5)
 			nucleo = Vector2(0, -46)
 		"espectro":
 			var w := sin(t * 3.0) * 4.0
 			_poly(PackedVector2Array([Vector2(-6, -88), Vector2(14, -80), Vector2(20, -40), Vector2(24 + w, 0),
 				Vector2(6, -10), Vector2(-6, 2 - w), Vector2(-20, -8), Vector2(-24, -44)]), bc)
-			draw_circle(Vector2(2, -70), 3.0, Color(1, 0.8, 1, a))
-			draw_circle(Vector2(10, -70), 3.0, Color(1, 0.8, 1, a))
+			draw_circle(Vector2(2, -70), 3.0, Color(Color("f2e9ff"), a))
+			draw_circle(Vector2(10, -70), 3.0, Color(Color("f2e9ff"), a))
 			draw_line(Vector2(-14, -30), Vector2(8, -76), rach, 2.0)
 			nucleo = Vector2(0, -44)
 		_:
@@ -567,7 +567,7 @@ func _draw() -> void:
 			draw_circle(Vector2(0, -82 + bob), 11.0, b2)
 			draw_line(Vector2(-14, -64 + bob), Vector2(-24, -34 + bob), b2, 6.0)
 			draw_line(Vector2(14, -64 + bob), Vector2(24, -34 + bob), b2, 6.0)
-			draw_circle(Vector2(4, -84 + bob), 2.5, Color(1, 0.85, 1, a))
+			draw_circle(Vector2(4, -84 + bob), 2.5, Color(Color("f2e9ff"), a))
 			draw_polyline(PackedVector2Array([Vector2(-6, -92 + bob), Vector2(2, -76 + bob), Vector2(-4, -60 + bob), Vector2(6, -40 + bob),
 				Vector2(0, -20 + bob)]), rach, 2.5, true)
 			nucleo = Vector2(0, -50 + bob)

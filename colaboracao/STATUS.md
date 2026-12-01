@@ -218,10 +218,10 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | ID | O que é | Estado | Pedido | Entrega | Revisão |
 |---|---|---|---|---|---|
 | UM00 | Prancha de referência de Umbra | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Prancha e aferição](entregas/UM00/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
-| UM01 | Ficha do Espectro | ENTREGUE | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Ficha e aferição](entregas/UM01/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
-| UM02 | Ficha dos inimigos de Umbra | ENTREGUE | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Ficha e aferição](entregas/UM02/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
-| UM03 | Ficha do Eco final (base, quatro formas e colosso) | ENTREGUE | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Fichas e aferição](entregas/UM03/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
-| UM04 | Prancha de objetos, perigos e coletáveis de Umbra | ENTREGUE | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Prancha e aferição](entregas/UM04/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
-| UM05 | Prancha da Câmara Central | ENTREGUE | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Pranchas e aferição](entregas/UM05/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
-| UM10–UM90 | Produção de Umbra (26 pedidos) | ABERTO: UM10–UM14, UM30–UM32, UM50–UM59, UM90 · SUSPENSO: UM60–UM63 e UM70–UM72 (UM04) | [UM lote 2](pedidos/UM_lote2_producao.md) | — | — |
-| EC100–CC72 | Eco final e Câmara Central (18 pedidos) | SUSPENSO (UM03 e UM05) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
+| UM01 | Ficha do Espectro | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Ficha e aferição](entregas/UM01/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
+| UM02 | Ficha dos inimigos de Umbra | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Ficha e aferição](entregas/UM02/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
+| UM03 | Ficha do Eco final (base, quatro formas e colosso) | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Fichas e aferição](entregas/UM03/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
+| UM04 | Prancha de objetos, perigos e coletáveis de Umbra | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Prancha e aferição](entregas/UM04/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
+| UM05 | Prancha da Câmara Central | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Pranchas e aferição](entregas/UM05/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
+| UM10–UM90 | Produção de Umbra (26 pedidos) | ABERTO | [UM lote 2](pedidos/UM_lote2_producao.md) | — | — |
+| EC100–CC72 | Eco final e Câmara Central (18 pedidos) | ABERTO (EC104 depois da UM10) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
