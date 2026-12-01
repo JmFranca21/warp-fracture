@@ -2,7 +2,7 @@
 
 **Lote 3: a final.** ([roteiro](../../docs/fases/umbra_final/roteiro_fase4_e_final.md), seções 7–9.)
 **Estado:** SUSPENSO até a UM03 (Eco) e a UM05 (Câmara Central) serem aprovadas.
-**Para:** diretor de arte · **De:** Claude (desenvolvimento) · 30/11/2026
+**Para:** diretor de arte · **De:** Claude (desenvolvimento) · 01/12/2026
 
 Ordem sugerida: **CC50 → CC51 → CC52 → CC54 → CC53 → EC100 → EC106 → EC101 → EC102 → EC103 → EC104 → EC105 → EC107 → CC55 → CC60 → CC70 → CC71 → CC72**. As formas do Eco (EC101–EC104) usam **a mesma grade das formas de Daymon**, para o jogo trocar a forma sem mexer no rig.
 

@@ -142,7 +142,7 @@ func _draw_tela() -> void:
 		"agarra":
 			var a := clampf(et / 1.4, 0.0, 1.0)
 			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.6 * a))
-			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(1.0, 0.25, 0.7, 0.25 * (1.0 - a)))
+			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(EcoFinal.MAGENTA, 0.25 * (1.0 - a)))
 			_texto(sz, sz.y * 0.5, "O Eco agarra Daymon pelas costas.", 22, Color(1, 0.85, 0.95, a))
 		"dividida", "mao":
 			_dividida(sz)
@@ -180,7 +180,7 @@ func _figura(c: Vector2, esc: float, eco: bool, flip: float, mao := 0.0) -> void
 		tela.draw_circle(Vector2(10, -180), 5.0, Color(0.4, 0.9, 1.0))
 	else:
 		tela.draw_polyline(PackedVector2Array([Vector2(-6, -200), Vector2(4, -170), Vector2(-6, -130), Vector2(8, -80), Vector2(0, -30)]),
-			Color(1.0, 0.25, 0.7, 0.85 + 0.15 * sin(t * 5.0)), 4.0, true)
+			Color(EcoFinal.MAGENTA, 0.85 + 0.15 * sin(t * 5.0)), 4.0, true)
 		tela.draw_circle(Vector2(10, -180), 5.0, Color(1.0, 0.8, 1.0))
 	tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

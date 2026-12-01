@@ -113,6 +113,11 @@ static func draw_manto(ci: CanvasItem, base: Vector2, t: float, k: Dictionary) -
 	# sombra do volume (lado de trás) e capuz
 	var back := PackedVector2Array([body[0], body[1], body[2], body[3], Vector2(base.x - 2.0, hem_y - 4.0), Vector2(base.x - 1.0, top + 10.0)])
 	ci.draw_colored_polygon(back, Color(cols[0], a))
+	if k.get("contorno", false):
+		# recorte azul-gelo (UM00: o manto escuro só tinha 11–28% do contorno legível no vazio; a UM01 traz o definitivo)
+		var rim := body.duplicate()
+		rim.append(body[0])
+		ci.draw_polyline(rim, Color(Color("b8c6f4"), 0.85 * a), 1.8, true)
 	var hood := PackedVector2Array()
 	var hc := Vector2(base.x + 3.0 + lean * 0.8, top + 12.0)
 	for i in 14:

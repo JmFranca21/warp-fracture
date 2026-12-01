@@ -217,11 +217,11 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 
 | ID | O que é | Estado | Pedido | Entrega | Revisão |
 |---|---|---|---|---|---|
-| UM00 | Prancha de referência de Umbra | ENTREGUE | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Prancha e aferição](entregas/UM00/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
-| UM01 | Ficha do Espectro | SUSPENSO (UM00; D09 decidida) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
+| UM00 | Prancha de referência de Umbra | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Prancha e aferição](entregas/UM00/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
+| UM01 | Ficha do Espectro | ABERTO (contraste: refazer o teste da UM00) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM02 | Ficha dos inimigos de Umbra | SUSPENSO (UM01) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM03 | Ficha do Eco final (base, quatro formas e colosso) | SUSPENSO (UM01; D13 decidida) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
-| UM04 | Prancha de objetos, perigos e coletáveis de Umbra | SUSPENSO (UM00) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
-| UM05 | Prancha da Câmara Central | SUSPENSO (UM00) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
+| UM04 | Prancha de objetos, perigos e coletáveis de Umbra | ABERTO | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
+| UM05 | Prancha da Câmara Central | ABERTO | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM10–UM90 | Produção de Umbra (26 pedidos) | SUSPENSO (fichas) | [UM lote 2](pedidos/UM_lote2_producao.md) | — | — |
 | EC100–CC72 | Eco final e Câmara Central (18 pedidos) | SUSPENSO (UM03 e UM05) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |

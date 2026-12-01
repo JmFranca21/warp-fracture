@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PED = ROOT / "colaboracao" / "pedidos"
-DATA = "30/11/2026"
+DATA = "01/12/2026"
+APROVADAS = {"UM00": "01/12/2026"}     # fichas já aprovadas: saem do documento como uma linha
 ROTEIRO = "../../docs/fases/umbra_final/roteiro_fase4_e_final.md"
 
 # ---------------------------------------------------------------- textos comuns
@@ -57,13 +58,17 @@ REGUA = """Régua DA-02 (resumo):
 - **Foco dos inimigos (R7):** região focal de 4–10% da silhueta, ≥ 0,20 de luma acima do entorno, em **vermelho de perigo #E0303A**, indicando para onde o inimigo ataca.
 - **Construção (R10) e montagem (R11):** planos grandes, detalhe só onde há função, luz de recorte numa direção só; a peça é aprovada como entra no jogo."""
 
-PAL_UMBRA = ("Paleta-base proposta para Umbra (ajuste na UM00 e use a aprovada depois): vazio #07060F → #120E24; névoa #2A1B4D; "
-             "rocha-vazio #1A1730 / #2C2650 / #4A3F7A; **borda das superfícies onde se pousa** violeta-claro #B98CFF (fina, em toda "
-             "superfície jogável: é como o jogador sabe onde pisar); tecido do vazio (Pontes de Sombra) #1C1538 com trama #3B2B70; "
-             "membrana #8B5CF6 translúcida; **luz estrangeira (perigo do universo)** branco-dourado #FFE9A8 com halo #FFD27A; "
-             "destroços do Hélix congelados no azul-aço do laboratório, dessaturados (#3A4A5E, #5B6B80) com bordas de luz "
-             "parada #9FD8FF; **cor do universo no portal** violeta #9D6BFF; perigo dos inimigos **vermelho #E0303A**; marca do "
-             "Traje Âncora **ciano #39E6FF** (só no Daymon e no Espectro).")
+PAL_UMBRA = ("**Paleta aprovada na UM00** (01/12/2026; valores exatos em `colaboracao/entregas/UM00/ENTREGA.md`): vazio e névoa "
+             "#07060F / #120E24 / #2A1B4D; rocha-vazio #1A1730 / #2C2650 / #4A3F7A; Ponte de Sombra #1C1538 (corpo) com trama #3B2B70; "
+             "membrana #8B5CF6 em transparência; aço congelado do Hélix #3A4A5E / #5B6B80 com recorte parado #9FD8FF; Verdâmia à deriva "
+             "#18353B / #2B565B / #508487; Nivária à deriva #202B45 / #394C67 / #637894. **Cores de função** (cada uma com um só "
+             "significado): **borda de apoio #B98CFF**, uma linha fina em **toda** superfície onde se pousa, **inclusive no teto** (o "
+             "Espectro anda invertido); **luz que causa dano #FFE9A8 com halo #FFD27A**, só nas fontes e nos feixes, nunca espalhada pelo "
+             "cenário (o dourado é perigo e nada mais); perigo dos inimigos **#E0303A**; destino Umbra e fraturas **#9D6BFF**; marca do "
+             "Traje Âncora **#39E6FF** (só Daymon e Espectro); rachadura do Eco na luta final **#C04BFF**.")
+
+REF_UM00 = ("`colaboracao/entregas/UM00/UM00_prancha_umbra.png` e `UM00_comparacao.png` (**a referência de ambiente aprovada**: paleta, "
+            "materiais, borda de apoio, as quatro faixas de cena e a escala de jogo; leia também o `ENTREGA.md`, com as medições)")
 
 PAL_FINAL = ("Paleta da final: o Hélix da Prancha de Elementos (azul-aço #0A1220, #141B26, #1E2A3A, #3A4A5E; luz #E8F4FF; ciano #2EC7E6) "
              "com as fraturas roxas mais fortes (#6B2FA8 → #B26CEB) e as ilhas de Umbra (#1A1730 / #2C2650, borda #B98CFF). "
@@ -190,7 +195,17 @@ L1.append(ficha("UM00", "Prancha de referência do universo: Umbra", UNIV_UMBRA,
 ], MED_CEN))
 
 L1.append(ficha("UM01", "Ficha de personagem: o Espectro (forma de Daymon em Umbra)", UNIV_UMBRA, PAL_UMBRA, [
-    "> Depende da UM00 aprovada. Decisão D09 (30/11/2026): manto com capuz, sem pernas.",
+    "> Depende da UM00, **aprovada em 01/12/2026**. Decisão D09 (30/11/2026): manto com capuz, sem pernas.",
+    "",
+    "**O que a UM00 mediu e esta ficha precisa corrigir:** com o manto provisório do jogo (gabarito de 77 px), o Espectro só teve "
+    "**10,6–27,9%** do contorno com diferença de luma ≥ 0,10 nas quatro faixas (Margem 23,1%, Jardim 11,5%, Instante 27,9%, Coração "
+    "10,6%) e **35,6% dentro do feixe**, e ΔY′ médio de +0,068 a +0,100. A meta da DA-02 R6 é **≥ ⅔ (66,7%) do contorno** e ΔY′ médio "
+    "**≥ 0,10** em cada fundo. Os fundos jogáveis da UM00 ficam entre 0,119 e 0,168 de luma; dentro do feixe, ~0,22. Um manto azul-noite "
+    "parecido com o vazio some. **Resolva por valor, não por cor:** (a) um **recorte frio e claro** na borda do manto, do lado da luz "
+    "(azul-gelo, entre #A8B8F0 e #D6E0FF, cobrindo pelo menos ⅔ da silhueta), que se lê sobre o vazio escuro; (b) o **miolo do manto e o "
+    "forro do capuz bem mais escuros** que o feixe, que se leem dentro da luz dourada; (c) os olhos e as costuras ciano como acento. "
+    "O recorte **não pode** usar o violeta #B98CFF (é a borda das superfícies de apoio: o Espectro viraria chão), nem o dourado (é a luz "
+    "que fere), nem o #C04BFF (é do Eco), nem o vermelho (é dos inimigos).",
     "",
     "**Conceito:** em Umbra, o corpo de Daymon vira sombra. O Espectro é um **manto com capuz, sem pernas**, flutuando um palmo acima do "
     "chão; a barra do manto se desfaz em **três pontas** que balançam. Tem **duas mãos longas e finas** saindo das mangas (o Toque "
@@ -203,12 +218,13 @@ L1.append(ficha("UM01", "Ficha de personagem: o Espectro (forma de Daymon em Umb
     "- **Finalidade no jogo:** referência oficial da forma de Umbra. As folhas UM10–UM14 serão desenhadas a partir dela. Não entra no jogo.",
     "- **Referências obrigatórias do repositório:** " + REF_BASE + "; `colaboracao/entregas/VD_verdamia/D0_lince.png` (como uma forma "
     "de Daymon foi resolvida: marca ciano, olhos, leitura a 90 px); " + REF_ECO + " (para **não** parecer com ele); "
-    "`colaboracao/entregas/UM00/` (paleta de Umbra).",
+    "" + REF_UM00 + ".",
     "- **Escala:** D = 400 px. O Espectro tem **~0,85 D** do topo do capuz à ponta mais baixa do manto; largura do manto parado "
     "~0,45 D; aberto (planando) até ~0,9 D.",
     "- **Orientação:** frontal, lateral olhando para a **direita** e 3/4.",
-    "- **Paleta:** manto azul-noite e índigo (#141A33, #232C52, #3A4A7E, ajuste na UM00), forro do capuz mais escuro, mãos um tom acima "
-    "do manto; costuras e olhos ciano #39E6FF; nenhum roxo do Eco, nenhum dourado (luz é perigo).",
+    "- **Paleta:** manto em 3 tons de índigo frio com o recorte claro de (a) acima (proponha os hex e meça), forro do capuz e miolo "
+    "escuros (b), mãos um tom acima do manto; costuras e olhos ciano #39E6FF. Proibidos no Espectro: #B98CFF, o dourado #FFE9A8/#FFD27A, "
+    "#C04BFF e #E0303A.",
     "- **Dimensões e formato:** PNG de 1536 × 1024 px, ficha com texto permitido, no layout da ficha oficial do Daymon.",
     "- **Fundo:** o vazio de Umbra chapado (#120E24).",
     "- **Âncora e apoio:** cruz no **ponto de apoio** (8 px abaixo da ponta mais baixa do manto: o Espectro flutua); cruz no **centro do "
@@ -221,9 +237,13 @@ L1.append(ficha("UM01", "Ficha de personagem: o Espectro (forma de Daymon em Umb
     "(11) detalhes: olhos no capuz, costura ciano, as três pontas da barra; (12) paleta com hex; (13) faixa de escala ao lado da ficha "
     "oficial do Daymon e do Eco A0.",
     "- **Antes de apresentar, confira:** monte a `UM01_comparacao.png` com Daymon, Espectro e Eco (A0) lado a lado em D = 400 px, apoio "
-    "alinhado; embaixo, a mesma linha a ~90 px sobre as quatro faixas da UM00 e outra só em silhueta. Confira: Espectro e Eco **não se "
-    "confundem em silhueta nem em cor**; os olhos e as costuras ciano aparecem a 90 px; a forma invertida se lê de imediato; o manto "
-    "não some no vazio (contraste ≥ 0,10 em ⅔ do contorno).",
+    "alinhado; embaixo, **o teste de contraste repetido como na UM00**: o Espectro a **77 px** (0,85 × 91 px) sobre as **quatro faixas "
+    "da UM00** e **dentro do feixe do Jardim de Faróis**, na pose lateral, na pose planando e **invertido sob um teto com a borda "
+    "#B98CFF**; e uma linha só em silhueta. Meça com o **mesmo método da UM00** (`tools/scene_metrics.py`: Y′ sRGB; fração do contorno "
+    "com diferença ≥ 0,10 em janelas de 9 px; ΔY′ médio contra o anel de 2 a 8 px) e entregue a tabela por fundo e pose. Metas: "
+    "**≥ 66,7% do contorno e ΔY′ ≥ 0,10 em todos os fundos, inclusive no feixe**. Confira também: Espectro e Eco **não se confundem em "
+    "silhueta nem em cor**; os olhos e as costuras ciano aparecem a 77 px; a forma invertida se lê de imediato e o recorte não se "
+    "confunde com a borda de apoio do teto.",
 ], MED_FIG))
 
 L1.append(ficha("UM02", "Ficha de inimigos: Sombra Imitadora, Olho Farol e Rasga-Vão", UNIV_UMBRA, PAL_UMBRA, [
@@ -233,7 +253,7 @@ L1.append(ficha("UM02", "Ficha de inimigos: Sombra Imitadora, Olho Farol e Rasga
     "- **Arquivo(s):** `UM02_ficha_inimigos_umbra.png` e `UM02_comparacao.png`",
     "- **Finalidade no jogo:** referência dos três inimigos de Umbra. As folhas UM30–UM32 serão desenhadas a partir dela. Não entra no jogo.",
     "- **Referências obrigatórias do repositório:** " + REF_INIM + " (traço e linguagem de inimigo: **a referência principal**); "
-    "`colaboracao/entregas/UM00/` (paleta); `colaboracao/entregas/UM01/` (o Espectro, para conferir o contraste).",
+    "" + REF_UM00 + "; `colaboracao/entregas/UM01/` (o Espectro, para conferir o contraste).",
     "- **Escala:** D = 400 px. **Sombra Imitadora:** 0,85 D (a silhueta do Espectro). **Olho Farol:** L ≥ 0,70 D. **Rasga-Vão:** corpo "
     "de ~1,0 D de comprimento; o rasgo na parede tem ~0,6 D de altura.",
     "- **Orientação:** lateral olhando para a **direita** e frontal de cada; o Rasga-Vão também saindo do rasgo.",
@@ -270,7 +290,7 @@ L1.append(ficha("UM03", "Ficha do chefe final: o Eco (base, quatro formas e colo
     "- **ID:** UM03",
     "- **Arquivo(s):** `UM03_ficha_eco_final.png`, `UM03_formas_eco.png` e `UM03_comparacao.png`",
     "- **Finalidade no jogo:** referência do Eco na luta final. As folhas EC100–EC107 serão desenhadas a partir dela. Não entra no jogo.",
-    "- **Referências obrigatórias do repositório:** " + REF_ECO + "; " + REF_FORMAS + "; `colaboracao/entregas/UM00/`.",
+    "- **Referências obrigatórias do repositório:** " + REF_ECO + "; " + REF_FORMAS + "; " + REF_UM00 + ".",
     "- **Escala:** D = 400 px. Eco base: 1,0 D (como o Daymon). Cada forma do Eco: **a mesma escala da forma de Daymon correspondente**. "
     "Eco no topo do Poço (Ato III): **2,5 D** (só torso, braços e cabeça, saindo da máquina).",
     "- **Orientação:** lateral olhando para a **direita** e frontal do Eco base; lateral de cada forma; frontal do colosso.",
@@ -299,7 +319,7 @@ L1.append(ficha("UM04", "Prancha de objetos, perigos e coletáveis de Umbra", UN
     "- **Arquivo(s):** `UM04_prancha_objetos_umbra.png` e `UM04_comparacao.png`",
     "- **Finalidade no jogo:** referência de todos os objetos de Umbra. As folhas UM60–UM63 e UM70–UM72 saem dela. Não entra no jogo.",
     "- **Referências obrigatórias do repositório:** " + REF_BASE + "; `colaboracao/entregas/GL04/` (como os objetos de Nivária foram "
-    "resolvidos); `colaboracao/entregas/UM00/`.",
+    "resolvidos); " + REF_UM00 + ".",
     "- **Escala:** D = 400 px; cada objeto com a silhueta do Daymon ao lado. Tamanhos de jogo no roteiro (seção 4).",
     "- **Orientação:** lateral.",
     "- **Dimensões e formato:** PNG de 1536 × 1024 px, texto permitido.",
@@ -332,21 +352,29 @@ L1.append(ficha("UM05", "Prancha da Câmara Central: máquina, arena, dobras e P
     "- **Finalidade no jogo:** referência do cenário final. As peças CC50–CC55 saem dela. Não entra no jogo.",
     "- **Referências obrigatórias do repositório:** `arte_original/00_Referencias_oficiais/Prancha de Elementos do Laboratório Hélix.png` "
     "(**a referência principal**: é o Hélix); `colaboracao/entregas/PT00/PT00_ficha_portais.png` (o anel do Arco e os glifos); "
-    "`colaboracao/entregas/UM00/` (ilhas de Umbra); `colaboracao/entregas/VD_verdamia/`, `colaboracao/entregas/GL00/` e a ficha "
+    "" + REF_UM00 + "; `colaboracao/entregas/VD_verdamia/`, `colaboracao/entregas/GL00/` e a ficha "
     "`DF02` (só a forma) para as dobras; o esboço `docs/fases/umbra_final/esboco_camara_central.png`.",
     "- **Escala:** D = 400 px. A arena tem 1.600 × 900 px **de jogo** (≈ 7.000 × 4.000 na escala D); desenhe o esquema em escala "
     "reduzida com as medidas de jogo anotadas.",
     "- **Orientação:** vista lateral.",
     "- **Dimensões e formato:** prancha e esquema em PNG de 1536 × 1024 px, texto permitido.",
     "- **Fundo:** o próprio cenário.",
-    "- **Âncora e apoio:** o chão da arena (y 840 de jogo) marcado; o centro do anel (eixo do espelho do Ato I) marcado.",
+    "- **Âncora e apoio:** o chão da arena marcado; o centro do anel (eixo do espelho do Ato I) marcado.",
+    "- **Medidas da versão jogável** (01/12/2026, menu → \"Prévia: Câmara Central\"; desenhe por cima delas, sem mudar a geometria): "
+    "arena de 1.600 × 900 px de jogo; anel com centro 480 px acima do chão e raio ~320 px; duas plataformas suspensas de 260 × 24 px a "
+    "300 px do chão; dois **poleiros** de 140 px junto das paredes, a 560 px do chão (o Eco-Lince pousa neles); entrada de 160 px de "
+    "altura na parede esquerda; **Poço da Máquina** de 900 × 3.600 px em cima do teto da arena, com quatro trechos: **Verdâmia** "
+    "(chaminé de 172 px entre dois paredões de cogumelo, 800 px de altura), **Ferrumgrado** (quatro beirais de mão única de 180 px, "
+    "180 px um acima do outro, com um **trilho magnético** 90 px acima de cada), **Nivária** (quatro beirais de gelo de 230 px com "
+    "**ganchos de gelo** e bolas de neve caindo), **Umbra** (lajes soltas de 300 px a 290 px uma da outra, só se sobe invertendo) e o "
+    "topo com a máquina e a **alavanca de inversão**.",
     "- **Conteúdo e desenho:** (1) a **Máquina de Dobra** (anel vertical de ~700 px de jogo, com suportes, cabos e o núcleo vazio no "
     "centro) em três estados: desligada com os quatro soquetes vazios; ligada com os quatro fragmentos (lima, âmbar, rosa, violeta); "
     "**rasgada** no centro (de onde o Eco sai); (2) a **arena** completa no esquema (chão, duas plataformas suspensas de 200 px em y 560, "
-    "paredes) com o Daymon e o Eco em escala; (3) as **quatro dobras** do Ato II como faixas da mesma arena: Verdâmia (paredes de "
+    "paredes e os dois poleiros) com o Daymon e o Eco em escala; (3) as **quatro dobras** do Ato II como faixas da mesma arena: Verdâmia (paredes de "
     "cogumelo nas laterais, chão de raízes), Ferrumgrado (esteira no chão, prensa num lado, ganchos dos martelos no teto), Nivária (chão "
-    "de gelo, estalactites), Umbra (ilhas no teto, uma lâmpada e um farol); e uma **Dobra Dupla** (metade de cada, com a costura "
-    "visível); (4) o **Poço da Máquina** (900 × 3.200 de jogo) em corte, com os quatro trechos (de baixo para cima: Verdâmia, "
+    "de gelo, estalactites), Umbra (ilhas no teto, duas lâmpadas e um farol no centro do teto); e uma **Dobra Dupla** (metade de cada, com a costura "
+    "visível); (4) o **Poço da Máquina** (900 × 3.600 de jogo) em corte, com os quatro trechos (de baixo para cima: Verdâmia, "
     "Ferrumgrado, Nivária, Umbra) e o vazio subindo; (5) o **corredor do Hélix fraturado** (o caminho até a Câmara), com ilhas de "
     "Umbra flutuando dentro do laboratório; (6) paleta e as quatro cores de soquete.",
     "- **Antes de apresentar, confira:** monte a `UM05_comparacao.png` com uma cena aprovada do Laboratório ao lado da Câmara, com a "
@@ -786,11 +814,11 @@ def tabela(lst):
 CAB1 = f"""# Pedido UM (lote 1): fichas e pranchas de Umbra e da final
 
 **Lote 1: fichas de referência.** Fase 4 (Umbra) e final (Câmara Central), [roteiro]({ROTEIRO}).
-**Estado:** UM00 ABERTO. UM04, UM05 e UM01 depois da UM00. UM02 e UM03 depois da UM01. (Decisões D09–D14 tomadas em 30/11/2026.)
+**Estado:** UM00 APROVADA (01/12/2026). **UM01, UM04 e UM05 ABERTOS.** UM02 e UM03 depois da UM01. (Decisões D09–D14 tomadas em 30/11/2026.)
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · {DATA}
 **Diretrizes obrigatórias:** DA-01, DA-02, DA-03 e DA-04, que prevalecem sobre este pedido.
 
-Cada bloco abaixo é um prompt completo. Copie **um por vez**, nesta ordem: **UM00 → UM04 → UM05 → UM01 → UM02 → UM03**, e mande cada um só depois de aprovar o anterior: as fichas seguintes usam a paleta e o traço aprovados nas primeiras. Anexe à UM00 o esboço `docs/fases/umbra_final/esboco_umbra.png` e à UM05 o `esboco_camara_central.png`.
+Cada bloco abaixo é um prompt completo. Copie **um por vez**, nesta ordem: **UM01 → UM04 → UM05 → UM02 → UM03**, e mande cada um só depois de aprovar o anterior: as fichas seguintes usam a paleta e o traço aprovados nas primeiras. A UM01 vem primeiro porque o contraste do Espectro, medido na UM00, é o problema em aberto, e a UM02 e a UM03 dependem dela. Anexe à UM05 o esboço `docs/fases/umbra_final/esboco_camara_central.png`.
 
 As folhas de produção (lotes 2 e 3) usam as âncoras, cotas e cores **medidas** nestas fichas.
 
@@ -823,6 +851,14 @@ Cada bloco é um prompt completo. Copie **um por vez** e mande o seguinte só de
 if __name__ == "__main__":
     PED.mkdir(parents=True, exist_ok=True)
     for nome, cab, lst in (("UM_lote1_fichas.md", CAB1, L1), ("UM_lote2_producao.md", CAB2, L2), ("EC_lote3_final.md", CAB3, L3)):
-        texto = cab + tabela(lst) + "\n\n---\n\n" + "\n".join(lst)
+        blocos = []
+        for b in lst:
+            bid = b.split("\n", 1)[0][3:].split(":", 1)[0]
+            if bid in APROVADAS:
+                blocos.append(f"## {bid}: APROVADA em {APROVADAS[bid]}\n\nEntregue em `colaboracao/entregas/{bid}/`. Não mande de novo; "
+                              "os pedidos abaixo usam o que ela definiu.\n\n---\n")
+            else:
+                blocos.append(b)
+        texto = cab + tabela(lst) + "\n\n---\n\n" + "\n".join(blocos)
         (PED / nome).write_text(texto.rstrip() + "\n", encoding="utf-8")
         print(f"{nome}: {len(lst)} pedidos")
