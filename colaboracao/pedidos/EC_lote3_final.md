@@ -1,7 +1,7 @@
 # Pedido EC/CC (lote 3): o Eco e a Câmara Central
 
 **Lote 3: a final.** ([roteiro](../../docs/fases/umbra_final/roteiro_fase4_e_final.md), seções 7–9.)
-**Estado:** **ABERTO** (UM03 e UM05 aprovadas em 01/12/2026). Ordem sugerida: **EC100 → EC101–EC104 → EC105 → EC106 → CC50–CC55 → CC60 → EC107 → CC70–CC72**. As folhas EC101–EC104 usam a grade das folhas de cada forma de Daymon, e a EC104 usa a UM10: mande a EC104 depois da UM10 aprovada.
+**Estado:** **ABERTO** (UM03 e UM05 aprovadas em 01/12/2026). A ordem está logo abaixo. A EC104 (Eco-Espectro) usa a folha UM10 do lote 2: mande-a só depois da UM10 aprovada.
 **Para:** diretor de arte · **De:** Claude (desenvolvimento) · 01/12/2026
 
 Ordem sugerida: **CC50 → CC51 → CC52 → CC54 → CC53 → EC100 → EC106 → EC101 → EC102 → EC103 → EC104 → EC105 → EC107 → CC55 → CC60 → CC70 → CC71 → CC72**. As formas do Eco (EC101–EC104) usam **a mesma grade das formas de Daymon**, para o jogo trocar a forma sem mexer no rig.
