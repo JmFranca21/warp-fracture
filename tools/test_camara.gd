@@ -110,6 +110,14 @@ func _corredor_e_instalacao() -> void:
 	await _wait(0.2)
 	_check(_cam().fase == "instalacao", "entrando na arena, começa a instalação (fase %s)" % _cam().fase)
 	_check(game.level.boss_cam != Vector2.INF, "a câmera abre sobre a arena")
+	# as plataformas: o Arpão puxa até o gancho em cima de cada uma e Daymon pousa nela
+	for alvo in [[2200.0, Vector2(2120, -390)], [2920.0, Vector2(3000, -390)]]:
+		await _place(Vector2(alvo[0], 0))
+		_p().aim = (alvo[1] - _p().shoulder_global()).normalized()
+		await _tap("hook")
+		await _wait(1.2)
+		_check(_p().is_on_floor() and absf(_p().global_position.y + 300.0) < 4.0,
+			"o Arpão leva à plataforma do soquete (%s)" % _p().global_position.round())
 	var ordem := [0, 1, 2, 3]
 	for i in ordem:
 		var s: CcSoquete = _cam().soquetes[i]

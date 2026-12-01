@@ -75,8 +75,6 @@ static func layout() -> Dictionary:
 		Rect2(1700, -960, 60, 800),         # parede esquerda da arena (a entrada fica em y −160 a 0)
 		Rect2(1700, -960, 1780, 60),        # teto da arena (é o chão do Poço)
 		Rect2(3360, -960, 120, 960),        # parede direita
-		Rect2(1990, -300, 260, 24),         # plataformas suspensas
-		Rect2(2870, -300, 260, 24),
 		Rect2(1760, -560, 140, 20),         # poleiros (o Eco-Lince pousa neles; o Lince alcança)
 		Rect2(3220, -560, 140, 20),
 		# Poço da Máquina (Ato III): 900 × 3.600, quatro trechos
@@ -91,6 +89,8 @@ static func layout() -> Dictionary:
 	]
 	# beirais de mão única (o puxão do gancho atravessa por baixo e o corpo pousa em cima)
 	var beirais := [
+		Rect2(1990, -300, 260, 24),         # plataformas suspensas da arena: o Arpão puxa por baixo (gancho em cima)
+		Rect2(2870, -300, 260, 24),
 		Rect2(2400, -1940, 180, 20),        # Ferrumgrado: beirais sob os trilhos magnéticos
 		Rect2(2740, -2120, 180, 20),
 		Rect2(2400, -2300, 180, 20),
@@ -100,7 +100,7 @@ static func layout() -> Dictionary:
 		Rect2(2370, -3020, 230, 20),
 		Rect2(2600, -3200, 410, 24),
 	]
-	var hooks := []
+	var hooks := [[Vector2(2120, -390)], [Vector2(3000, -390)]]      # ganchos sobre as plataformas da arena
 	for h in [Vector2(2490, -2030), Vector2(2830, -2210), Vector2(2490, -2390), Vector2(2830, -2570),
 			Vector2(2490, -2750), Vector2(2830, -2930), Vector2(2490, -3110), Vector2(2820, -3290)]:
 		hooks.append([h])
@@ -113,6 +113,7 @@ static func layout() -> Dictionary:
 		"signs": [
 			[Vector2(420, 0), "O corredor da fuga do Eco, tomado pelas fraturas.\nA Câmara Central fica no fim."],
 			[Vector2(1500, 0), "A Máquina de Dobra: quatro soquetes,\num para cada fragmento."],
+			[Vector2(1840, 0), "Dois soquetes ficam nas plataformas:\nArpão de Fase (F) nos ganchos acima delas."],
 		],
 		"pickups": [["registro", Vector2(1180, -20), "log_17"]],
 		"rooms": [["corredor", Rect2(-300, -440, 2000, 740), "Hélix fraturado"], ["camara", Rect2(1700, -960, 1780, 1260), "Câmara Central"],
@@ -817,6 +818,8 @@ func _draw() -> void:
 		_bloco(r)
 	for r: Rect2 in level.data["camara"]["beirais"]:
 		var c2: Color = COR["deserto"] if r.position.y > -2560.0 else COR["nivaria"].lerp(Color.WHITE, 0.5)
+		if r.position.y > -960.0:
+			c2 = Color(0.45, 0.85, 1.0, 0.8)          # aço do Hélix na arena
 		draw_rect(r, Color("1e2233"))
 		draw_line(r.position, Vector2(r.end.x, r.position.y), c2, 3.0)
 	if portao != null:
@@ -969,6 +972,8 @@ func _draw_poco() -> void:
 	# trilhos magnéticos (Ferrumgrado) e ganchos de gelo (Nivária) atrás dos ganchos
 	for hk in level.data["hooks"]:
 		var q: Vector2 = hk[0]
+		if q.y > -960.0:
+			continue                                  # ganchos da arena: o GrappleHook já se desenha
 		var c2: Color = COR["deserto"] if q.y > -2560.0 else COR["nivaria"]
 		draw_line(q + Vector2(-60, -10), q + Vector2(60, -10), Color(c2, 0.6), 4.0)
 	# a máquina no topo
