@@ -217,7 +217,7 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 
 | ID | O que é | Estado | Pedido | Entrega | Revisão |
 |---|---|---|---|---|---|
-| UM00 | Prancha de referência de Umbra | ABERTO | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
+| UM00 | Prancha de referência de Umbra | ENTREGUE | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Prancha e aferição](entregas/UM00/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
 | UM01 | Ficha do Espectro | SUSPENSO (UM00; D09 decidida) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM02 | Ficha dos inimigos de Umbra | SUSPENSO (UM01) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
 | UM03 | Ficha do Eco final (base, quatro formas e colosso) | SUSPENSO (UM01; D13 decidida) | [UM lote 1](pedidos/UM_lote1_fichas.md) | — | — |
