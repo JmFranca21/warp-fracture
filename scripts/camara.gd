@@ -394,7 +394,7 @@ func _ato(n: int) -> void:
 	eco.comecar_ato(n)
 	match n:
 		1:
-			level.boss_cam = Vector2(CX, -450)
+			level.boss_cam = Vector2(CX, -400)
 			eco.global_position = Vector2(CX + 300.0, 0.0)
 			main.hud.show_title("O ECO", "Ato I: Espelho")
 			if not _avisou.has("ciclo"):
@@ -402,7 +402,7 @@ func _ato(n: int) -> void:
 				main.hud.say(["IRIS: \"Ele copia o que você faz, um instante depois. Inclusive a forma.\"",
 					"IRIS: \"Troque para a forma que vence a dele antes que ele te alcance.\""])
 		2:
-			level.boss_cam = Vector2(CX, -450)
+			level.boss_cam = Vector2(CX, -400)
 			dobra_i = 0
 			dobra_t = DOBRA_T
 			trans_t = TRANSICAO
@@ -742,7 +742,7 @@ func _physics_process(dt: float) -> void:
 		"corredor":
 			if p.global_position.x > ARENA.position.x + 30.0 and p.global_position.y > -920.0:
 				fase = "instalacao"
-				level.boss_cam = Vector2(CX, -450)
+				level.boss_cam = Vector2(CX, -400)
 				main.hud.say(["IRIS: \"A Câmara Central. Quatro soquetes, quatro fragmentos.\"",
 					"IRIS: \"O sinal do Eco está dentro da máquina, Daymon. Quando ela ligar, ele sai.\""])
 		"instalacao":
@@ -789,7 +789,7 @@ func _process(dt: float) -> void:
 	if main.cam != null:
 		var z := 1.1
 		if level.boss_cam != Vector2.INF:
-			z = 0.8
+			z = 0.78
 		elif fase in ["ato3", "golpe", "fim_luta", "inversao"]:
 			z = 0.95
 		main.cam.zoom = main.cam.zoom.lerp(Vector2(z, z), 1.0 - exp(-dt * 3.0))

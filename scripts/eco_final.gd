@@ -18,8 +18,9 @@ const ATRASO := 0.8
 const HP_ATO := {1: 10, 2: 24, 3: 6}
 const NOMES := {1: "O ECO  ·  ATO I: ESPELHO", 2: "O ECO  ·  ATO II: QUATRO MUNDOS", 3: "O ECO  ·  ATO III: COLAPSO"}
 const MAGENTA := Color("c04bff")            # rachadura do Eco na luta final (D13; hex da UM00)
-const CORPO := Color("1a0f24")
-const CORPO2 := Color("2e1a46")
+const CORPO := Color("2e1f4a")              # roxo-grafite da ficha A0 (#1E1430, #2E1F4A, #4A3270)
+const CORPO2 := Color("4a3270")
+const RECORTE := Color("8f78c8")             # luz fria de recorte: sem ela o Eco some no fundo escuro
 const EXPOSTO_T := 2.5
 const POLEIROS := [Vector2(1830, -560), Vector2(3290, -560)]
 
@@ -45,6 +46,7 @@ var bola: CcBola = null
 var alvo := Vector2.ZERO
 var golpes := 0
 var face := -1
+var halo: Sprite2D
 
 
 func _ready() -> void:
@@ -57,6 +59,10 @@ func _ready() -> void:
 	collision_mask = 0
 	setup_hurt(Vector2(54, 92), Vector2(0, -46))
 	z_index = 4
+	halo = Art.glow(Color(MAGENTA, 0.22), 110)
+	halo.position = Vector2(0, -46)
+	halo.z_index = -1
+	add_child(halo)
 
 
 func center() -> Vector2:
@@ -504,6 +510,8 @@ func die() -> void:
 # ------------------------------------------------------------------ desenho
 func _draw() -> void:
 	var a := visivel
+	if halo != null:
+		halo.modulate.a = a * (0.8 + 0.2 * sin(t * 3.0)) * (1.6 if exposto > 0.0 else 1.0)
 	if a < 0.02:
 		return
 	var esc := 0.65 + 0.35 * dobra_k
@@ -516,15 +524,16 @@ func _draw() -> void:
 	var nucleo := Vector2(0, -50)
 	match forma:
 		"lince":
-			draw_colored_polygon(PackedVector2Array([Vector2(-38, -6), Vector2(-30, -30), Vector2(10, -34), Vector2(30, -46),
+			_poly(PackedVector2Array([Vector2(-38, -6), Vector2(-30, -30), Vector2(10, -34), Vector2(30, -46),
 				Vector2(40, -36), Vector2(36, -20), Vector2(30, -4), Vector2(-34, 0)]), bc)
-			draw_colored_polygon(PackedVector2Array([Vector2(26, -44), Vector2(30, -58), Vector2(36, -46)]), b2)
+			_poly(PackedVector2Array([Vector2(26, -44), Vector2(30, -58), Vector2(36, -46)]), b2)
 			draw_line(Vector2(-38, -20), Vector2(-56, -40), b2, 5.0)
 			draw_circle(Vector2(34, -38), 2.5, Color(1, 0.8, 1, a))
 			draw_line(Vector2(-20, -28), Vector2(6, -18), rach, 2.0)
 			nucleo = Vector2(-2, -20)
 		"automato":
 			draw_rect(Rect2(-24, -70, 48, 50), bc)
+			draw_rect(Rect2(-24, -70, 48, 50), Color(RECORTE, a * 0.9), false, 1.5)
 			draw_rect(Rect2(-18, -92, 36, 22), b2)
 			draw_rect(Rect2(-20, -20, 14, 20), b2)
 			draw_rect(Rect2(6, -20, 14, 20), b2)
@@ -536,15 +545,15 @@ func _draw() -> void:
 			draw_line(Vector2(-22, -40), Vector2(-4, -66), rach, 2.0)
 			nucleo = Vector2(0, -49)
 		"yeti":
-			draw_colored_polygon(PackedVector2Array([Vector2(-34, 0), Vector2(-40, -50), Vector2(-26, -86), Vector2(0, -96),
+			_poly(PackedVector2Array([Vector2(-34, 0), Vector2(-40, -50), Vector2(-26, -86), Vector2(0, -96),
 				Vector2(26, -86), Vector2(40, -50), Vector2(34, 0)]), bc)
-			draw_colored_polygon(PackedVector2Array([Vector2(-12, -78), Vector2(12, -78), Vector2(10, -64), Vector2(-10, -64)]), b2)
+			_poly(PackedVector2Array([Vector2(-12, -78), Vector2(12, -78), Vector2(10, -64), Vector2(-10, -64)]), b2)
 			draw_circle(Vector2(6, -74), 2.5, Color(1, 0.8, 1, a))
 			draw_line(Vector2(-30, -30), Vector2(-6, -70), rach, 2.5)
 			nucleo = Vector2(0, -46)
 		"espectro":
 			var w := sin(t * 3.0) * 4.0
-			draw_colored_polygon(PackedVector2Array([Vector2(-6, -88), Vector2(14, -80), Vector2(20, -40), Vector2(24 + w, 0),
+			_poly(PackedVector2Array([Vector2(-6, -88), Vector2(14, -80), Vector2(20, -40), Vector2(24 + w, 0),
 				Vector2(6, -10), Vector2(-6, 2 - w), Vector2(-20, -8), Vector2(-24, -44)]), bc)
 			draw_circle(Vector2(2, -70), 3.0, Color(1, 0.8, 1, a))
 			draw_circle(Vector2(10, -70), 3.0, Color(1, 0.8, 1, a))
@@ -553,7 +562,7 @@ func _draw() -> void:
 		_:
 			# Eco base: o corpo de Daymon em negativo, flutuando
 			var bob := sin(t * 2.0) * 3.0
-			draw_colored_polygon(PackedVector2Array([Vector2(-14, -70 + bob), Vector2(14, -70 + bob), Vector2(18, -30 + bob),
+			_poly(PackedVector2Array([Vector2(-14, -70 + bob), Vector2(14, -70 + bob), Vector2(18, -30 + bob),
 				Vector2(10, -4 + bob), Vector2(-10, -4 + bob), Vector2(-18, -30 + bob)]), bc)
 			draw_circle(Vector2(0, -82 + bob), 11.0, b2)
 			draw_line(Vector2(-14, -64 + bob), Vector2(-24, -34 + bob), b2, 6.0)
@@ -568,6 +577,14 @@ func _draw() -> void:
 		draw_circle(nucleo, 9.0 * k + 4.0, Color(MAGENTA.lightened(0.4), 0.95 * a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_avisos()
+
+
+## Polígono do corpo com a luz fria de recorte em volta.
+func _poly(pts: PackedVector2Array, col: Color) -> void:
+	draw_colored_polygon(pts, col)
+	var r := pts.duplicate()
+	r.append(pts[0])
+	draw_polyline(r, Color(RECORTE, col.a * 0.9), 1.5, true)
 
 
 func _draw_avisos() -> void:
