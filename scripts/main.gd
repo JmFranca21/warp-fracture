@@ -12,7 +12,14 @@ void fragment() {
 """
 
 var state := "menu"
-const MUSIC := {"lab": "laboratorio", "verd": "verdamia", "deserto": "deserto", "nivaria": "menu", "umbra": "umbra"}   # Nivária: trilha própria no lote 2
+const MUSIC := {"lab": "laboratorio", "verd": "verdamia", "deserto": "deserto", "nivaria": "menu", "umbra": "umbra",
+	"camara": ""}   # Nivária: trilha própria no lote 2; a Câmara Central toca as camadas do tema final (camara.gd)
+## Seletor de Dobra (Câmara Central, roteiro 7.3): as cinco formas, na ordem das teclas 1–5.
+const FORMAS := ["human", "lince", "automato", "yeti", "espectro"]
+const FORMA_COR := {"human": Color(0.4, 0.9, 1.0), "lince": Color(0.72, 1.0, 0.35), "automato": Color(1.0, 0.68, 0.25),
+	"yeti": Color(1.0, 0.55, 0.8), "espectro": Color(0.62, 0.42, 1.0)}
+const FORMA_NOME := {"human": "HUMANO", "lince": "LINCE-VAGALUME", "automato": "AUTÔMATO", "yeti": "YETI", "espectro": "ESPECTRO"}
+const SELETOR_CD := 0.8
 var world: Node2D
 var level: Level
 var player: Player
@@ -46,6 +53,8 @@ var shake := 0.0
 var transitioning := false
 var calib_portal: Node = null
 var _hitstop := false
+var seletor_cd := 0.0     # recarga do Seletor de Dobra
+var seletor_t := 0.0      # tempo desde a última troca (flash e roda do HUD)
 
 # Automação de testes (argumentos depois de "--")
 var auto := {}
@@ -211,6 +220,11 @@ func _setup_input() -> void:
 	_act("confirm", [_k(KEY_ENTER), _k(KEY_KP_ENTER), _k(KEY_SPACE), _jb(JOY_BUTTON_A)])
 	_act("quit_menu", [_k(KEY_Q)])
 	_act("map", [_k(KEY_TAB), _k(KEY_M), _jb(JOY_BUTTON_BACK)])
+	# Seletor de Dobra (só na Câmara Central): 1–5 escolhem a forma; roda do mouse e gatilhos passam para a próxima
+	for i in FORMAS.size():
+		_act("forma_%d" % (i + 1), [_k(KEY_1 + i), _k(KEY_KP_1 + i)])
+	_act("forma_prox", [_mbw(MOUSE_BUTTON_WHEEL_DOWN), _ja(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
+	_act("forma_ant", [_mbw(MOUSE_BUTTON_WHEEL_UP), _ja(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 
 
 func _act(n: String, evs: Array) -> void:
@@ -231,6 +245,13 @@ func _k(code: Key) -> InputEventKey:
 func _mb(b: MouseButton) -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()
 	e.button_index = b
+	return e
+
+
+func _mbw(b: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	e.pressed = true
 	return e
 
 
@@ -284,6 +305,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				toggle_pause()
 			elif event.is_action_pressed("map"):
 				open_map()
+			elif event is InputEventMouseButton and event.pressed and seletor_ativo():
+				# a roda do mouse não passa pelo "just_pressed" (aperta e solta no mesmo quadro): trata o evento aqui
+				if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+					_forma_passo(1)
+				elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+					_forma_passo(-1)
 		"victory":
 			if event.is_action_pressed("confirm"):
 				close_victory()
@@ -302,6 +329,8 @@ func _on_menu(action: String) -> void:
 			start_game(true)
 		"preview_umbra":
 			start_preview()
+		"preview_camara":
+			start_preview("camara")
 		"quit":
 			quit_game()
 
@@ -440,28 +469,32 @@ func start_game(from_save := false) -> void:
 	transitioning = false
 
 
-## Prévia de Umbra (menu): entra direto na Fase 4 com os três primeiros fragmentos, sem ler nem gravar o save.
-## Existe enquanto Nivária (Caio) não liga a campanha até Umbra.
-func start_preview() -> void:
+## Prévias do menu, sem ler nem gravar o save: Umbra (com os três primeiros fragmentos) e a Câmara Central
+## (com os quatro instalados no Receptáculo). Existem enquanto Nivária (Caio) não liga a campanha até o fim.
+func start_preview(lid := "umbra") -> void:
 	if transitioning:
 		return
 	transitioning = true
 	_reset_progress()
 	preview = true
-	for f in ["verdamia", "deserto", "nivaria"]:
+	var fs := ["verdamia", "deserto", "nivaria"] if lid == "umbra" else ["verdamia", "deserto", "nivaria", "umbra"]
+	for f in fs:
 		frags[f] = true
 		installed[f] = true
 		portal_cal[f] = true
 	fragments = frags.size()
 	modules["arpao"] = true
 	events["fuga_lab"] = true
-	checkpoint_level = "umbra"
-	checkpoint_pos = LevelData.get_level("umbra")["spawn"]
+	for f in ["forma_automato", "forma_espectro", "forma_yeti"]:
+		if lid == "camara":
+			events[f] = true
+	checkpoint_level = lid
+	checkpoint_pos = LevelData.get_level(lid)["spawn"]
 	await _fade_to(Color(0, 0, 0, 1), 0.5)
 	menu.visible = false
 	hud.visible = true
 	hud.reset()
-	load_level("umbra", checkpoint_pos, true)
+	load_level(lid, checkpoint_pos, true)
 	_form_banner()
 	await _fade_to(Color(0, 0, 0, 0), 0.9)
 	transitioning = false
@@ -536,6 +569,7 @@ func _process(delta: float) -> void:
 	if state == "level" and not get_tree().paused:
 		play_time += delta
 		_track_rooms()
+
 	if cam != null and is_instance_valid(player):
 		cam.position = cam.position.lerp(_cam_target(), 1.0 - exp(-delta * 6.0))
 		# Correntes laterais de Umbra: a câmera gira para o "para baixo" da zona ficar embaixo na tela
@@ -776,7 +810,8 @@ func install_fragment(f: String, rec: Node) -> void:
 		save_now()
 		await get_tree().create_timer(4.0, false).timeout
 		if level != null and level.id == "lab":
-			show_victory()      # a luta final na Câmara Central chega na próxima versão
+			level.open_camara_rift(true)      # a fenda para a Câmara Central (fase final)
+			hud.say(["IRIS: \"A Máquina rasgou um caminho até a Câmara Central. Atravesse quando estiver pronto.\""])
 		return
 	elif f == "nivaria":
 		hud.show_banner("FRAGMENTO INSTALADO · 3/4", "A Máquina de Dobra quase completa")
@@ -828,6 +863,8 @@ func arrival_point(target: String) -> Vector2:
 
 
 func _form_banner() -> void:
+	if level != null and level.id == "camara":
+		return            # na Câmara Central a forma é escolhida no Seletor de Dobra (o HUD mostra a roda)
 	match player.form:
 		"lince":
 			hud.show_banner("NOVA FORMA: LINCE-VAGALUME", "Pulo duplo  ·  Salto de parede  ·  Garras  ·  Clarão")
@@ -860,6 +897,67 @@ func _form_banner() -> void:
 				"Bola de neve (clique esquerdo, mira)  ·  Chute giratório (clique direito)  ·  Pesado")
 		_:
 			hud.show_banner("FORMA HUMANA", "Estabilizador de Fase  ·  Arpão de Fase")
+
+
+# ---------------------------------------------------------------- Seletor de Dobra (Câmara Central)
+## Liberado depois que os quatro fragmentos entram na Máquina (events["seletor"]), só nas fases com "seletor".
+func seletor_ativo() -> bool:
+	return level != null and bool(level.data.get("seletor", false)) and events.has("seletor") \
+		and is_instance_valid(player) and not player.dead and not player.warping and not transitioning \
+		and not (level.camara != null and level.camara.seletor_travado)
+
+
+func _forma_passo(d: int) -> void:
+	var i := FORMAS.find(player.form)
+	trocar_forma(FORMAS[posmod(i + d, FORMAS.size())])
+
+
+## Troca instantânea de forma (roteiro 7.3): um Player novo assume o lugar do antigo com a mesma posição,
+## velocidade, Integridade, energia e invulnerabilidade. Inclusive no ar: a velocidade é preservada.
+func trocar_forma(nova: String, forcar := false) -> void:
+	if not forcar and (not seletor_ativo() or seletor_cd > 0.0 or player.controls_locked):
+		return
+	if nova == player.form or not FORMAS.has(nova):
+		return
+	var old: Player = player
+	var c := old.global_position + Vector2(0, -31)          # centro do corpo antigo
+	if old.spec != null:
+		c = old.spec.center()
+	var np := Player.new()
+	np.main = self
+	np.level = level
+	np.form = nova
+	var h: float = {"human": 62.0, "automato": 62.0, "lince": 34.0, "yeti": 76.0, "espectro": Espectro.H}[nova]
+	# os pés ficam embaixo do mesmo centro; trocando no chão, a forma nova continua apoiada no chão
+	np.position = c + Vector2(0, h / 2.0)
+	if old.is_on_floor() and (old.spec == null or old.spec.down == Vector2.DOWN):
+		np.position = old.global_position
+	level.entities.remove_child(old)
+	level.add_player(np)
+	np.hp = old.hp
+	np.max_hp = old.max_hp
+	np.energy = old.energy
+	np.velocity = old.velocity
+	np.facing = old.facing
+	np.inv = maxf(old.inv, 0.25)
+	np.last_safe = old.last_safe
+	np.air_dash = old.air_dash
+	np.aim = old.aim
+	np.use_mouse = old.use_mouse
+	player = np
+	if interact_target != null and is_instance_valid(interact_target):
+		hud.set_prompt(interact_target.prompt)
+	old.queue_free()
+	seletor_cd = SELETOR_CD
+	seletor_t = 0.0
+	var col: Color = FORMA_COR[nova]
+	AudioMgr.sfx("forma_" + nova, Vector2.INF, -2.0, 0.0)
+	Fx.ring(level.fx, c, Color(col, 0.9), 70, 0.3, 5)
+	Fx.burst(level.fx, c, Color(col, 0.8), 14, 240, 0.35, 0.05, 0)
+	if nova == "espectro":
+		np.spec.transform_t = 0.0
+	if level.camara != null:
+		level.camara.on_forma(nova)
 
 
 func gain_module(id: String) -> void:
@@ -952,6 +1050,18 @@ var phys_t := 0.0
 
 
 func _physics_process(delta: float) -> void:
+	if state == "level" and not get_tree().paused:
+		# Seletor de Dobra: lido no passo da física, como os outros comandos do jogador
+		seletor_cd = maxf(0.0, seletor_cd - delta)
+		seletor_t += delta
+		if seletor_ativo():
+			for i in FORMAS.size():
+				if Input.is_action_just_pressed("forma_%d" % (i + 1)):
+					trocar_forma(FORMAS[i])
+			if Input.is_action_just_pressed("forma_prox"):
+				_forma_passo(1)
+			elif Input.is_action_just_pressed("forma_ant"):
+				_forma_passo(-1)
 	if auto.is_empty():
 		return
 	phys_t += delta

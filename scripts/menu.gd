@@ -33,12 +33,15 @@ func refresh() -> void:
 		items.append({"id": "continue", "label": "Continuar"})
 	items.append({"id": "new", "label": "Novo jogo"})
 	items.append({"id": "preview_umbra", "label": "Prévia: Umbra"})
+	items.append({"id": "preview_camara", "label": "Prévia: Câmara Central"})
 	items.append({"id": "options", "label": "Opções"})
 	items.append({"id": "quit", "label": "Sair"})
 	list.set_items(items)
 	list.sel = 0
 	list.font_size = 26
-	list.spacing = 46.0 if items.size() <= 4 else 40.0
+	list.spacing = 46.0 if items.size() <= 4 else (40.0 if items.size() <= 5 else 34.0)
+	if items.size() > 5:
+		list.font_size = 23
 
 
 func handle(event: InputEvent) -> void:
@@ -64,6 +67,8 @@ func handle(event: InputEvent) -> void:
 					list.font_size = 24
 				"preview_umbra":
 					chosen.emit("preview_umbra")
+				"preview_camara":
+					chosen.emit("preview_camara")
 				"quit":
 					chosen.emit("quit")
 		"options":

@@ -38,6 +38,7 @@ var boss_cam := Vector2.INF       # centro fixo da câmera durante a luta (INF =
 var desert: Desert = null
 var nivaria: Nivaria = null
 var umbra: Umbra = null
+var camara: Camara = null
 
 
 func _ready() -> void:
@@ -52,7 +53,7 @@ func _build() -> void:
 	var theme: String = data["theme"]
 	var bounds: Rect2 = data["bounds"]
 	_build_sky(theme)
-	var own_art: bool = theme in ["deserto", "nivaria", "umbra"]      # fases que desenham o próprio cenário
+	var own_art: bool = theme in ["deserto", "nivaria", "umbra", "camara"]      # fases que desenham o próprio cenário
 	if theme == "verd":
 		_build_verd_bg(bounds)
 	elif not own_art:
@@ -276,6 +277,11 @@ func _build() -> void:
 		umbra.level = self
 		add_child(umbra)
 		return
+	if theme == "camara":
+		camara = Camara.new()    # Câmara Central (final): scripts/camara.gd, arte provisória
+		camara.level = self
+		add_child(camara)
+		return
 
 	var fg := FgLayer.new()
 	fg.theme = theme
@@ -290,6 +296,26 @@ func _build() -> void:
 	fg.z_index = 30
 	add_child(fg)
 	fg_layers.append(fg)
+
+
+## Laboratório com os quatro fragmentos: a fenda para a Câmara Central, ao lado do Receptáculo.
+var camara_rift: Rift = null
+
+
+func open_camara_rift(animated: bool) -> void:
+	if camara_rift != null:
+		return
+	camara_rift = Rift.new()
+	camara_rift.main = main
+	camara_rift.target = "camara"
+	camara_rift.label = "[E] Atravessar para a Câmara Central"
+	camara_rift.position = Vector2(5800, 690)
+	objects.add_child(camara_rift)
+	if animated:
+		camara_rift.open_anim()
+		main.add_shake(8.0)
+	else:
+		camara_rift.open_now()
 
 
 ## Fenda de retorno ao Hélix, aberta pela energia do fragmento (D02 passo 2).
@@ -516,6 +542,9 @@ func _build_sky(theme: String) -> void:
 	elif theme == "nivaria":
 		g.set_color(0, Color("0B0F1E"))
 		g.set_color(1, Color("1B2943"))
+	elif theme == "camara":
+		g.set_color(0, Color("05040c"))
+		g.set_color(1, Color("161226"))
 	else:
 		g.set_color(0, Color("020a0e"))
 		g.set_color(1, Color("10383a"))
@@ -627,6 +656,8 @@ func preparar() -> void:
 func _ready_cena() -> void:
 	if door != null and _door_ready():
 		door.open(true)
+	if id == "lab" and main.installed.has("umbra"):
+		open_camara_rift(false)
 	if data.has("return_rift") and main.frags.has(id):
 		open_return_rift(false)
 		# na montagem pelo código, a fenda entrava antes dos itens e dos objetos que vêm depois deles

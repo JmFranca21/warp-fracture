@@ -19,6 +19,8 @@ static func get_level(id: String) -> Dictionary:
 		return Nivaria.layout()
 	if id == "umbra":
 		return Umbra.layout()
+	if id == "camara":
+		return Camara.layout()
 	var path := scene_path(id)
 	if path == "":
 		path = CENAS["lab"]

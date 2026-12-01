@@ -1,0 +1,992 @@
+class_name Camara
+extends Node2D
+## Câmara Central, a fase final (roteiro, seção 7): o Hélix tomado pelas fraturas, a instalação dos quatro fragmentos,
+## o Seletor de Dobra, a luta contra o Eco em três atos e a Inversão. Montada pelo código, com arte provisória até os
+## lotes EC e CC chegarem.
+##   corredor → instalação (4 soquetes; cada um soma um instrumento) → Ato I (Espelho) → Ato II (Quatro Mundos)
+##   → Ato III (Colapso: o Poço da Máquina, com o vazio subindo) → golpe final humano → a Inversão (CcFinal).
+## Cada ato é um ponto de retorno: os eventos "eco_ato1/2/3" guardam o que já foi vencido.
+
+const CX := 2560.0                                   # centro da arena
+const ARENA := Rect2(1760, -900, 1600, 900)
+const ANEL := Vector2(CX, -480)                      # Máquina de Dobra: anel vertical de ~700 px
+const ANEL_R := 320.0
+const ECO_TOPO := Vector2(2230, -4070)
+const ECO_CAIDO := Vector2(2330, -4070)
+const POCO_INICIO := Vector2(2560, -960)
+const ORDEM := ["verdamia", "deserto", "nivaria", "umbra"]
+const COR := {"verdamia": Color("b6ff5a"), "deserto": Color("ffb347"), "nivaria": Color("ff8fd0"), "umbra": Color("9d6bff")}
+const NOME := {"verdamia": "VERDÂMIA", "deserto": "FERRUMGRADO", "nivaria": "NIVÁRIA", "umbra": "UMBRA"}
+const STEMS := {"base": "final_base", "verdamia": "final_verd", "deserto": "final_def", "nivaria": "final_niv", "umbra": "final_umb"}
+const DOBRA_T := 14.0
+const DOBRA_RAPIDA := 11.0
+const TRANSICAO := 0.8
+const VAZIO_VEL := 90.0
+# Poço da Máquina (Ato III): começo de cada trecho, de baixo para cima, e a forma que ele pede
+const SECOES := [[Vector2(2560, -960), "verdamia", "Lince: salto na parede entre os cogumelos"],
+	[Vector2(2870, -1760), "deserto", "Autômato: o ímã puxa de um trilho ao outro (F)"],
+	[Vector2(2870, -2480), "nivaria", "Yeti: pesado, não cai com as bolas de neve; ganchos de gelo (F)"],
+	[Vector2(2800, -3200), "umbra", "Espectro: inverta para cair para cima (K)"]]
+
+var level: Level
+var main
+var t := 0.0
+var fase := "corredor"
+var soquetes: Array = []
+var eco: EcoFinal
+var stems := {}
+var stem_vol := {}
+var portao: StaticBody2D = null
+var alavanca: CcAlavanca = null
+var anel_k := 0.0            # máquina ligada (0–1)
+var rasgo_k := 0.0           # rasgo no centro do anel
+var pisca := 0.0             # soquetes piscando (fim do Ato I)
+# Ato II
+var dobra_i := 0
+var dobra_t := 0.0
+var trans_t := 0.0
+var voltas := 0
+var duplas := false
+var costura := CX
+var spore_t := 0.0
+var gelo_t := 0.0
+var prensa_t := 0.0
+var escuro: CanvasModulate
+var escuro_on := false
+var frente: Node2D           # o vazio do Ato III, desenhado na frente dos personagens
+var luzes: Array = []        # PointLight2D das Lâmpadas e do Farol (dobra de Umbra)
+var luz_jog: PointLight2D
+var farol: PointLight2D
+var eclipse_c := Vector2.INF
+var eclipse_t := 0.0
+# Ato III
+var vazio_y := INF
+var secao := 0
+var seletor_travado := false
+var final_n := 0
+var _avisou := {}
+
+
+# ------------------------------------------------------------------ layout
+static func layout() -> Dictionary:
+	var solids := [
+		Rect2(-300, 0, 3780, 300),          # chão do corredor e da arena
+		Rect2(-300, -440, 2000, 60),        # teto do corredor
+		Rect2(1700, -960, 60, 800),         # parede esquerda da arena (a entrada fica em y −160 a 0)
+		Rect2(1700, -960, 1780, 60),        # teto da arena (é o chão do Poço)
+		Rect2(3360, -960, 120, 960),        # parede direita
+		Rect2(1990, -300, 260, 24),         # plataformas suspensas
+		Rect2(2870, -300, 260, 24),
+		Rect2(1760, -560, 140, 20),         # poleiros (o Eco-Lince pousa neles; o Lince alcança)
+		Rect2(3220, -560, 140, 20),
+		# Poço da Máquina (Ato III): 900 × 3.600, quatro trechos
+		Rect2(2050, -4600, 60, 3640),       # paredes
+		Rect2(3010, -4600, 60, 3640),
+		Rect2(2110, -1760, 364, 800),       # Verdâmia: chaminé de cogumelos (172 px: o Lince sobe saltando de parede em parede)
+		Rect2(2646, -1760, 364, 800),
+		Rect2(2600, -3490, 300, 30),        # Umbra: lajes soltas (290 px entre elas: só invertendo)
+		Rect2(2250, -3780, 300, 30),
+		Rect2(2110, -4070, 600, 40),        # topo: a máquina e a alavanca
+		Rect2(2050, -4600, 1020, 60),       # teto do Poço
+	]
+	# beirais de mão única (o puxão do gancho atravessa por baixo e o corpo pousa em cima)
+	var beirais := [
+		Rect2(2400, -1940, 180, 20),        # Ferrumgrado: beirais sob os trilhos magnéticos
+		Rect2(2740, -2120, 180, 20),
+		Rect2(2400, -2300, 180, 20),
+		Rect2(2740, -2480, 270, 20),
+		Rect2(2370, -2660, 230, 20),        # Nivária: beirais de gelo (mais largos: o Yeti chega com embalo)
+		Rect2(2720, -2840, 230, 20),
+		Rect2(2370, -3020, 230, 20),
+		Rect2(2600, -3200, 410, 24),
+	]
+	var hooks := []
+	for h in [Vector2(2490, -2030), Vector2(2830, -2210), Vector2(2490, -2390), Vector2(2830, -2570),
+			Vector2(2490, -2750), Vector2(2830, -2930), Vector2(2490, -3110), Vector2(2820, -3290)]:
+		hooks.append([h])
+	return {
+		"theme": "camara", "form": "human", "name": "CÂMARA CENTRAL", "sub": "O Hélix fraturado",
+		"bounds": Rect2(-300, -4700, 3780, 5000), "kill_y": 600.0,
+		"spawn": Vector2(150, 0), "arrival_rift": Vector2(60, 0), "seletor": true,
+		"solids": solids, "hazards": [], "hooks": hooks, "enemies": [], "terminals": [], "checkpoints": [],
+		"benches": [Vector2(760, 0)],
+		"signs": [
+			[Vector2(420, 0), "O corredor da fuga do Eco, tomado pelas fraturas.\nA Câmara Central fica no fim."],
+			[Vector2(1500, 0), "A Máquina de Dobra: quatro soquetes,\num para cada fragmento."],
+		],
+		"pickups": [["registro", Vector2(1180, -20), "log_17"]],
+		"rooms": [["corredor", Rect2(-300, -440, 2000, 740), "Hélix fraturado"], ["camara", Rect2(1700, -960, 1780, 1260), "Câmara Central"],
+			["poco", Rect2(2050, -4600, 1020, 3640), "Poço da Máquina"]],
+		"camara": {
+			"beirais": beirais,
+			"soquetes": [Vector2(2330, 0), Vector2(2790, 0), Vector2(2120, -300), Vector2(3000, -300)],
+			"alavanca": Vector2(2170, -4070),
+			"lampadas": [Vector2(2120, -420), Vector2(3000, -420)],
+		},
+	}
+
+
+# ------------------------------------------------------------------ montagem
+func _ready() -> void:
+	main = level.main
+	z_index = -8
+	var d: Dictionary = level.data["camara"]
+	for i in d["soquetes"].size():
+		var s := CcSoquete.new()
+		s.main = main
+		s.camara = self
+		s.idx = i
+		s.theme = "camara"
+		s.position = d["soquetes"][i]
+		level.objects.add_child(s)
+		soquetes.append(s)
+	for i in 4:
+		if main.events.has("cc_soq_%d" % i):
+			soquetes[i].encaixar(String(main.events["cc_soq_%d" % i]), false)
+	for r: Rect2 in d["beirais"]:
+		var sb := StaticBody2D.new()
+		sb.collision_layer = Player.ONEWAY_LAYER
+		sb.collision_mask = 0
+		var cs := CollisionShape2D.new()
+		var rs := RectangleShape2D.new()
+		rs.size = r.size
+		cs.shape = rs
+		cs.position = r.get_center()
+		cs.one_way_collision = true
+		cs.one_way_collision_margin = 8.0
+		sb.add_child(cs)
+		level.add_child(sb)
+	_stems()
+	escuro = CanvasModulate.new()
+	escuro.color = Color.WHITE
+	add_child(escuro)
+	var tex := _luz_tex()
+	for c in d["lampadas"]:
+		var l := PointLight2D.new()
+		l.texture = tex
+		l.texture_scale = 1.6
+		l.energy = 1.3
+		l.color = Color(1.0, 0.92, 0.7)
+		l.position = c
+		l.enabled = false
+		add_child(l)
+		luzes.append(l)
+	farol = PointLight2D.new()
+	farol.texture = _cone_tex()
+	farol.energy = 1.1
+	farol.color = Color(1.0, 0.9, 0.65)
+	farol.position = Vector2(CX, -880)
+	farol.offset = Vector2(0, 256)
+	farol.enabled = false
+	add_child(farol)
+	luz_jog = PointLight2D.new()
+	luz_jog.texture = tex
+	luz_jog.texture_scale = 0.8
+	luz_jog.energy = 0.7
+	luz_jog.color = Color(0.5, 0.9, 1.0)
+	luz_jog.enabled = false
+	add_child(luz_jog)
+	frente = Node2D.new()
+	frente.z_index = 30
+	frente.z_as_relative = false
+	frente.draw.connect(_draw_vazio)
+	add_child(frente)
+	eco = EcoFinal.new()
+	eco.level = level
+	eco.main = main
+	eco.camara = self
+	eco.visible = false
+	eco.position = ANEL
+	level.entities.add_child.call_deferred(eco)
+	if main.events.has("jogo_completo"):
+		fase = "fim"
+		anel_k = 1.0
+		return
+	if main.events.has("cc_instalado"):
+		anel_k = 1.0
+		rasgo_k = 1.0
+		_fecha_portao()
+		_retoma.call_deferred()
+	queue_redraw()
+
+
+## Volta ao ato em que o jogador estava (morte ou save no meio da luta).
+func _retoma() -> void:
+	await get_tree().create_timer(0.8, false).timeout
+	if not main.events.has("eco_ato1"):
+		_ato(1)
+	elif not main.events.has("eco_ato2"):
+		_ato(2)
+	elif not main.events.has("eco_ato3"):
+		_ato(3)
+	else:
+		_ato(3)
+		_golpe_final_pronto()
+
+
+func _stems() -> void:
+	for k in STEMS:
+		var ap := AudioStreamPlayer.new()
+		ap.bus = "Musica"
+		var path := AudioMgr.MUS_DIR + String(STEMS[k]) + ".ogg"
+		if not ResourceLoader.exists(path):
+			continue
+		var st: AudioStream = load(path)
+		if st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = true
+		ap.stream = st
+		ap.volume_db = -80.0
+		add_child(ap)
+		stems[k] = ap
+		stem_vol[k] = -80.0
+	for k in stems:
+		stems[k].play()
+
+
+## Volume de cada camada do tema (dB), conforme a fase.
+func _mix() -> Dictionary:
+	var v := {"base": -6.0}
+	for u in ORDEM:
+		v[u] = -80.0
+	match fase:
+		"corredor", "instalacao":
+			for s in soquetes:
+				if s.universo != "":
+					v[s.universo] = -3.0
+			v["base"] = -10.0 if _instalados() == 0 else -5.0
+		"ato1":
+			v["base"] = -2.0
+			for u in ORDEM:
+				v[u] = -8.0
+		"ato2":
+			v["base"] = -2.0
+			for u in ORDEM:
+				v[u] = -20.0
+			var a: String = dobra_em(CX - 1.0) if not duplas else String(ORDEM[dobra_i])
+			if a != "":
+				v[a] = 0.0
+			if duplas:
+				v[ORDEM[(dobra_i + 1) % 4]] = -2.0
+		"ato3", "golpe":
+			v["base"] = 0.0
+			for u in ORDEM:
+				v[u] = -2.0
+		"inversao", "fim":
+			v["base"] = -80.0
+		"creditos":
+			v["base"] = 0.0
+			for u in ORDEM:
+				v[u] = -1.0
+	return v
+
+
+func _instalados() -> int:
+	var n := 0
+	for s in soquetes:
+		if s.universo != "":
+			n += 1
+	return n
+
+
+## Ponto do anel ligado ao soquete i (o feixe sai do soquete até ele).
+func anel_ponto(i: int) -> Vector2:
+	var ang: float = [PI * 0.72, PI * 0.28, PI * 0.98, PI * 0.02][i]
+	return ANEL + Vector2(cos(ang), sin(ang)) * ANEL_R
+
+
+func _luz_tex() -> Texture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 256
+	gt.height = 256
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(0.5, 0.0)
+	return gt
+
+
+## Cone do Farol (512 × 512, a ponta em cima no centro): imagem gerada uma vez.
+func _cone_tex() -> Texture2D:
+	var img := Image.create(256, 512, false, Image.FORMAT_RGBA8)
+	for y in 512:
+		for x in 256:
+			var dx := absf(x - 128.0)
+			var w := 6.0 + y * 0.22
+			var a := clampf(1.0 - dx / w, 0.0, 1.0) * clampf(1.0 - y / 512.0, 0.0, 1.0) * 1.4
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
+
+
+# ------------------------------------------------------------------ instalação
+func instalar(s: CcSoquete) -> void:
+	if fase not in ["corredor", "instalacao"]:
+		return
+	var u: String = ORDEM[_instalados()]
+	s.encaixar(u, true)
+	main.events["cc_soq_%d" % s.idx] = u
+	AudioMgr.sfx("modulo", Vector2.INF, 0.0, 0.0)
+	AudioMgr.sfx("forma_" + ENCAIXE_FORMA[u], Vector2.INF, -4.0, 0.0)
+	main.add_shake(6.0)
+	Fx.ring(level.fx, s.global_position + Vector2(0, -62), COR[u], 90, 0.5, 5)
+	main.hud.show_banner("%s · %d/4" % [NOME[u], _instalados()], ["Flautas de Verdâmia", "Percussão de Ferrumgrado",
+		"Sinos de vidro de Nivária", "O coral de Umbra"][ORDEM.find(u)])
+	if _instalados() == 4:
+		_maquina_liga()
+
+
+const ENCAIXE_FORMA := {"verdamia": "lince", "deserto": "automato", "nivaria": "yeti", "umbra": "espectro"}
+
+
+## Quarto fragmento: a máquina liga, o anel abre um rasgo e o Eco sai dele (C7).
+func _maquina_liga() -> void:
+	main.events["cc_instalado"] = true
+	var p: Player = main.player
+	p.controls_locked = true
+	p.velocity = Vector2.ZERO
+	await get_tree().create_timer(1.2, false).timeout
+	AudioMgr.sfx("portal_abre", Vector2.INF, 0.0, 0.0)
+	main.add_shake(10.0)
+	var tw := create_tween()
+	tw.tween_property(self, "anel_k", 1.0, 1.6)
+	tw.tween_property(self, "rasgo_k", 1.0, 1.2)
+	await tw.finished
+	AudioMgr.sfx("eco_dobra", Vector2.INF, 0.0, 0.0)
+	eco.visible = true
+	eco.global_position = ANEL + Vector2(0, 20)
+	var tw2 := create_tween()
+	tw2.tween_property(eco, "global_position", Vector2(CX + 300.0, 0.0), 1.4).set_trans(Tween.TRANS_SINE)
+	main.hud.say(["ECO: \"Eu tenho a sua mente. Só me falta o resto.\""])
+	await get_tree().create_timer(2.4, false).timeout
+	_fecha_portao()
+	main.events["seletor"] = true
+	main.hud.show_banner("SELETOR DE DOBRA", "1–5, roda do mouse ou LT/RT: troca de forma na hora  ·  a energia é a mesma")
+	if is_instance_valid(main.player):
+		main.player.controls_locked = false
+	_ato(1)
+
+
+func _fecha_portao() -> void:
+	if portao != null:
+		return
+	portao = StaticBody2D.new()
+	portao.collision_layer = 1
+	var cs := CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = Vector2(60, 160)
+	cs.shape = r
+	cs.position = Vector2(1730, -80)
+	portao.add_child(cs)
+	level.add_child(portao)
+
+
+# ------------------------------------------------------------------ atos
+func _ato(n: int) -> void:
+	fase = "ato%d" % n
+	eco.visible = true
+	main.checkpoint_level = level.id
+	main.checkpoint_pos = Vector2(2200, -10) if n < 3 else POCO_INICIO + Vector2(0, -10)
+	main.save_now()
+	level.boss = eco
+	level.boss_active = true
+	eco.comecar_ato(n)
+	match n:
+		1:
+			level.boss_cam = Vector2(CX, -450)
+			eco.global_position = Vector2(CX + 300.0, 0.0)
+			main.hud.show_title("O ECO", "Ato I: Espelho")
+			if not _avisou.has("ciclo"):
+				_avisou["ciclo"] = true
+				main.hud.say(["IRIS: \"Ele copia o que você faz, um instante depois. Inclusive a forma.\"",
+					"IRIS: \"Troque para a forma que vence a dele antes que ele te alcance.\""])
+		2:
+			level.boss_cam = Vector2(CX, -450)
+			dobra_i = 0
+			dobra_t = DOBRA_T
+			trans_t = TRANSICAO
+			voltas = 0
+			duplas = false
+			main.hud.show_title("O ECO", "Ato II: Quatro Mundos")
+			main.hud.say(["ECO: \"Todos esses mundos. Você quebrou cada um deles.\""])
+			AudioMgr.sfx("eco_dobra", Vector2.INF, 0.0, 0.0)
+		3:
+			_poco()
+
+
+func fim_ato(n: int) -> void:
+	main.events["eco_ato%d" % n] = true
+	level.boss_active = false
+	match n:
+		1:
+			pisca = 2.0
+			main.hud.say(["IRIS: \"A máquina está perdendo o controle! Os soquetes...\""])
+			await get_tree().create_timer(2.2, false).timeout
+			if fase == "ato1":
+				_ato(2)
+		2:
+			_luzes(false)
+			main.hud.say(["IRIS: \"A Máquina está se abrindo para cima. Daymon, o chão!\""])
+			main.add_shake(14.0)
+			AudioMgr.sfx("desaba", Vector2.INF, 0.0, 0.0)
+			await get_tree().create_timer(1.4, false).timeout
+			if fase == "ato2":
+				_ato(3)
+		3:
+			fase = "fim_luta"
+			main.save_now()
+			_golpe_final_pronto()
+
+
+## Ato III: o chão da arena se desfaz; Daymon sobe pelo Poço com o vazio subindo atrás.
+func _poco() -> void:
+	fase = "ato3"
+	main.transitioning = true
+	await main._fade_to(Color(0.9, 0.85, 1.0, 1.0), 0.5)
+	var p: Player = main.player
+	if is_instance_valid(p):
+		if p.spec != null:
+			p.spec.reset_gravity()
+		p.global_position = POCO_INICIO
+		p.velocity = Vector2.ZERO
+	level.boss_cam = Vector2.INF
+	eco.global_position = ECO_TOPO
+	eco.comecar_ato(3)
+	eco.visible = true
+	level.boss_active = true
+	secao = 0
+	vazio_y = POCO_INICIO.y + 420.0
+	_luzes(false)
+	main.cam.position = main._cam_target()
+	main.cam.reset_smoothing()
+	await main._fade_to(Color(0.9, 0.85, 1.0, 0.0), 0.7)
+	main.transitioning = false
+	main.hud.show_title("O ECO", "Ato III: Colapso")
+	main.hud.say(["IRIS: \"Suba! O vazio está engolindo a Câmara.\"", "IRIS: \"Cada trecho do Poço é um mundo. Use a forma de cada um.\""])
+	_aviso_secao(0)
+
+
+func _aviso_secao(i: int) -> void:
+	var s: Array = SECOES[i]
+	main.hud.notice("%s  ·  %s" % [NOME[s[1]], s[2]])
+
+
+## Topo do Poço: o Eco cai sobre a máquina, o Seletor volta para a forma humana e a máquina carrega a energia.
+func _chegou_topo() -> void:
+	fase = "golpe"
+	vazio_y = INF
+	eco.cair()
+	seletor_travado = false
+	main.trocar_forma("human", true)
+	seletor_travado = true
+	main.checkpoint_pos = Vector2(2600, -4080)
+	main.save_now()
+	main.hud.say(["IRIS: \"O núcleo dele está exposto. O Estabilizador aguenta as quatro cores...\"",
+		"IRIS: \"Tiro carregado, Daymon. A máquina te dá a energia.\""])
+	main.hud.show_tip("Tiro carregado: K ou clique direito  ·  a máquina recarrega a energia")
+
+
+## Cada tiro carregado no núcleo ganha a cor de um universo.
+func tiro_final(n: int) -> void:
+	final_n = n
+	var u: String = ORDEM[(n - 1) % 4]
+	Fx.ring(level.fx, eco.center(), COR[u], 120, 0.5, 6)
+	AudioMgr.sfx("forma_" + ENCAIXE_FORMA[u], Vector2.INF, -3.0, 0.0)
+
+
+func _golpe_final_pronto() -> void:
+	fase = "fim_luta"
+	vazio_y = INF
+	seletor_travado = true
+	main.hud.hide_tip()
+	if eco.estado != "fim":
+		eco.global_position = ECO_CAIDO
+		eco.estado = "fim"
+		eco.ato = 3
+		eco.visible = true
+	level.boss_active = false
+	if alavanca == null:
+		alavanca = CcAlavanca.new()
+		alavanca.main = main
+		alavanca.camara = self
+		alavanca.theme = "camara"
+		alavanca.position = level.data["camara"]["alavanca"]
+		level.objects.add_child(alavanca)
+	main.hud.say(["IRIS: \"A alavanca de inversão. Daymon... agora.\""])
+
+
+## A alavanca: começa a Inversão (cena interativa, sem derrota).
+func inversao() -> void:
+	fase = "inversao"
+	var p: Player = main.player
+	p.controls_locked = true
+	p.velocity = Vector2.ZERO
+	main.hud.hide_tip()
+	var f := CcFinal.new()
+	f.main = main
+	f.camara = self
+	main.hud.get_parent().get_parent().add_child(f)
+
+
+# ------------------------------------------------------------------ Ato II: dobras
+## Universo da arena no ponto x ("" durante a transição ou fora do Ato II).
+func dobra_em(x: float) -> String:
+	if fase != "ato2" or trans_t > 0.0:
+		return ""
+	if duplas:
+		return ORDEM[dobra_i] if x < costura else ORDEM[(dobra_i + 1) % 4]
+	return ORDEM[dobra_i]
+
+
+func _ato2(dt: float, p: Player) -> void:
+	trans_t = maxf(0.0, trans_t - dt)
+	dobra_t -= dt
+	if not duplas and eco.hp <= int(eco.max_hp * 0.3):
+		duplas = true
+		main.hud.notice("DOBRAS DUPLAS  ·  troque de forma ao cruzar a costura")
+	if duplas:
+		costura = CX + 520.0 * sin(t * 0.45)
+	if dobra_t <= 0.0:
+		dobra_i = (dobra_i + 1) % 4
+		if dobra_i == 0:
+			voltas += 1
+		dobra_t = DOBRA_RAPIDA if voltas > 0 else DOBRA_T
+		trans_t = TRANSICAO
+		AudioMgr.sfx("eco_dobra", Vector2.INF, -2.0, 0.0)
+		main.add_shake(6.0)
+	if trans_t > 0.0:
+		_luzes(false)
+		return
+	var u_p := dobra_em(p.global_position.x)
+	_luzes(ORDEM[dobra_i] == "umbra" and not duplas)
+	# esporos de Verdâmia: caem em arco
+	spore_t -= dt
+	if spore_t <= 0.0:
+		spore_t = 1.3
+		for u in _ativos():
+			if u == "verdamia":
+				var x := _x_em("verdamia")
+				var eb := EnemyBullet.new()
+				eb.position = Vector2(x, -870)
+				eb.vel = Vector2(randf_range(-90, 90), 60)
+				eb.grav = 380.0
+				eb.delay = 0.6
+				eb.radius = 9.0
+				eb.sprite = "esporo_verde"
+				eb.color = COR["verdamia"]
+				eb.life = 4.0
+				level.add_fx(eb)
+			elif u == "nivaria":
+				var x2 := _x_em("nivaria")
+				var st := EnemyBullet.new()
+				st.position = Vector2(x2, -880)
+				st.vel = Vector2.ZERO
+				st.grav = 1500.0
+				st.delay = 0.75
+				st.radius = 10.0
+				st.color = Color(0.8, 0.9, 1.0)
+				st.life = 2.0
+				level.add_fx(st)
+	# prensa no fim da esteira (Ferrumgrado)
+	prensa_t -= dt
+	if prensa_t <= 0.0 and dobra_em(3300.0) == "deserto":
+		prensa_t = 3.2
+		var g := CcGolpe.new()
+		g.tipo = "prensa"
+		g.rect = Rect2(3230, -900, 130, 900)
+		g.aviso = 0.7
+		g.dura = 0.5
+		g.cor = COR["deserto"]
+		level.add_fx(g)
+	# esteira (empurra para a prensa) e gelo (escorrega): o Autômato não é empurrado; o Yeti não escorrega
+	if p.is_on_floor() and p.global_position.y > -6.0:
+		if u_p == "deserto" and p.form != "automato" and p.dash_t <= 0.0 and p.hook == null:
+			p.position.x += 150.0 * dt
+	p.accel_ground = 650.0 if (u_p == "nivaria" and p.form != "yeti") else (1700.0 if p.form == "yeti" else 4200.0)
+
+
+func _ativos() -> Array:
+	return [ORDEM[dobra_i], ORDEM[(dobra_i + 1) % 4]] if duplas else [ORDEM[dobra_i]]
+
+
+## Um x aleatório dentro da metade da arena que é o universo u.
+func _x_em(u: String) -> float:
+	var a := ARENA.position.x + 40.0
+	var b := ARENA.end.x - 40.0
+	if duplas:
+		if u == ORDEM[dobra_i]:
+			b = maxf(a + 40.0, costura - 20.0)
+		else:
+			a = minf(b - 40.0, costura + 20.0)
+	return randf_range(a, b)
+
+
+func raizes(da_esquerda: bool) -> void:
+	for i in 14:
+		var x := ARENA.position.x + 20.0 + i * 112.0
+		if not da_esquerda:
+			x = ARENA.end.x - 132.0 - i * 112.0
+		var g := CcGolpe.new()
+		g.tipo = "raiz"
+		g.rect = Rect2(x, -120, 112, 120)
+		g.aviso = 0.5 + i * 0.09
+		g.dura = 0.4
+		g.cor = COR["verdamia"]
+		level.add_fx(g)
+	AudioMgr.sfx("raiz", Vector2.INF, -4.0, 0.0)
+
+
+func esporos(c: Vector2) -> void:
+	for i in 6:
+		var eb := EnemyBullet.new()
+		eb.position = c + Vector2(0, -20)
+		var a := -PI * (0.15 + 0.7 * i / 5.0)
+		eb.vel = Vector2(cos(a), sin(a)) * 420.0
+		eb.grav = 700.0
+		eb.radius = 8.0
+		eb.sprite = "esporo_verde"
+		eb.color = COR["verdamia"]
+		eb.life = 2.5
+		level.add_fx(eb)
+
+
+func martelo(x: float) -> void:
+	x = clampf(x, ARENA.position.x + 70.0, ARENA.end.x - 70.0)
+	var g := CcGolpe.new()
+	g.tipo = "martelo"
+	g.rect = Rect2(x - 65.0, -900, 130, 900)
+	g.aviso = 0.65
+	g.dura = 0.35
+	g.cor = COR["deserto"]
+	level.add_fx(g)
+	AudioMgr.sfx("martelo_carga", Vector2(x, -400), -4.0, 0.0)
+
+
+func estacas(da_esquerda: bool, px: float) -> void:
+	for i in 6:
+		var x := px - 300.0 + i * 120.0 if da_esquerda else px + 300.0 - i * 120.0
+		x = clampf(x, ARENA.position.x + 10.0, ARENA.end.x - 110.0)
+		var g := CcGolpe.new()
+		g.tipo = "estaca"
+		g.rect = Rect2(x, -150, 100, 150)
+		g.aviso = 0.45 + i * 0.16
+		g.dura = 0.45
+		g.cor = COR["nivaria"].lerp(Color.WHITE, 0.5)
+		level.add_fx(g)
+
+
+## Ato III: o Eco joga um destroço no jogador (sombra de aviso no chão).
+func destroco(p: Player) -> void:
+	var eb := EnemyBullet.new()
+	eb.position = Vector2(p.global_position.x + p.velocity.x * 0.3, p.global_position.y - 520.0)
+	eb.vel = Vector2.ZERO
+	eb.grav = 1400.0
+	eb.delay = 0.7
+	eb.radius = 15.0
+	eb.color = EcoFinal.MAGENTA
+	eb.life = 3.0
+	level.add_fx(eb)
+	Fx.ring(level.fx, Vector2(eb.position.x, p.global_position.y), Color(EcoFinal.MAGENTA, 0.6), 34, 0.9, 3)
+
+
+# ------------------------------------------------------------------ luz (dobra de Umbra)
+func _luzes(on: bool) -> void:
+	escuro_on = on
+	for l in luzes:
+		l.enabled = on
+	farol.enabled = on
+	luz_jog.enabled = on
+
+
+## O ponto está numa luz (Lâmpadas, Farol, Eclipse não conta)?
+func na_luz(pt: Vector2) -> bool:
+	if not farol.enabled and not (duplas and fase == "ato2"):
+		return true
+	for l in luzes:
+		if pt.distance_to(l.position) < 200.0:
+			return true
+	var d := pt - farol.position
+	var ang := Vector2.DOWN.rotated(farol.rotation)
+	return d.length() < 950.0 and d.normalized().dot(ang) > cos(deg_to_rad(9.0))
+
+
+## O Espectro pergunta a "umbra" da fase pelas Correntes e pelo Eclipse: na Câmara não há Correntes.
+func corrente_at(_pt: Vector2) -> Vector2:
+	return Vector2.DOWN
+
+
+func eclipse(c: Vector2) -> void:
+	eclipse_c = c
+	eclipse_t = 4.0
+	AudioMgr.sfx("eclipse", Vector2.INF, -2.0, 0.0)
+	Fx.ring(level.fx, c, Color(UmArt.VAZIO[2], 0.9), 360, 0.45, 8)
+	eco.eclipse_perto(c)
+
+
+func on_forma(_f: String) -> void:
+	pass
+
+
+# ------------------------------------------------------------------ ciclo
+func _physics_process(dt: float) -> void:
+	t += dt
+	pisca = maxf(0.0, pisca - dt)
+	eclipse_t = maxf(0.0, eclipse_t - dt)
+	var p: Player = level.player
+	if p == null or not is_instance_valid(p) or p.dead:
+		return
+	if p.form == "human" and p.energy < 99.0 and fase in ["golpe", "fim_luta"]:
+		p.energy = minf(99.0, p.energy + 40.0 * dt)          # a máquina recarrega o Estabilizador
+	match fase:
+		"corredor":
+			if p.global_position.x > ARENA.position.x + 30.0 and p.global_position.y > -920.0:
+				fase = "instalacao"
+				level.boss_cam = Vector2(CX, -450)
+				main.hud.say(["IRIS: \"A Câmara Central. Quatro soquetes, quatro fragmentos.\"",
+					"IRIS: \"O sinal do Eco está dentro da máquina, Daymon. Quando ela ligar, ele sai.\""])
+		"instalacao":
+			if p.global_position.x < ARENA.position.x - 40.0:
+				fase = "corredor"
+				level.boss_cam = Vector2.INF
+		"ato2":
+			_ato2(dt, p)
+		"ato3":
+			_ato3(dt, p)
+	luz_jog.position = p.spec.center() if p.spec != null else p.global_position + Vector2(0, -30)
+	if farol.enabled:
+		farol.rotation = sin(t * 0.7) * 0.75
+
+
+func _ato3(dt: float, p: Player) -> void:
+	var y := p.global_position.y
+	var s := 0
+	for i in SECOES.size():
+		if y <= SECOES[i][0].y + 6.0:
+			s = i
+	if s > secao:
+		secao = s
+		_aviso_secao(s)
+	# o vazio sobe 90 px/s; perto do jogador, mais devagar (não pune quem está aprendendo)
+	var gap := vazio_y - y
+	var v := VAZIO_VEL if gap > 260.0 else VAZIO_VEL * 0.45
+	vazio_y -= v * dt
+	if y > vazio_y - 8.0 and not main.transitioning:
+		var volta: Vector2 = SECOES[secao][0]
+		p.hurt(p.global_position, 1)
+		if p.hp > 0:
+			vazio_y = volta.y + 420.0
+			p.last_safe = volta
+			if p.spec != null:
+				p.spec.reset_gravity()
+			main.hazard_respawn(volta)
+	if y <= -4060.0 and p.global_position.x < 2700.0 and p.is_on_floor() and (p.spec == null or p.spec.gs > 0.0):
+		_chegou_topo()
+
+
+func _process(dt: float) -> void:
+	# câmera: aberta na arena, normal no corredor e no Poço
+	if main.cam != null:
+		var z := 1.1
+		if level.boss_cam != Vector2.INF:
+			z = 0.8
+		elif fase in ["ato3", "golpe", "fim_luta", "inversao"]:
+			z = 0.95
+		main.cam.zoom = main.cam.zoom.lerp(Vector2(z, z), 1.0 - exp(-dt * 3.0))
+	escuro.color = escuro.color.lerp(Color(0.16, 0.12, 0.26) if escuro_on else Color.WHITE, 1.0 - exp(-dt * 4.0))
+	if frente != null:
+		frente.queue_redraw()
+	var mix := _mix()
+	for k in stems:
+		stem_vol[k] = move_toward(stem_vol[k], mix.get(k, -80.0), dt * 30.0)
+		stems[k].volume_db = stem_vol[k]
+	queue_redraw()
+
+
+func parar_musica() -> void:
+	for k in stems:
+		stems[k].stop()
+
+
+# ------------------------------------------------------------------ desenho (provisório até CC50–CC55)
+func _draw() -> void:
+	_draw_corredor()
+	_draw_arena()
+	_draw_poco()
+	for r: Rect2 in level.data["solids"]:
+		_bloco(r)
+	for r: Rect2 in level.data["camara"]["beirais"]:
+		var c2: Color = COR["deserto"] if r.position.y > -2560.0 else COR["nivaria"].lerp(Color.WHITE, 0.5)
+		draw_rect(r, Color("1e2233"))
+		draw_line(r.position, Vector2(r.end.x, r.position.y), c2, 3.0)
+	if portao != null:
+		var a := 0.55 + 0.2 * sin(t * 6.0)
+		draw_rect(Rect2(1700, -160, 60, 160), Color(EcoFinal.MAGENTA, 0.25 * a))
+		for i in 6:
+			var y := -160.0 + i * 28.0 + fmod(t * 40.0, 28.0)
+			draw_line(Vector2(1704, y), Vector2(1756, y), Color(EcoFinal.MAGENTA, a), 2.0)
+
+
+func _bloco(r: Rect2) -> void:
+	var poco := r.position.y < -960.0
+	var base := Color("141c28") if not poco else Color("161427")
+	draw_rect(r, base)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, minf(8.0, r.size.y))), Color("2c3e55") if not poco else Color("2c2650"))
+	var borda := Color(0.45, 0.85, 1.0, 0.8) if not poco else Color(UmArt.BORDA, 0.8)
+	draw_line(r.position, Vector2(r.end.x, r.position.y), borda, 2.0)
+	if r.size.y <= 40.0:
+		draw_line(Vector2(r.position.x, r.end.y), r.end, Color(borda, 0.4), 2.0)
+
+
+func _draw_corredor() -> void:
+	# paredes do Hélix: painéis de aço, canos e as rachaduras roxas atravessando o teto
+	draw_rect(Rect2(-300, -380, 2000, 380), Color("0d131d"))
+	for i in 20:
+		var x := -300.0 + i * 100.0
+		draw_line(Vector2(x, -380), Vector2(x, 0), Color("18222f"), 2.0)
+	draw_rect(Rect2(-300, -330, 2000, 10), Color("1c2838"))
+	draw_rect(Rect2(-300, -90, 2000, 6), Color("1c2838"))
+	for k in 3:
+		var x0 := 120.0 + k * 560.0
+		var pts := PackedVector2Array()
+		for j in 9:
+			pts.append(Vector2(x0 + j * 34.0 + sin(j * 2.1 + k) * 18.0, -380.0 + j * 30.0 + cos(j * 1.3) * 10.0))
+		draw_polyline(pts, Color(COR["umbra"], 0.25), 9.0, true)
+		draw_polyline(pts, Color(COR["umbra"].lightened(0.3), 0.85), 2.0, true)
+	# ilhas negras de Umbra flutuando dentro do laboratório
+	for k in 4:
+		var c := Vector2(300.0 + k * 380.0, -230.0 + sin(t * 0.6 + k * 1.7) * 10.0)
+		var w := 70.0 + 18.0 * (k % 3)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-w, 0), c + Vector2(-w * 0.6, -18), c + Vector2(w * 0.7, -16),
+			c + Vector2(w, 0), c + Vector2(w * 0.3, 34), c + Vector2(-w * 0.2, 46)]), UmArt.ROCHA[0])
+		draw_line(c + Vector2(-w * 0.6, -18), c + Vector2(w * 0.7, -16), UmArt.BORDA, 2.0)
+
+
+func _draw_arena() -> void:
+	var r := ARENA
+	draw_rect(r, Color("0a0d16"))
+	var u_bg := ""
+	if fase == "ato2" and trans_t <= 0.0:
+		u_bg = ORDEM[dobra_i]
+	if u_bg != "":
+		if duplas:
+			_mundo(Rect2(r.position, Vector2(costura - r.position.x, r.size.y)), ORDEM[dobra_i])
+			_mundo(Rect2(Vector2(costura, r.position.y), Vector2(r.end.x - costura, r.size.y)), ORDEM[(dobra_i + 1) % 4])
+			draw_line(Vector2(costura, r.position.y), Vector2(costura, r.end.y), Color(1, 1, 1, 0.7), 3.0)
+		else:
+			_mundo(r, u_bg)
+	# a Máquina de Dobra ao fundo
+	var on := anel_k
+	draw_arc(ANEL, ANEL_R + 26.0, 0, TAU, 96, Color("1e2a3a"), 34.0, true)
+	draw_arc(ANEL, ANEL_R + 26.0, 0, TAU, 96, Color(0.45, 0.85, 1.0, 0.2 + 0.5 * on), 3.0, true)
+	for i in 24:
+		var a := TAU * i / 24.0 + t * 0.15 * on
+		draw_line(ANEL + Vector2(cos(a), sin(a)) * (ANEL_R + 12.0), ANEL + Vector2(cos(a), sin(a)) * (ANEL_R + 40.0),
+			Color(0.6, 0.85, 1.0, 0.15 + 0.3 * on), 2.0)
+	for i in 4:
+		var q := anel_ponto(i)
+		var u: String = soquetes[i].universo if i < soquetes.size() else ""
+		var c: Color = COR.get(u, Color(0.3, 0.38, 0.5))
+		if pisca > 0.0 and fmod(t, 0.2) < 0.1:
+			c = Color(1, 1, 1)
+		draw_circle(q, 20.0, Color("101923"))
+		draw_circle(q, 12.0, c if u != "" else Color(c, 0.4))
+	if rasgo_k > 0.05:
+		var h := 260.0 * rasgo_k
+		var pts := PackedVector2Array()
+		for i in 24:
+			var a := TAU * i / 24.0
+			var w := 40.0 * rasgo_k * (1.0 + 0.15 * sin(t * 5.0 + i))
+			pts.append(ANEL + Vector2(cos(a) * w, sin(a) * h * 0.5))
+		draw_colored_polygon(pts, Color(0.08, 0.02, 0.1, 0.9))
+		pts.append(pts[0])
+		draw_polyline(pts, Color(EcoFinal.MAGENTA, 0.8), 2.5, true)
+	if trans_t > 0.0 and fase == "ato2":
+		# fendas atravessando a arena: a dobra trocando de mundo
+		var k := trans_t / TRANSICAO
+		for i in 5:
+			var y0 := r.position.y + r.size.y * (0.15 + 0.17 * i)
+			draw_line(Vector2(r.position.x, y0 + sin(i * 3.0) * 60.0), Vector2(r.end.x, y0 - cos(i * 2.0) * 60.0),
+				Color(1, 1, 1, 0.7 * k), 3.0 + 6.0 * k)
+
+
+## O cenário de um universo dobrado sobre a arena (Ato II).
+func _mundo(r: Rect2, u: String) -> void:
+	var c: Color = COR[u]
+	match u:
+		"verdamia":
+			draw_rect(r, Color("0b1f1c"))
+			for i in 5:
+				var x := r.position.x + r.size.x * (0.1 + 0.2 * i)
+				var h := 220.0 + 80.0 * sin(i * 1.7)
+				draw_rect(Rect2(x - 10, -h, 20, h), Color("173a2c"))
+				draw_colored_polygon(Art.ellipse(Vector2(x, -h), 70.0, 26.0, 20), Color("21543a"))
+				draw_circle(Vector2(x + 20, -h - 6), 4.0, Color(c, 0.7))
+			draw_rect(Rect2(r.position.x, -14, r.size.x, 14), Color(c, 0.25))
+		"deserto":
+			draw_rect(r, Color("2a160e"))
+			for i in 4:
+				var x := r.position.x + r.size.x * (0.15 + 0.23 * i)
+				draw_rect(Rect2(x, -700, 46, 700), Color("3d2216"))
+				draw_rect(Rect2(x - 6, -712, 58, 16), Color("5a301c"))
+			# esteira: setas andando para a prensa
+			for i in int(r.size.x / 60.0) + 1:
+				var x := r.position.x + fmod(i * 60.0 + t * 150.0, r.size.x)
+				draw_colored_polygon(PackedVector2Array([Vector2(x, -12), Vector2(x + 14, -6), Vector2(x, 0)]), Color(c, 0.6))
+			if r.has_point(Vector2(3300, -400)):
+				draw_rect(Rect2(3230, -900, 130, 40), Color("6b3e24"))
+		"nivaria":
+			draw_rect(r, Color("0c1124"))
+			for i in 3:
+				var y := r.position.y + 120.0 + i * 50.0
+				draw_line(Vector2(r.position.x, y + sin(t * 0.5 + i) * 20.0), Vector2(r.end.x, y + cos(t * 0.4 + i) * 20.0),
+					Color(c, 0.12), 18.0)
+			for i in int(r.size.x / 90.0):
+				var x := r.position.x + 30.0 + i * 90.0
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 12, -900), Vector2(x + 12, -900), Vector2(x, -860 - 10 * (i % 3))]),
+					Color(0.75, 0.85, 1.0, 0.7))
+			draw_rect(Rect2(r.position.x, -10, r.size.x, 10), Color(0.8, 0.9, 1.0, 0.35))
+		"umbra":
+			draw_rect(r, Color("07060f"))
+			for i in 6:
+				var cc := Vector2(r.position.x + r.size.x * (0.1 + 0.16 * i), -520.0 + sin(t * 0.5 + i) * 30.0)
+				draw_colored_polygon(Art.ellipse(cc, 50.0, 16.0, 12), UmArt.ROCHA[0])
+				draw_line(cc + Vector2(-46, -4), cc + Vector2(46, -4), Color(UmArt.BORDA, 0.6), 2.0)
+			for l in level.data["camara"]["lampadas"]:
+				draw_circle(l, 10.0, Color(1.0, 0.92, 0.65))
+				draw_line(l + Vector2(0, -10), l + Vector2(0, -60), Color("2c2650"), 3.0)
+	Art.text(self, Vector2(r.position.x + 20.0, r.position.y + 40.0), NOME[u], 22, Color(c, 0.35), HORIZONTAL_ALIGNMENT_LEFT, -1, 0)
+
+
+func _draw_poco() -> void:
+	var r := Rect2(2110, -4540, 900, 3580)
+	draw_rect(r, Color("0b0a16"))
+	var faixas := [[-1760.0, -960.0, "verdamia"], [-2560.0, -1760.0, "deserto"], [-3280.0, -2560.0, "nivaria"], [-4540.0, -3280.0, "umbra"]]
+	for f in faixas:
+		var c: Color = COR[f[2]]
+		draw_rect(Rect2(2110, f[0], 900, f[1] - f[0]), Color(c, 0.05))
+		Art.text(self, Vector2(2130, f[1] - 30.0), NOME[f[2]], 18, Color(c, 0.3), HORIZONTAL_ALIGNMENT_LEFT, -1, 0)
+	# trilhos magnéticos (Ferrumgrado) e ganchos de gelo (Nivária) atrás dos ganchos
+	for hk in level.data["hooks"]:
+		var q: Vector2 = hk[0]
+		var c2: Color = COR["deserto"] if q.y > -2560.0 else COR["nivaria"]
+		draw_line(q + Vector2(-60, -10), q + Vector2(60, -10), Color(c2, 0.6), 4.0)
+	# a máquina no topo
+	draw_arc(Vector2(2400, -4070), 120.0, PI, TAU, 40, Color(0.45, 0.85, 1.0, 0.5), 6.0, true)
+
+
+func _draw_vazio() -> void:
+	if vazio_y == INF:
+		return
+	var top := vazio_y
+	var pts := PackedVector2Array()
+	for i in 31:
+		var x := 2050.0 + i * 34.0
+		pts.append(Vector2(x, top + sin(t * 3.0 + i * 0.8) * 10.0))
+	pts.append(Vector2(3070, top + 900.0))
+	pts.append(Vector2(2050, top + 900.0))
+	frente.draw_colored_polygon(pts, Color(0.05, 0.02, 0.1, 0.95))
+	var crista := PackedVector2Array()
+	for i in 31:
+		crista.append(pts[i])
+	frente.draw_polyline(crista, Color(EcoFinal.MAGENTA, 0.6), 3.0, true)

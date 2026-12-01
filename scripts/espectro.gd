@@ -54,8 +54,13 @@ func cam_angle() -> float:
 	return z.angle() - PI / 2.0
 
 
+## Quem responde pelas regras do universo: Umbra, ou a Câmara Central (Eclipse e Correntes; sem luz que queima).
 func umbra():
-	return p.level.umbra if p.level != null and p.level.get("umbra") != null else null
+	if p.level == null:
+		return null
+	if p.level.get("umbra") != null:
+		return p.level.umbra
+	return p.level.camara if p.level.get("camara") != null else null
 
 
 ## Volta à gravidade normal (retorno ao ponto seguro, morte).

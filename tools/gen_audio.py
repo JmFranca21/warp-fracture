@@ -5,6 +5,8 @@ uso: python gen_audio.py <pasta_projeto> [--so-fuga | --so-fase2]
    --so-fase2: gera só os sons e a trilha da Fase 2 (Deserto, portais e Forja-Mãe, v0.8).
    --so-umbra: gera só os sons e a trilha de Umbra (Fase 4). A trilha é o tema do Laboratório tocado ao
                contrário, mais grave e com eco (roteiro da Fase 4, seção 11); precisa do laboratorio.ogg.
+   --so-final: gera só os sons e as camadas do tema final (Câmara Central): uma base e um instrumento por
+               universo, todas com a mesma duração (tocam juntas e entram uma a uma), e o piano da Inversão.
 """
 import os, sys, subprocess
 import numpy as np
@@ -16,6 +18,7 @@ OUT = ARGS[0] if ARGS else "."
 SO_FUGA = "--so-fuga" in sys.argv
 SO_FASE2 = "--so-fase2" in sys.argv
 SO_UMBRA = "--so-umbra" in sys.argv
+SO_FINAL = "--so-final" in sys.argv
 SFX = os.path.join(OUT, "assets/audio/sfx")
 MUS = os.path.join(OUT, "assets/audio/music")
 os.makedirs(SFX, exist_ok=True)
@@ -571,6 +574,72 @@ def umbra():
                         os.path.join(MUS, "umbra.ogg")], check=True)
 
 
+# ------------------------------------------------------------------ Câmara Central (final)
+def L_piano(vol=0.2, octv=4):
+    """O tema (MELODY) num piano simples, desde o começo, com a mão esquerda nos acordes."""
+    def f(out, beat, bar, bpc):
+        total = bar * bpc * len(PROG) * 2
+        t = 0.0
+        base = hz("A", octv)
+        while t < total - 1e-6:
+            for semi, b in MELODY:
+                d = b * beat
+                if t + d > total:
+                    break
+                fr = base * 2 ** (semi / 12)
+                n = int(SR * (d + 1.2))
+                sig = (osc(fr, n / SR) + 0.35 * osc(fr * 2, n / SR) + 0.12 * osc(fr * 3, n / SR)) * expdec(n, 0.55)
+                sig *= env(n, 0.004, 0.2, 0.6, 0.4)
+                add(out, t, sig * vol)
+                t += d
+        for t0, root, ints, dd in chords_iter(beat, bar, bpc):
+            for k, fr in enumerate(chord_freqs(root, ints, 3)):
+                n = int(SR * (dd + 0.8))
+                add(out, t0 + k * 0.05, osc(fr, n / SR) * expdec(n, 0.9) * vol * 0.35)
+    return f
+
+
+def final_():
+    global rng
+    rng = np.random.default_rng(5505)   # semente própria: não altera os sons anteriores
+    # troca de forma no Seletor de Dobra: um acorde por universo (roteiro, seção 11)
+    def acorde(freqs, d, kind="sine", tau=0.35):
+        return mix(*[osc(f, d, kind) * expdec(int(SR * d), tau) * 0.5 for f in freqs])
+    d = 0.55
+    save_wav("forma_human", mix(acorde([hz("A", 4), hz("C#", 5), hz("E", 5)], d, "tri", 0.25),
+                                sweep(800, 2400, 0.12, "sine") * expdec(int(SR * 0.12), 0.04) * 0.2))
+    save_wav("forma_lince", mix(acorde([hz("E", 5), hz("G#", 5), hz("B", 5)], d, "sine", 0.3),
+                                bp(noise(d), 4000, 9000) * expdec(int(SR * d), 0.08) * 0.2))
+    save_wav("forma_automato", mix(acorde([hz("D", 4), hz("F#", 4), hz("A", 4)], d, "square", 0.12) * 0.6,
+                                   bp(noise(0.08), 600, 3000) * expdec(int(SR * 0.08), 0.02) * 0.8))
+    save_wav("forma_yeti", mix(acorde([hz("F", 3), hz("A", 3), hz("C", 4)], d, "tri", 0.4),
+                               osc(hz("C", 6), d) * expdec(int(SR * d), 0.2) * 0.2))
+    rev = acorde([hz("G", 4), hz("B", 4), hz("D", 5)], d, "saw", 0.3)[::-1]
+    save_wav("forma_espectro", mix(lp(rev, 2500) * 0.7, sweep(90, 60, d) * env(int(SR * d), 0.3, 0.1, 0.4, 0.1) * 0.4))
+    # bolhas (o quinto sinal, depois dos créditos)
+    d = 1.2
+    b = np.zeros(int(SR * d))
+    for k in range(9):
+        i = int(rng.uniform(0, d * 0.85) * SR)
+        f0 = rng.uniform(300, 900)
+        x = sweep(f0, f0 * 2.2, 0.07) * expdec(int(SR * 0.07), 0.03)
+        b[i:i + len(x)] += x[: len(b) - i]
+    save_wav("bolhas", lp(b, 4000))
+    # camadas do tema final: todas com a mesma progressão, andamento e duração
+    bpm, bpc = 96, 2
+    render_track("final_base", bpm, bpc, [L_pad(0.3, 3, 1100), L_bass(0.32, (1, 0, 0, 1, 0, 0, 1, 0)),
+                                         L_drums(0.28, kick=(1, 0, 0, 0, 1, 0, 0, 0), hat=(0, 0, 0, 0, 0, 0, 0, 0))], master=0.7)
+    render_track("final_verd", bpm, bpc, [L_marimba(0.13), L_melody(0.2, 5)], master=0.6)
+    render_track("final_def", bpm, bpc, [L_drums(0.6, kick=(1, 0, 1, 0, 1, 0, 1, 1), hat=(1, 1, 1, 1, 1, 1, 1, 1),
+                                                 snare=(0, 0, 1, 0, 0, 0, 1, 0))], master=0.55)
+    render_track("final_niv", bpm, bpc, [L_arp(0.14, 6, "sine", 4, 0.4)], master=0.5)
+    render_track("final_umb", bpm, bpc, [L_pad(0.4, 4, 1800, "tri")], master=0.5)
+    render_track("final_piano", 72, bpc, [L_piano(0.25, 4)], master=0.6)
+
+
+if SO_FINAL:
+    final_()
+    sys.exit(0)
 if SO_UMBRA:
     umbra()
     sys.exit(0)
@@ -584,3 +653,4 @@ if not SO_FUGA:
 fuga()
 fase2()
 umbra()
+final_()
