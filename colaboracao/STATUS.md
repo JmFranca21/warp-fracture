@@ -225,4 +225,5 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | UM05 | Prancha da Câmara Central | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Pranchas e aferição](entregas/UM05/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
 | UM10–UM90 | Produção de Umbra (26 pedidos) | ABERTO | [UM lote 2](pedidos/UM_lote2_producao.md) | — | — |
 | UM53 | Fundo do Instante e anel da Câmara do Hélix | ENTREGUE | [UM53](pedidos/UM_lote2_producao.md#um53-fundo-do-instante-a-câmara-do-hélix-congelada) | [Texturas, prancha e aferição](entregas/UM53/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
+| UM54 | Fundo do Coração de Umbra (ponto zero) | ENTREGUE | [UM54](pedidos/UM_lote2_producao.md#um54-fundo-do-coração-de-umbra-ponto-zero) | [Textura, prancha e aferição](entregas/UM54/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
 | EC100–CC72 | Eco final e Câmara Central (18 pedidos) | ABERTO (EC104 depois da UM10) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
