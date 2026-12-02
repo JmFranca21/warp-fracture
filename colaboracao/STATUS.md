@@ -228,4 +228,5 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | UM54 | Fundo do Coração de Umbra (ponto zero) | ENTREGUE | [UM54](pedidos/UM_lote2_producao.md#um54-fundo-do-coração-de-umbra-ponto-zero) | [Textura, prancha e aferição](entregas/UM54/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
 | UM55 | Terreno completo de Umbra | ENTREGUE | [UM55](pedidos/UM_lote2_producao.md#um55-terreno-completo-de-umbra) | [Atlas, prancha e aferição](entregas/UM55/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
 | UM56 | Decoração média e pequena de Umbra | ENTREGUE | [UM56](pedidos/UM_lote2_producao.md#um56-decoração-média-e-pequena) | [Atlas, prancha e aferição](entregas/UM56/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
+| UM57 | Moldura de cena de Umbra | ENTREGUE | [UM57](pedidos/UM_lote2_producao.md#um57-moldura-o-que-desce-do-alto-e-o-que-sobe-de-baixo) | [Atlas, prancha e aferição](entregas/UM57/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
 | EC100–CC72 | Eco final e Câmara Central (18 pedidos) | ABERTO (EC104 depois da UM10) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
