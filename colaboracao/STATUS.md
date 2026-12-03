@@ -246,4 +246,5 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | UM61 | Destroços do Instante (plataformas) | ENTREGUE | [UM61](pedidos/UM_lote2_producao.md#um61-destroços-do-instante-plataformas) | [Atlas, pranchas e aferição](entregas/UM61/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | UM63 | Membrana de fratura | ENTREGUE | [UM63](pedidos/UM_lote2_producao.md#um63-membrana-e-rasgo-animados) | [PNGs, pranchas e aferição](entregas/UM63/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | UM70 | Lâmpada de Fase e onda de choque | ENTREGUE | [UM70](pedidos/UM_lote2_producao.md#um70-objetos-de-umbra-animados-perigos) | [PNGs, pranchas e aferição](entregas/UM70/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
+| UM71 | Interação e coletáveis de Umbra | ENTREGUE | [UM71](pedidos/UM_lote2_producao.md#um71-objetos-de-umbra-animados-interação-e-coletáveis) | [PNGs, pranchas e aferição](entregas/UM71/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | EC100–CC72 | Eco final e Câmara Central (18 pedidos) | ABERTO (EC104 depois da UM10) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
