@@ -225,6 +225,7 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | UM05 | Prancha da Câmara Central | APROVADO | [UM lote 1](pedidos/UM_lote1_fichas.md) | [Pranchas e aferição](entregas/UM05/ENTREGA.md) | Aprovada por João Marcelo em 01/12/2026 |
 | UM10–UM90 | Produção de Umbra (26 pedidos) | ABERTO | [UM lote 2](pedidos/UM_lote2_producao.md) | — | — |
 | UM10 | Espectro · folhas de movimento | ENTREGUE | [UM10](pedidos/UM_lote2_producao.md#um10-espectro-folhas-de-movimento) | [PNGs, prancha e aferição](entregas/UM10/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
+| UM11 | Espectro · Toque Drenante e Eclipse | ENTREGUE | [UM11](pedidos/UM_lote2_producao.md#um11-espectro-toque-drenante-e-eclipse) | [PNGs, pranchas e aferição](entregas/UM11/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | UM12 | Espectro · Exposição | ENTREGUE | [UM12](pedidos/UM_lote2_producao.md#um12-espectro-exposição-sobreposição) | [PNGs, prancha e aferição](entregas/UM12/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | UM13 | Transformação Daymon ↔ Espectro | ENTREGUE | [UM13](pedidos/UM_lote2_producao.md#um13-transformação-daymon--espectro) | [PNGs, prancha e aferição](entregas/UM13/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | UM14 | Efeitos do Espectro | ENTREGUE | [UM14](pedidos/UM_lote2_producao.md#um14-efeitos-do-espectro) | [PNGs, prancha e aferição](entregas/UM14/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
