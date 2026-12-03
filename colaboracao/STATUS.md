@@ -231,4 +231,5 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | UM57 | Moldura de cena de Umbra | ENTREGUE | [UM57](pedidos/UM_lote2_producao.md#um57-moldura-o-que-desce-do-alto-e-o-que-sobe-de-baixo) | [Atlas, prancha e aferição](entregas/UM57/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
 | UM58 | Primeiro plano de Umbra | ENTREGUE | [UM58](pedidos/UM_lote2_producao.md#um58-primeiro-plano) | [Atlas, prancha e aferição](entregas/UM58/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
 | UM59 | Efeitos de ambiente de Umbra | ENTREGUE | [UM59](pedidos/UM_lote2_producao.md#um59-efeitos-de-ambiente) | [Atlas, prancha e aferição](entregas/UM59/ENTREGA.md) | Aprovada por João Marcelo em 02/12/2026 |
+| UM60 | Pontes de Sombra (células) | ENTREGUE | [UM60](pedidos/UM_lote2_producao.md#um60-pontes-de-sombra-células) | [Atlas, prancha e aferição](entregas/UM60/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | EC100–CC72 | Eco final e Câmara Central (18 pedidos) | ABERTO (EC104 depois da UM10) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
