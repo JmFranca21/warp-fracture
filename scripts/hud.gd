@@ -196,8 +196,8 @@ func _draw() -> void:
 		Art.text(self, pr.position + Vector2(0, 24), prompt, 18, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x)
 	if main.level != null and main.level.boss_active and main.level.boss != null and is_instance_valid(main.level.boss):
 		_draw_boss_bar(sz, main.level.boss)
-	if p != null and is_instance_valid(p) and not victory and main.events.has("seletor") and main.level != null \
-			and bool(main.level.data.get("seletor", false)):
+	if p != null and is_instance_valid(p) and not victory and main.level != null and bool(main.level.data.get("seletor", false)) \
+			and (main.events.has("seletor") or (main.level.camara != null and main.level.camara.seletor_travado)):
 		_draw_seletor(sz, p)
 	if map_open:
 		_draw_map(sz)
@@ -417,6 +417,9 @@ func _draw_banner(sz: Vector2) -> void:
 
 
 func _draw_boss_bar(sz: Vector2, b) -> void:
+	if b is EcoFinal:
+		_draw_barra_eco(sz, b)
+		return
 	var w := 520.0
 	var r := Rect2((sz.x - w) / 2.0, sz.y - 40.0, w, 10.0)
 	draw_rect(r, Color(0.05, 0.03, 0.08, 0.85))
@@ -425,77 +428,54 @@ func _draw_boss_bar(sz: Vector2, b) -> void:
 	Art.text(self, Vector2(0, r.position.y - 8), String(b.get("boss_name")) if b.get("boss_name") != null else "RAINHA MICÉLIA", 15, Color(0.9, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
 
 
-## Seletor de Dobra (Câmara Central): roda das cinco formas no canto de baixo à direita, com a tecla de cada uma.
-## No Ato I do Eco, o ciclo de quem vence quem aparece em cima dela.
+## Barra do Eco (CC55): moldura de 600 × 32 com uma janela por ato. O ato em curso enche por hp / max_hp; os
+## atos vencidos ficam vazios e os que faltam, cheios e apagados.
+const JANELAS_ECO := [Rect2(12, 12, 186.5, 9), Rect2(207, 12, 186, 9), Rect2(401.5, 12, 186.5, 9)]
+
+
+func _draw_barra_eco(sz: Vector2, b: EcoFinal) -> void:
+	var base := UmArt.tex("CC55_barra_eco_base")
+	var carga := UmArt.tex("CC55_barra_eco_carga")
+	var o := Vector2(sz.x / 2.0, sz.y - 35.0) - Vector2(300, 16)
+	draw_texture(base, o)
+	for i in 3:
+		var j: Rect2 = JANELAS_ECO[i]
+		var ato := i + 1
+		var k := 0.0
+		var a := 1.0
+		if ato == b.ato:
+			k = clampf(float(b.hp) / maxf(1.0, b.max_hp), 0.0, 1.0)
+		elif ato > b.ato:
+			k = 1.0
+			a = 0.28
+		if k > 0.0:
+			var src := Rect2(j.position, Vector2(j.size.x * k, j.size.y))
+			draw_texture_rect_region(carga, Rect2(o + src.position, src.size), src, Color(1, 1, 1, a))
+	Art.text(self, Vector2(0, o.y - 5.0), String(b.boss_name), 15, Color(0.92, 0.86, 1.0), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
+
+
+## Seletor de Dobra (Câmara Central, CC55): a roda das cinco formas no canto de baixo à direita, com a tecla de cada
+## uma. Apagada com o Seletor travado; a forma em uso fica selecionada; a recarga corre no aro do meio.
 func _draw_seletor(sz: Vector2, p: Player) -> void:
 	var c := Vector2(sz.x - 96.0, sz.y - 112.0)
 	var travado: bool = main.level.camara != null and main.level.camara.seletor_travado
-	draw_circle(c, 70.0, Color(0.02, 0.03, 0.06, 0.7))
+	draw_texture(UmArt.tex("CC55_roda"), c - Vector2(96, 96))
 	var cd: float = clampf(main.seletor_cd / main.SELETOR_CD, 0.0, 1.0)
 	if cd > 0.0:
-		draw_arc(c, 70.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - cd), 40, Color(1, 1, 1, 0.5), 3.0, true)
+		draw_arc(c, 14.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - cd), 24, Color(1, 1, 1, 0.75), 3.0, true)
+	var arte := {"human": "humano", "lince": "lince", "automato": "automato", "yeti": "yeti", "espectro": "espectro"}
 	for i in main.FORMAS.size():
 		var f: String = main.FORMAS[i]
 		var a: float = -PI / 2.0 + TAU * i / 5.0
 		var q := c + Vector2(cos(a), sin(a)) * 44.0
-		var cor: Color = main.FORMA_COR[f]
-		var atual := f == p.form
-		draw_circle(q, 19.0 if atual else 15.0, Color(cor, 0.35 if atual else 0.12))
-		if atual:
-			draw_arc(q, 19.0, 0, TAU, 24, cor, 2.5, true)
-		_icone_forma(q, f, Color(cor, 1.0 if atual else (0.35 if travado else 0.7)))
-		Art.text(self, q + Vector2(-20, 24), str(i + 1), 12, Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_CENTER, 40)
+		var estado := "selecionado" if f == p.form else ("apagado" if travado else "disponivel")
+		draw_texture(UmArt.tex("CC55_%s_%s" % [arte[f], estado]), q - Vector2(24, 24))
+		var tq := c + Vector2(cos(a), sin(a)) * 76.0      # a tecla, por fora do ícone, ainda dentro do aro
+		Art.text(self, tq + Vector2(-20, 5), str(i + 1), 12, Color(1, 1, 1, 0.3 if travado else 0.7), HORIZONTAL_ALIGNMENT_CENTER, 40, 3)
 	var flash: float = clampf(1.0 - main.seletor_t / 0.35, 0.0, 1.0)
 	if flash > 0.0:
-		draw_circle(c, 70.0 + 20.0 * (1.0 - flash), Color(main.FORMA_COR[p.form], 0.25 * flash))
-	Art.text(self, c + Vector2(-110, -86), main.FORMA_NOME[p.form], 14, main.FORMA_COR[p.form], HORIZONTAL_ALIGNMENT_CENTER, 220, 3)
-	var eco = main.level.boss
-	if eco is EcoFinal and eco.ato == 1 and main.level.boss_active:
-		_draw_ciclo(Vector2(sz.x - 96.0, sz.y - 300.0), eco)
-
-
-func _icone_forma(q: Vector2, f: String, cor: Color) -> void:
-	match f:
-		"human":
-			draw_circle(q + Vector2(0, -6), 4.0, cor)
-			draw_rect(Rect2(q + Vector2(-4, -1), Vector2(8, 11)), cor)
-		"lince":
-			draw_colored_polygon(PackedVector2Array([q + Vector2(-9, 6), q + Vector2(-7, -6), q + Vector2(-4, -1), q + Vector2(4, -1),
-				q + Vector2(7, -6), q + Vector2(9, 6)]), cor)
-		"automato":
-			draw_rect(Rect2(q + Vector2(-8, -8), Vector2(16, 16)), cor)
-			draw_rect(Rect2(q + Vector2(-4, -4), Vector2(8, 6)), Color(0, 0, 0, 0.5))
-		"yeti":
-			draw_circle(q + Vector2(0, 2), 9.0, cor)
-			draw_circle(q + Vector2(0, -7), 5.0, cor)
-		"espectro":
-			draw_colored_polygon(PackedVector2Array([q + Vector2(0, -10), q + Vector2(7, -3), q + Vector2(8, 9), q + Vector2(2, 5),
-				q + Vector2(-3, 9), q + Vector2(-8, 8), q + Vector2(-7, -3)]), cor)
-
-
-## Ciclo do Ato I: Lince > Espectro > Autômato > Yeti > Lince. A forma atual do Eco fica marcada; a que vence ela, acesa.
-func _draw_ciclo(c: Vector2, eco) -> void:
-	var ordem := ["lince", "espectro", "automato", "yeti"]
-	draw_circle(c, 62.0, Color(0.02, 0.03, 0.06, 0.6))
-	Art.text(self, c + Vector2(-110, -74), "QUEM VENCE QUEM", 12, Color(0.8, 0.85, 0.95, 0.7), HORIZONTAL_ALIGNMENT_CENTER, 220)
-	for i in 4:
-		var a := -PI / 2.0 + TAU * i / 4.0
-		var q := c + Vector2(cos(a), sin(a)) * 40.0
-		var f: String = ordem[i]
-		var b := -PI / 2.0 + TAU * (i + 0.5) / 4.0
-		var m := c + Vector2(cos(b), sin(b)) * 40.0
-		draw_line(q.lerp(m, 0.45), m, Color(1, 1, 1, 0.35), 1.5)
-		var seta := (c + Vector2(cos(-PI / 2.0 + TAU * (i + 1) / 4.0), sin(-PI / 2.0 + TAU * (i + 1) / 4.0)) * 40.0 - q).normalized()
-		draw_colored_polygon(PackedVector2Array([m + seta * 6.0, m + seta.orthogonal() * 4.0, m - seta.orthogonal() * 4.0]), Color(1, 1, 1, 0.5))
-		var cor: Color = main.FORMA_COR[f]
-		var vence: bool = EcoFinal.VENCE.get(f, "") == eco.forma
-		if f == eco.forma:
-			draw_arc(q, 16.0, 0, TAU, 20, Color(1.0, 0.25, 0.7), 2.5, true)
-		_icone_forma(q, f, Color(cor, 1.0 if vence else 0.45))
-		if vence:
-			draw_circle(q, 16.0, Color(cor, 0.2 + 0.15 * sin(t * 6.0)))
-	if eco.forma == "eco":
-		Art.text(self, c + Vector2(-110, 80), "forma humana: só o tiro carregado", 11, Color(1, 1, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 220)
+		draw_circle(c, 96.0 + 20.0 * (1.0 - flash), Color(main.FORMA_COR[p.form], 0.2 * flash))
+	Art.text(self, c + Vector2(-110, -104), main.FORMA_NOME[p.form], 14, main.FORMA_COR[p.form], HORIZONTAL_ALIGNMENT_CENTER, 220, 3)
 
 
 func open_pause() -> void:
