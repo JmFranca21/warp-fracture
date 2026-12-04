@@ -268,4 +268,6 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 
 **Integração no jogo (04/12/2026):** EC104–EC107 e CC50 também estão no jogo (HANDOFF, seção 23). Seguem desenhados no código o Farol (UM62) e a Câmara fora da arena (CC51 em diante).
 
+**Integração no jogo (04/12/2026, tarde):** CC51 (Máquina de Dobra: anel, apoios, soquetes com ignição, rasgo abrindo e em laço, inversão no topo do Poço), CC53 (Poço: trechos, paredes, juntas, beirais, trilhos, ganchos de gelo, lajes e patamar) e CC54 (Corredor: parede, teto, piso, fraturas, ilhas, Receptáculo e porta) estão no jogo (HANDOFF, seção 26). Segue desenhado no código o Farol (UM62).
+
 **Reformulação (04/12/2026):** Umbra foi refeita em oito capítulos com salas seguras e falas da IRIS, e a luta final ganhou cenas e regras novas (`docs/fases/umbra_final/reformulacao.md`, HANDOFF seção 24). **Arte que deixou de ser usada:** Espelho de Fase (UM71_espelho) e as Correntes laterais saíram da fase; a arte fica no repositório. Nenhuma ficha nova foi aberta: os capítulos reaproveitam UM50–UM59 com tons diferentes.

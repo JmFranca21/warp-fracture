@@ -63,6 +63,8 @@ var eclipse_t := 0.0
 var vazio_y := INF
 var secao := 0
 var seletor_travado := false
+var _soq_t := [-1.0, -1.0, -1.0, -1.0]      # quando cada soquete do anel acendeu (CC51, ignição de 6 quadros)
+var _inv_t := -1.0                          # começo da Inversão do anel (CC51, 10 quadros)
 var final_n := 0
 ## Fundos de cada universo na dobra (Ato II) e no Poço (Ato III): a arte das próprias fases.
 const FUNDOS := {
@@ -977,8 +979,16 @@ func _draw() -> void:
 	_draw_arena()
 	_draw_poco()
 	for r: Rect2 in level.data["solids"]:
+		if r.position.y < -960.0 and not (r.position.y <= -4600.0 and r.size.x > 900.0):
+			continue          # Poço (CC53): paredes, chaminé, lajes e patamar são arte; só o teto fica em bloco
+		if r.end.x <= 1700.0 and r.position.y < -300.0:
+			continue          # teto do corredor (CC54)
 		_bloco(r)
+	_draw_corredor_frente()
+	_draw_poco_frente()
 	for r: Rect2 in level.data["camara"]["beirais"]:
+		if r.position.y < -960.0:
+			continue          # beirais do Poço: peças da CC53
 		var c2: Color = COR["deserto"] if r.position.y > -2560.0 else COR["nivaria"].lerp(Color.WHITE, 0.5)
 		if r.position.y > -960.0:
 			c2 = Color(0.45, 0.85, 1.0, 0.8)          # aço do Hélix na arena
@@ -1025,28 +1035,43 @@ func _bloco(r: Rect2) -> void:
 		draw_line(Vector2(r.position.x, r.end.y), r.end, Color(borda, 0.4), 2.0)
 
 
+## Corredor do Hélix fraturado (CC54, a 2×, importado a 0,5): parede em módulos de 512 px (faixa de 380 px de
+## altura), fraturas diante dela e as ilhas de Umbra flutuando (±10 px). Teto, piso, porta e Receptáculo vêm na
+## frente dos blocos (_draw_corredor_frente).
 func _draw_corredor() -> void:
-	# paredes do Hélix: painéis de aço, canos e as rachaduras roxas atravessando o teto
-	draw_rect(Rect2(-300, -380, 2000, 380), Color("0d131d"))
-	for i in 20:
-		var x := -300.0 + i * 100.0
-		draw_line(Vector2(x, -380), Vector2(x, 0), Color("18222f"), 2.0)
-	draw_rect(Rect2(-300, -330, 2000, 10), Color("1c2838"))
-	draw_rect(Rect2(-300, -90, 2000, 6), Color("1c2838"))
-	for k in 3:
-		var x0 := 120.0 + k * 560.0
-		var pts := PackedVector2Array()
-		for j in 9:
-			pts.append(Vector2(x0 + j * 34.0 + sin(j * 2.1 + k) * 18.0, -380.0 + j * 30.0 + cos(j * 1.3) * 10.0))
-		draw_polyline(pts, Color(COR["umbra"], 0.25), 9.0, true)
-		draw_polyline(pts, Color(COR["umbra"].lightened(0.3), 0.85), 2.0, true)
-	# ilhas negras de Umbra flutuando dentro do laboratório
-	for k in 4:
-		var c := Vector2(300.0 + k * 380.0, -230.0 + sin(t * 0.6 + k * 1.7) * 10.0)
-		var w := 70.0 + 18.0 * (k % 3)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(-w, 0), c + Vector2(-w * 0.6, -18), c + Vector2(w * 0.7, -16),
-			c + Vector2(w, 0), c + Vector2(w * 0.3, 34), c + Vector2(-w * 0.2, 46)]), UmArt.ROCHA[0])
-		draw_line(c + Vector2(-w * 0.6, -18), c + Vector2(w * 0.7, -16), UmArt.BORDA, 2.0)
+	draw_rect(Rect2(-300, -380, 2000, 380), Color("0a1220"))
+	_repete_x(UmArt.tex("CC54_parede"), -300.0, 1700.0, -380.0, Rect2(0, 0, 512, 380))
+	for q in [Vector2(170, -393), Vector2(725, -393), Vector2(1245, -393)]:
+		_peca(UmArt.tex("CC54_fratura"), q, Vector2(128, 10))
+	var ilhas := [["CC54_ilha_p", 300.0], ["CC54_ilha_m", 680.0], ["CC54_ilha_g", 1060.0], ["CC54_ilha_p", 1440.0]]
+	for k in ilhas.size():
+		var y := -230.0 + sin(t * 0.6 + k * 1.7) * 10.0
+		_peca(UmArt.tex(ilhas[k][0]), Vector2(ilhas[k][1], y), Vector2(128, 120))
+
+
+func _draw_corredor_frente() -> void:
+	# teto: o topo do sólido (y −440) no eixo y 32 da peça; piso: apoio y 12 em y 0
+	_repete_x(UmArt.tex("CC54_teto"), -300.0, 1700.0, -472.0, Rect2(0, 0, 512, 256))
+	_repete_x(UmArt.tex("CC54_piso"), -300.0, 1700.0, -12.0, Rect2(0, 0, 512, 256))
+	_peca(UmArt.tex("CC54_receptaculo"), Vector2(970, 0), Vector2(95, 221))
+	_peca(UmArt.tex("CC54_porta"), Vector2(1730, 0), Vector2(128, 244))
+
+
+## Repete a região src da textura na horizontal de x0 a x1, com o topo em y (corta a última cópia).
+func _repete_x(tx: Texture2D, x0: float, x1: float, y: float, src: Rect2) -> void:
+	if tx == null:
+		return
+	var x := x0
+	while x < x1:
+		var w := minf(src.size.x, x1 - x)
+		draw_texture_rect_region(tx, Rect2(x, y, w, src.size.y), Rect2(src.position, Vector2(w, src.size.y)))
+		x += src.size.x
+
+
+## Uma peça inteira com o pivô (em px da textura importada) no ponto do mundo.
+func _peca(tx: Texture2D, em: Vector2, pivo: Vector2, esc := 1.0, mod := Color.WHITE) -> void:
+	if tx != null:
+		draw_texture_rect(tx, Rect2(em - pivo * esc, tx.get_size() * esc), false, mod)
 
 
 func _draw_arena() -> void:
@@ -1064,24 +1089,8 @@ func _draw_arena() -> void:
 			draw_line(Vector2(costura, r.position.y), Vector2(costura, r.end.y), Color(1, 1, 1, 0.7), 3.0)
 		else:
 			_mundo(r, u_bg)
-	# a Máquina de Dobra ao fundo
-	var on := anel_k
-	draw_arc(ANEL, ANEL_R + 26.0, 0, TAU, 96, Color("1e2a3a"), 34.0, true)
-	draw_arc(ANEL, ANEL_R + 26.0, 0, TAU, 96, Color(0.45, 0.85, 1.0, 0.2 + 0.5 * on), 3.0, true)
-	for i in 24:
-		var a := TAU * i / 24.0 + t * 0.15 * on
-		draw_line(ANEL + Vector2(cos(a), sin(a)) * (ANEL_R + 12.0), ANEL + Vector2(cos(a), sin(a)) * (ANEL_R + 40.0),
-			Color(0.6, 0.85, 1.0, 0.15 + 0.3 * on), 2.0)
-	for i in 4:
-		var q := anel_ponto(i)
-		var u: String = soquetes[i].universo if i < soquetes.size() else ""
-		var c: Color = COR.get(u, Color(0.3, 0.38, 0.5))
-		if pisca > 0.0 and fmod(t, 0.2) < 0.1:
-			c = Color(1, 1, 1)
-		draw_circle(q, 20.0, Color("101923"))
-		draw_circle(q, 12.0, c if u != "" else Color(c, 0.4))
-	if rasgo_k > 0.05:
-		_draw_rasgo()
+	# a Máquina de Dobra ao fundo (CC51): apoios, anel, os quatro soquetes e o rasgo no centro
+	_maquina(ANEL, 1.0)
 	if trans_t > 0.0 and fase == "ato2":
 		# a dobra trocando de mundo (EC106 Dobra): as fendas nascem nas duas paredes e se encontram no meio
 		var q := clampi(int((1.0 - trans_t / TRANSICAO) * 8.0), 0, 7)
@@ -1121,47 +1130,6 @@ func _fundo_mundo(r: Rect2, u: String, mod: Color, janela := Rect2()) -> void:
 		_cobrir(_fundo_tex(cam), r, mod, janela)
 
 
-## O rasgo no centro do anel: uma fenda em zigue-zague (a mesma a cada quadro), com o brilho magenta do Eco
-## pulsando nas bordas e faíscas escapando dela.
-func _draw_rasgo() -> void:
-	var h := 270.0 * rasgo_k
-	var n := 14
-	var esq := PackedVector2Array()
-	var dir := PackedVector2Array()
-	# pontas em cima e embaixo; no meio, um lado de cada vez (a largura nunca chega a zero, sem cruzar)
-	for i in range(1, n):
-		var k := float(i) / n
-		var y := -h * 0.5 + h * k
-		var larg := (4.0 + 42.0 * rasgo_k * sin(k * PI)) * (0.75 + 0.25 * absf(sin(i * 2.7)))
-		var desvio := 14.0 * sin(i * 1.9) * rasgo_k * sin(k * PI)
-		var tremor := (1.0 + 1.5 * absf(sin(t * 9.0 + i * 1.3))) * sin(k * PI)
-		esq.append(ANEL + Vector2(desvio - larg - tremor, y))
-		dir.append(ANEL + Vector2(desvio + larg * 0.8 + tremor, y))
-	var contorno := PackedVector2Array([ANEL + Vector2(0, -h * 0.5)])
-	contorno.append_array(dir)
-	contorno.append(ANEL + Vector2(0, h * 0.5))
-	for i in range(esq.size() - 1, -1, -1):
-		contorno.append(esq[i])
-	var p := 0.75 + 0.25 * sin(t * 4.0)
-	# brilho largo, borda e miolo
-	draw_polyline(contorno + PackedVector2Array([contorno[0]]), Color(EcoFinal.MAGENTA, 0.12 * p), 22.0, true)
-	draw_polyline(contorno + PackedVector2Array([contorno[0]]), Color(EcoFinal.MAGENTA, 0.3 * p), 9.0, true)
-	draw_colored_polygon(contorno, Color(0.03, 0.01, 0.06, 0.96))
-	draw_polyline(contorno + PackedVector2Array([contorno[0]]), Color(EcoFinal.MAGENTA.lightened(0.35), 0.9), 2.0, true)
-	# fundo de estrelas dentro do rasgo (o outro lado)
-	for i in 10:
-		var yy := fmod(i * 53.0 + t * 12.0, h) - h * 0.5
-		var c := ANEL + Vector2(sin(i * 3.1) * 12.0 * rasgo_k, yy)
-		draw_circle(c, 1.5 + (i % 3) * 0.6, Color(0.85, 0.7, 1.0, 0.5 + 0.4 * sin(t * 3.0 + i)))
-	# faíscas que escapam pelas bordas
-	for i in 6:
-		var vida := fmod(t * 0.9 + i * 0.37, 1.0)
-		var lado := -1.0 if i % 2 == 0 else 1.0
-		var y0 := -h * 0.35 + h * 0.7 * fmod(i * 0.61, 1.0)
-		var a := ANEL + Vector2(lado * (30.0 + 60.0 * vida) * rasgo_k, y0 - 30.0 * vida)
-		draw_circle(a, 2.0 * (1.0 - vida), Color(EcoFinal.MAGENTA.lightened(0.4), 1.0 - vida))
-
-
 ## O cenário de um universo dobrado sobre a arena (Ato II): a arte de fundo da própria fase, escurecida para
 ## os personagens e os soquetes continuarem na frente, e os perigos de cada dobra por cima.
 func _mundo(r: Rect2, u: String) -> void:
@@ -1194,29 +1162,87 @@ func _mundo(r: Rect2, u: String) -> void:
 	Art.text(self, Vector2(r.position.x + 20.0, r.position.y + 40.0), NOME[u], 22, Color(c, 0.35), HORIZONTAL_ALIGNMENT_LEFT, -1, 0)
 
 
+## A Máquina de Dobra (CC51) com o centro do anel em c e a escala e (1 na arena; menor no topo do Poço).
+func _maquina(c: Vector2, e: float) -> void:
+	_peca(UmArt.tex("CC51_apoios"), c + Vector2(0, 480.0 * e), Vector2(400, 290), e)
+	var inv := fase in ["inversao", "creditos", "fim"] and e < 1.0
+	if inv:
+		if _inv_t < 0.0:
+			_inv_t = t
+		var q := clampi(int((t - _inv_t) / 0.0932), 0, 9)
+		UmArt.draw_cell(self, "CC51_inversao", q, 1600, 1600, 5, Rect2(c - Vector2(400, 400) * e, Vector2(800, 800) * e))
+		return
+	_peca(UmArt.tex("CC51_anel"), c, Vector2(400, 400), e)
+	for i in 4:
+		var q2 := c + (anel_ponto(i) - ANEL) * e
+		var u: String = soquetes[i].universo if i < soquetes.size() else ""
+		var mod := Color.WHITE
+		if pisca > 0.0 and fmod(t, 0.2) < 0.1:
+			mod = Color(1.8, 1.8, 1.8)
+		var d := Rect2(q2 - Vector2(64, 64) * e, Vector2(128, 128) * e)
+		if u == "":
+			_soq_t[i] = -1.0
+			draw_texture_rect(UmArt.tex("CC51_soquete_apagado"), d, false, mod)
+		else:
+			if _soq_t[i] < 0.0:
+				_soq_t[i] = t
+			var f := clampi(int((t - _soq_t[i]) / 0.0825), 0, 5)
+			UmArt.draw_cell(self, "CC51_soquete_" + String(ARTE_U.get(u, u)), f, 256, 256, 6, d, mod)
+	# o rasgo: abrindo com rasgo_k (8 quadros) e depois a abertura em laço (6 quadros, 564 ms)
+	if rasgo_k > 0.02:
+		var dr := Rect2(c - Vector2(96, 160) * e, Vector2(192, 320) * e)
+		if rasgo_k < 0.999:
+			UmArt.draw_cell(self, "CC51_nucleo_rasgando", clampi(int(rasgo_k * 8.0), 0, 7), 384, 640, 8, dr)
+		else:
+			UmArt.draw_cell(self, "CC51_rasgo_aberto", int(t / 0.094) % 6, 384, 640, 6, dr)
+
+
+## Poço da Máquina (CC53, a 2×, importado a 0,5): cada trecho repete a cada 800 px de baixo para cima, recortado no
+## alto da faixa; paredes da máquina por cima, colares nas juntas.
+const TRECHOS := [["verdamia", -1760.0, -960.0], ["ferrumgrado", -2560.0, -1760.0], ["nivaria", -3280.0, -2560.0], ["umbra", -4540.0, -3280.0]]
+const ARTE_U := {"verdamia": "verdamia", "deserto": "ferrumgrado", "nivaria": "nivaria", "umbra": "umbra"}   # nome do mundo nas folhas CC5x
+
+
 func _draw_poco() -> void:
 	var r := Rect2(2110, -4540, 900, 3580)
-	draw_rect(r, Color("0b0a16"))
-	var faixas := [[-1760.0, -960.0, "verdamia"], [-2560.0, -1760.0, "deserto"], [-3280.0, -2560.0, "nivaria"], [-4540.0, -3280.0, "umbra"]]
-	for f in faixas:
-		var c: Color = COR[f[2]]
-		var fr := Rect2(2110, f[0], 900, f[1] - f[0])
-		_fundo_mundo(fr, f[2], Color(0.58, 0.58, 0.64))
-		# emenda entre as faixas: uma sombra em cima e embaixo de cada uma
-		for k in 6:
-			var a := 0.5 * (1.0 - k / 6.0)
-			draw_rect(Rect2(fr.position.x, fr.position.y + k * 10.0, fr.size.x, 10.0), Color(0.02, 0.02, 0.05, a))
-			draw_rect(Rect2(fr.position.x, fr.end.y - (k + 1) * 10.0, fr.size.x, 10.0), Color(0.02, 0.02, 0.05, a))
-		Art.text(self, Vector2(2140, f[1] - 30.0), NOME[f[2]], 18, Color(c, 0.45), HORIZONTAL_ALIGNMENT_LEFT, -1, 4, Color(0, 0, 0, 0.6))
-	# trilhos magnéticos (Ferrumgrado) e ganchos de gelo (Nivária) atrás dos ganchos
+	draw_rect(Rect2(2050, -4600, 1020, 3640), Color("0b0a16"))
+	for f in TRECHOS:
+		_repete_y(UmArt.tex("CC53_trecho_" + String(f[0])), 2110.0, float(f[1]), float(f[2]), Vector2(900, 800))
+	_repete_y(UmArt.tex("CC53_paredes_maquina"), 2050.0, r.position.y, r.end.y, Vector2(1020, 800))
+
+
+func _draw_poco_frente() -> void:
+	for y in [-1760.0, -2560.0, -3280.0]:
+		_peca(UmArt.tex("CC53_transicao"), Vector2(2050, y), Vector2(0, 64))
+	for b: Rect2 in level.data["camara"]["beirais"]:
+		if b.position.y >= -960.0:
+			continue
+		var nome := "CC53_beiral_ferrumgrado_%d" % roundi(b.size.x) if b.position.y > -2560.0 else "CC53_beiral_nivaria_%d" % roundi(b.size.x)
+		_peca(UmArt.tex(nome), Vector2(b.get_center().x, b.position.y), Vector2(256, 24))
 	for hk in level.data["hooks"]:
 		var q: Vector2 = hk[0]
 		if q.y > -960.0:
 			continue                                  # ganchos da arena: o GrappleHook já se desenha
-		var c2: Color = COR["deserto"] if q.y > -2560.0 else COR["nivaria"]
-		draw_line(q + Vector2(-60, -10), q + Vector2(60, -10), Color(c2, 0.6), 4.0)
-	# a máquina no topo
-	draw_arc(Vector2(2400, -4070), 120.0, PI, TAU, 40, Color(0.45, 0.85, 1.0, 0.5), 6.0, true)
+		_peca(UmArt.tex("CC53_trilho_magnetico" if q.y > -2560.0 else "CC53_gancho_gelo"), q, Vector2(128, 128))
+	_peca(UmArt.tex("CC53_laje_umbra_chao"), Vector2(2750, -3490), Vector2(256, 26))
+	_peca(UmArt.tex("CC53_laje_umbra_teto"), Vector2(2400, -3780), Vector2(256, 26))
+	_peca(UmArt.tex("CC53_patamar_topo"), Vector2(2410, -4070), Vector2(320, 24))
+	# a máquina do topo (CC51 a meia escala): é ela que gira na Inversão
+	_maquina(Vector2(2400, -4070 - 240.0), 0.5)
+
+
+## Repete a textura (tamanho tam no mundo) na vertical de baixo (y1) para cima, recortada em y0.
+func _repete_y(tx: Texture2D, x: float, y0: float, y1: float, tam: Vector2) -> void:
+	if tx == null:
+		return
+	var esc := tx.get_size() / tam
+	var y := y1 - tam.y
+	while y + tam.y > y0:
+		var dest := Rect2(Vector2(x, y), tam)
+		var vis := dest.intersection(Rect2(x, y0, tam.x, y1 - y0))
+		if vis.size.y > 0.0:
+			draw_texture_rect_region(tx, vis, Rect2((vis.position - dest.position) * esc, vis.size * esc))
+		y -= tam.y
 
 
 ## O vazio subindo pelo Poço (EC106 Vazio): faixas de 900 × 720 que repetem na horizontal, com a crista
