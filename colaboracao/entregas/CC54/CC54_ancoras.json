@@ -1,0 +1,336 @@
+{
+  "id": "CC54",
+  "escala_uniforme": 0.5,
+  "coordenadas": "origem superior esquerda, fim do retângulo exclusivo",
+  "mundo": {
+    "area_corredor": [
+      -300,
+      -440,
+      2000,
+      740
+    ],
+    "pano_parede": [
+      -300,
+      -380,
+      2000,
+      380
+    ],
+    "linha_piso": [
+      -300,
+      1700,
+      0
+    ],
+    "intradorso_teto": [
+      -300,
+      1700,
+      -380
+    ],
+    "entrada_arena": [
+      1700,
+      -160,
+      60,
+      160
+    ],
+    "porta": [
+      1700,
+      0
+    ],
+    "receptaculo": [
+      970,
+      0
+    ],
+    "estacao_recarga": [
+      760,
+      0
+    ],
+    "registro": [
+      1180,
+      -20
+    ],
+    "fenda_chegada": [
+      60,
+      0
+    ],
+    "inicio_instalacao_x": 1790,
+    "ilhas": [
+      [
+        300,
+        -230,
+        "ilha_p"
+      ],
+      [
+        680,
+        -230,
+        "ilha_m"
+      ],
+      [
+        1060,
+        -230,
+        "ilha_g"
+      ],
+      [
+        1440,
+        -230,
+        "ilha_p"
+      ]
+    ],
+    "fraturas": [
+      [
+        170,
+        -393
+      ],
+      [
+        725,
+        -393
+      ],
+      [
+        1245,
+        -393
+      ]
+    ]
+  },
+  "pecas": {
+    "parede": {
+      "arquivo": "CC54_parede.png",
+      "celula": [
+        1024,
+        768
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        0
+      ],
+      "caixa_alfa_24": [
+        0,
+        0,
+        1024,
+        768
+      ],
+      "encaixe_x": [
+        0,
+        1024
+      ],
+      "area_util": [
+        0,
+        0,
+        1024,
+        760
+      ],
+      "passo_jogo": 512
+    },
+    "teto": {
+      "arquivo": "CC54_teto.png",
+      "celula": [
+        1024,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        64
+      ],
+      "caixa_alfa_24": [
+        0,
+        54,
+        1024,
+        187
+      ],
+      "encaixe_x": [
+        0,
+        1024
+      ],
+      "intradorso_y": 184,
+      "passo_jogo": 512
+    },
+    "fratura": {
+      "arquivo": "CC54_fratura.png",
+      "celula": [
+        512,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        256,
+        20
+      ],
+      "caixa_alfa_24": [
+        27,
+        6,
+        485,
+        416
+      ],
+      "ponto_no_teto": [
+        256,
+        20
+      ]
+    },
+    "piso": {
+      "arquivo": "CC54_piso.png",
+      "celula": [
+        1024,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        24
+      ],
+      "caixa_alfa_24": [
+        0,
+        24,
+        1024,
+        512
+      ],
+      "encaixe_x": [
+        0,
+        1024
+      ],
+      "apoio_y": 24,
+      "passo_jogo": 512
+    },
+    "ilha_p": {
+      "arquivo": "CC54_ilha_p.png",
+      "celula": [
+        512,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        256,
+        240
+      ],
+      "caixa_alfa_24": [
+        116,
+        207,
+        396,
+        341
+      ],
+      "largura_silhueta_jogo": 140.0,
+      "decorativa": true
+    },
+    "ilha_m": {
+      "arquivo": "CC54_ilha_m.png",
+      "celula": [
+        512,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        256,
+        240
+      ],
+      "caixa_alfa_24": [
+        80,
+        202,
+        432,
+        354
+      ],
+      "largura_silhueta_jogo": 176.0,
+      "decorativa": true
+    },
+    "ilha_g": {
+      "arquivo": "CC54_ilha_g.png",
+      "celula": [
+        512,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        256,
+        240
+      ],
+      "caixa_alfa_24": [
+        44,
+        199,
+        468,
+        364
+      ],
+      "largura_silhueta_jogo": 212.0,
+      "decorativa": true
+    },
+    "receptaculo": {
+      "arquivo": "CC54_receptaculo.png",
+      "celula": [
+        512,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        190,
+        442
+      ],
+      "caixa_alfa_24": [
+        97,
+        223,
+        422,
+        442
+      ],
+      "apoio_y": 442,
+      "soquetes": [
+        {
+          "universo": "verdamia",
+          "centro": [
+            191,
+            261
+          ],
+          "hex": "#A6E05A"
+        },
+        {
+          "universo": "ferrumgrado",
+          "centro": [
+            153,
+            293
+          ],
+          "hex": "#F2B24C"
+        },
+        {
+          "universo": "nivaria",
+          "centro": [
+            225,
+            290
+          ],
+          "hex": "#FF8FD0"
+        },
+        {
+          "universo": "umbra",
+          "centro": [
+            189,
+            324
+          ],
+          "hex": "#9D6BFF"
+        }
+      ],
+      "saida_cabo": [
+        422,
+        404
+      ]
+    },
+    "porta": {
+      "arquivo": "CC54_porta.png",
+      "celula": [
+        512,
+        512
+      ],
+      "quadros": 1,
+      "pivo": [
+        256,
+        488
+      ],
+      "caixa_alfa_24": [
+        26,
+        62,
+        486,
+        488
+      ],
+      "apoio_y": 488,
+      "abertura": [
+        194,
+        168,
+        318,
+        488
+      ],
+      "altura_abertura_jogo": 160
+    }
+  }
+}
