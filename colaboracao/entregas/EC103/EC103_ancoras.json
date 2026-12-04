@@ -1,0 +1,669 @@
+{
+  "celula": [
+    380,
+    250
+  ],
+  "apoio": [
+    190,
+    240
+  ],
+  "escala_jogo": 0.5,
+  "orientacao": "direita",
+  "animacoes": {
+    "idle": {
+      "fileira": 1,
+      "loop": true,
+      "quadros": [
+        {
+          "quadro": 1,
+          "nucleo": [
+            192,
+            135
+          ],
+          "origem_atlas": [
+            0,
+            0
+          ],
+          "bbox_alpha": [
+            142,
+            51,
+            230,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 2,
+          "nucleo": [
+            193,
+            134
+          ],
+          "origem_atlas": [
+            380,
+            0
+          ],
+          "bbox_alpha": [
+            143,
+            50,
+            232,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 3,
+          "nucleo": [
+            193,
+            133
+          ],
+          "origem_atlas": [
+            760,
+            0
+          ],
+          "bbox_alpha": [
+            143,
+            48,
+            232,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 4,
+          "nucleo": [
+            192,
+            132
+          ],
+          "origem_atlas": [
+            1140,
+            0
+          ],
+          "bbox_alpha": [
+            142,
+            48,
+            230,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 5,
+          "nucleo": [
+            191,
+            133
+          ],
+          "origem_atlas": [
+            1520,
+            0
+          ],
+          "bbox_alpha": [
+            140,
+            48,
+            229,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 6,
+          "nucleo": [
+            191,
+            134
+          ],
+          "origem_atlas": [
+            1900,
+            0
+          ],
+          "bbox_alpha": [
+            140,
+            50,
+            229,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    "rolar_bola": {
+      "fileira": 2,
+      "loop": false,
+      "quadros": [
+        {
+          "quadro": 1,
+          "nucleo": [
+            196,
+            135
+          ],
+          "origem_atlas": [
+            0,
+            250
+          ],
+          "bbox_alpha": [
+            146,
+            51,
+            235,
+            241
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ],
+          "centro_bola_prova": [
+            300,
+            152
+          ]
+        },
+        {
+          "quadro": 2,
+          "nucleo": [
+            197,
+            151
+          ],
+          "origem_atlas": [
+            380,
+            250
+          ],
+          "bbox_alpha": [
+            113,
+            68,
+            237,
+            239
+          ],
+          "yeti_fonte_coluna_fileira": [
+            4,
+            5
+          ],
+          "centro_bola_prova": [
+            302,
+            152
+          ]
+        },
+        {
+          "quadro": 3,
+          "nucleo": [
+            199,
+            158
+          ],
+          "origem_atlas": [
+            760,
+            250
+          ],
+          "bbox_alpha": [
+            113,
+            92,
+            276,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            5
+          ],
+          "centro_bola_prova": [
+            331,
+            152
+          ]
+        },
+        {
+          "quadro": 4,
+          "nucleo": [
+            200,
+            155
+          ],
+          "origem_atlas": [
+            1140,
+            250
+          ],
+          "bbox_alpha": [
+            106,
+            94,
+            306,
+            241
+          ],
+          "yeti_fonte_coluna_fileira": [
+            7,
+            4
+          ],
+          "centro_bola_prova": [
+            341,
+            152
+          ]
+        },
+        {
+          "quadro": 5,
+          "nucleo": [
+            213,
+            134
+          ],
+          "origem_atlas": [
+            1520,
+            250
+          ],
+          "bbox_alpha": [
+            95,
+            56,
+            308,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            6,
+            5
+          ],
+          "centro_bola_prova": [
+            383,
+            152
+          ]
+        },
+        {
+          "quadro": 6,
+          "nucleo": [
+            202,
+            142
+          ],
+          "origem_atlas": [
+            1900,
+            250
+          ],
+          "bbox_alpha": [
+            89,
+            68,
+            288,
+            241
+          ],
+          "yeti_fonte_coluna_fileira": [
+            7,
+            5
+          ],
+          "centro_bola_prova": [
+            433,
+            152
+          ]
+        }
+      ]
+    },
+    "atingido": {
+      "fileira": 3,
+      "loop": false,
+      "quadros": [
+        {
+          "quadro": 1,
+          "nucleo": [
+            178,
+            134
+          ],
+          "origem_atlas": [
+            0,
+            500
+          ],
+          "bbox_alpha": [
+            127,
+            49,
+            220,
+            242
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 2,
+          "nucleo": [
+            163,
+            129
+          ],
+          "origem_atlas": [
+            380,
+            500
+          ],
+          "bbox_alpha": [
+            109,
+            46,
+            219,
+            241
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 3,
+          "nucleo": [
+            183,
+            143
+          ],
+          "origem_atlas": [
+            760,
+            500
+          ],
+          "bbox_alpha": [
+            99,
+            60,
+            218,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            4,
+            5
+          ]
+        },
+        {
+          "quadro": 4,
+          "nucleo": [
+            184,
+            133
+          ],
+          "origem_atlas": [
+            1140,
+            500
+          ],
+          "bbox_alpha": [
+            132,
+            49,
+            220,
+            241
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    "nucleo_exposto": {
+      "fileira": 4,
+      "loop": true,
+      "quadros": [
+        {
+          "quadro": 1,
+          "nucleo": [
+            192,
+            135
+          ],
+          "origem_atlas": [
+            0,
+            750
+          ],
+          "bbox_alpha": [
+            142,
+            51,
+            230,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 2,
+          "nucleo": [
+            191,
+            137
+          ],
+          "origem_atlas": [
+            380,
+            750
+          ],
+          "bbox_alpha": [
+            140,
+            52,
+            229,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 3,
+          "nucleo": [
+            192,
+            135
+          ],
+          "origem_atlas": [
+            760,
+            750
+          ],
+          "bbox_alpha": [
+            142,
+            51,
+            230,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        },
+        {
+          "quadro": 4,
+          "nucleo": [
+            193,
+            133
+          ],
+          "origem_atlas": [
+            1140,
+            750
+          ],
+          "bbox_alpha": [
+            143,
+            49,
+            231,
+            240
+          ],
+          "yeti_fonte_coluna_fileira": [
+            3,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "bola": {
+    "arquivo": "EC103_bola.png",
+    "celula": [
+      380,
+      250
+    ],
+    "centro": [
+      190,
+      125
+    ],
+    "apoio_visual_referencia": [
+      190,
+      213
+    ],
+    "diametro_nominal_px": 176,
+    "escala_jogo": 0.5,
+    "animacoes": {
+      "rolar": {
+        "fileira": 1,
+        "loop": true,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "bbox_alpha": [
+              102,
+              37,
+              278,
+              213
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              380,
+              0
+            ],
+            "bbox_alpha": [
+              103,
+              48,
+              276,
+              213
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              760,
+              0
+            ],
+            "bbox_alpha": [
+              104,
+              45,
+              277,
+              214
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1140,
+              0
+            ],
+            "bbox_alpha": [
+              102,
+              38,
+              278,
+              214
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              1520,
+              0
+            ],
+            "bbox_alpha": [
+              104,
+              49,
+              277,
+              214
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              1900,
+              0
+            ],
+            "bbox_alpha": [
+              103,
+              44,
+              276,
+              213
+            ]
+          }
+        ]
+      },
+      "quebrar": {
+        "fileira": 2,
+        "loop": false,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              250
+            ],
+            "bbox_alpha": [
+              102,
+              37,
+              278,
+              213
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              380,
+              250
+            ],
+            "bbox_alpha": [
+              102,
+              37,
+              278,
+              213
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              760,
+              250
+            ],
+            "bbox_alpha": [
+              104,
+              58,
+              276,
+              198
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1140,
+              250
+            ],
+            "bbox_alpha": [
+              93,
+              54,
+              290,
+              206
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              1520,
+              250
+            ],
+            "bbox_alpha": [
+              81,
+              39,
+              305,
+              216
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              1900,
+              250
+            ],
+            "bbox_alpha": [
+              64,
+              35,
+              320,
+              238
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
