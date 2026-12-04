@@ -135,6 +135,23 @@ func _draw() -> void:
 			elif c is Portal:
 				extra = " → " + c.target
 			_icone(c.position + Vector2(0, -30), C_OBJETO, c.name + extra)
+	# Umbra: retângulos de Membranas, Pontes, Portas e salas do Instante; trajetória dos destroços
+	for c in lv.get_children() + lv.get_node("Objetos").get_children():
+		var r = c.get("rect")
+		if r is Rect2 and not (c is Door or c is EnergyField or c is SpritePlatform or c is Hazard):
+			draw_rect(r, Color(C_OBJETO, 0.18))
+			draw_rect(r, C_OBJETO, false, 1.5)
+			_txt(r.position + Vector2(4, -6), c.name, C_OBJETO)
+		if c.get("p0") is Vector2 and c.get("rect_size") is Vector2:
+			var tam: Vector2 = c.get("rect_size")
+			draw_rect(Rect2(c.get("p0"), tam), Color(C_PLAT, 0.25))
+			draw_rect(Rect2(c.get("p1"), tam), C_PLAT, false, 1.5)
+			draw_line(c.get("p0") + tam / 2.0, c.get("p1") + tam / 2.0, C_PLAT, 1.0)
+			_txt(c.get("p1") + Vector2(0, -6), c.name, C_PLAT)
+		if String(c.name).begins_with("Beiral") and c is StaticBody2D and c.get_child_count() > 0:
+			var cs: CollisionShape2D = c.get_child(0)
+			var sz: Vector2 = (cs.shape as RectangleShape2D).size
+			_txt(c.position + cs.position - sz / 2.0 + Vector2(0, -6), c.name + " (mão única)", C_PLAT)
 	for c in lv.get_node("Entidades").get_children():
 		if c is Node2D:
 			var cor: Color = C_INIMIGO if c is Enemy else Color(0.85, 0.65, 0.4)

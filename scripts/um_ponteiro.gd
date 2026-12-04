@@ -8,6 +8,13 @@ func _setup() -> void:
 	prompt = "[E] Pegar o Ponteiro do Relógio"
 	size = Vector2(70, 80)
 	z_index = 3
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	UmArt.add_anim(sf, "pulso", "UM71_ponteiro", 6, 512, 512, 6, 9.0, true)
+	var spr := UmArt.anim_sprite(sf, Vector2(256, 256))
+	spr.position = Vector2(0, -34)
+	add_child(spr)
+	spr.play("pulso")
 	if main.events.has("um_ponteiro"):
 		queue_free.call_deferred()
 
@@ -25,6 +32,10 @@ func interact() -> void:
 
 
 func _draw() -> void:
+	pass
+
+
+func _draw_provisorio() -> void:
 	var c := Vector2(0, -34 + 4.0 * sin(t * 2.5))
 	draw_circle(c, 16.0, Color(1.0, 0.8, 0.5, 0.18))
 	var ang := t * 1.5

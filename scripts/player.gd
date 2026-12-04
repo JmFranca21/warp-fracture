@@ -1308,6 +1308,8 @@ func hurt(from: Vector2, dmg: int = 1, hazard: bool = false) -> void:
 		hook_carry = 0.0
 		if inv <= 0.0:
 			hp -= dmg
+			if spec != null:
+				spec.on_hurt()
 			main.on_player_hurt()
 			Fx.burst(level.fx, global_position + Vector2(0, -25), Color(1, 1, 1), 16, 280, 0.4, 0.07)
 		inv = 1.0
@@ -1342,6 +1344,8 @@ func hurt(from: Vector2, dmg: int = 1, hazard: bool = false) -> void:
 			velocity = spec.side() * (sl if sl != 0.0 else -float(facing)) * 340.0 - spec.down * 360.0
 	throw_t = 0.0
 	kick_t = 0.0
+	if spec != null:
+		spec.on_hurt()
 	main.on_player_hurt()
 	Fx.burst(level.fx, global_position + Vector2(0, -25), Color(1, 1, 1), 18, 300, 0.4, 0.07)
 	if hp <= 0:

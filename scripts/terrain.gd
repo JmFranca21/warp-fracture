@@ -14,7 +14,8 @@ var _espera := 0.0
 static func solidos(parent: Node) -> Array:
 	var out := []
 	for c in parent.get_children():
-		if c is StaticBody2D and c.get_script() == null and c.get_child_count() > 0 and c.get_child(0) is CollisionShape2D:
+		if c is StaticBody2D and c.get_script() == null and c.get_child_count() > 0 and c.get_child(0) is CollisionShape2D \
+				and not String(c.name).begins_with("Beiral"):          # beirais da Câmara: mão única, não são chão
 			var cs: CollisionShape2D = c.get_child(0)
 			if cs.shape is RectangleShape2D:
 				var sz: Vector2 = (cs.shape as RectangleShape2D).size

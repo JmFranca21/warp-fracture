@@ -1,0 +1,59 @@
+"""Importa a arte aprovada de Umbra (lote 2: UM10–UM90) e do Eco final (lote 3: EC100–EC103) para o jogo,
+sem tocar nos originais em colaboracao/entregas/.
+
+uso: python3 tools/import_umbra.py
+
+- Cada folha de produção vira um webp sem perdas em meia resolução (0,5), com o mesmo nome do PNG:
+  assets/umbra/UM10_idle.webp, assets/camara/EC100_idle.webp... As pranchas de revisão (_cena, _comparacao,
+  _quadros) ficam de fora.
+- Escala de jogo: as folhas foram desenhadas com D = 400 px e projetam a 0,2275 (Daymon com 91 px). Com a textura
+  em 0,5, o nó usa 0,455 (UmArt.NODE). Os fundos e o terreno (UM50–UM59) foram pintados a 2×: em 0,5 já ficam na
+  escala do jogo (nó a 1,0). O glifo e os ícones da UM90 ficam em resolução cheia.
+- O SHA-256 de cada PNG é conferido contra o ENTREGA.md da entrega; se não bater, o script para.
+"""
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "colaboracao/entregas"
+REVISAO = ("_cena", "_comparacao", "_quadros")
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main() -> int:
+    ids = sorted([d.name for d in SRC.iterdir() if d.is_dir() and re.fullmatch(r"UM[1-9]\d|EC10[0-9]", d.name)])
+    total = 0
+    for i in ids:
+        pasta = SRC / i
+        doc = (pasta / "ENTREGA.md").read_text(encoding="utf-8")
+        hashes = set(re.findall(r"[0-9a-f]{64}", doc))
+        out = ROOT / ("assets/camara" if i.startswith("EC") else "assets/umbra")
+        out.mkdir(parents=True, exist_ok=True)
+        for png in sorted(pasta.glob("*.png")):
+            if any(png.stem.endswith(s) for s in REVISAO):
+                continue
+            h = sha(png)
+            if h not in hashes:
+                print(f"SHA-256 de {png.relative_to(ROOT)} não confere com o ENTREGA.md")
+                return 1
+            im = Image.open(png)
+            im = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") else im.convert("RGB")
+            # o glifo do portal e os ícones do HUD (UM90) ficam em resolução cheia: são pequenos e desenhados na tela
+            meia = im if i == "UM90" else im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+            dest = out / (png.stem + ".webp")
+            meia.save(dest, "WEBP", lossless=True, quality=100, method=6)
+            total += 1
+            print(f"{png.name:32s} {im.width}×{im.height} -> {dest.relative_to(ROOT)} {meia.width}×{meia.height}")
+    print(f"{total} folhas importadas")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

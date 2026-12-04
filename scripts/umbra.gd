@@ -1,8 +1,9 @@
 class_name Umbra
 extends Node2D
-## Umbra, Fase 4 (roteiro: docs/fases/umbra_final/roteiro_fase4_e_final.md). Montada pelo código, com arte
-## provisória até o lote UM chegar. Esta versão traz a Zona A (Margem do Vazio) e o começo da Zona B (Jardim de
-## Faróis): Inversão, Lâmpadas, Membranas, Sombras Imitadoras, Olho Farol, Faróis e a Ponte de Sombra.
+## Umbra, Fase 4 (roteiro: docs/fases/umbra_final/roteiro_fase4_e_final.md). A fase está em cena
+## (scenes/fases/umbra.tscn, montada = true: os objetos são nós e _ligar() refaz as listas); layout() e _montar()
+## continuam aqui para gerar a cena (tools/gerar_cenas_finais.gd) e para LevelData.sem_cena. Arte do lote UM
+## (HANDOFF, seção 21): Margem do Vazio, Jardim de Faróis, Salão Torto, o Instante e o Coração de Umbra.
 ##
 ## Regra do universo (Exposição, roteiro 3.3): a luz direta enche o medidor (0,85/s); a sombra esvazia (1,2/s);
 ## cheio = 1 de dano, volta a 0,4. A luz é calculada por raio contra os sólidos (camada 1), não pelos pixels.
@@ -24,6 +25,10 @@ var _iris_luz := false
 var _iris_sombra := false
 var motes: Node2D
 var correntes: Array = []
+var terreno: UmTerreno
+@export var montada := false        # true na cena: os objetos já estão na fase (scenes/fases/umbra.tscn)
+@export var cfg: Dictionary = {}     # o que fica em dados: Correntes e o Coração (Eco, Dobras, Membranas e Lâmpadas dele)
+var amb: Texture2D
 
 
 # ------------------------------------------------------------------ layout
@@ -164,83 +169,15 @@ static func layout() -> Dictionary:
 # ------------------------------------------------------------------ montagem
 func _ready() -> void:
 	main = level.main
-	var d: Dictionary = level.data["umbra"]
 	z_index = -5
-	for c in d["lampadas"]:
-		var l := UmLampada.new()
-		l.umbra = self
-		l.position = c
-		level.objects.add_child(l)
-		luzes.append(l)
-	for f in d["farois"]:
-		var fr := UmFarol.new()
-		fr.umbra = self
-		fr.cfg = f
-		fr.position = f["pos"]
-		level.objects.add_child(fr)
-		luzes.append(fr)
-	for r in d["membranas"]:
-		var m := UmMembrana.new()
-		m.rect = r
-		level.objects.add_child(m)
-	for r in d["pontes"]:
-		var pt := UmPonte.new()
-		pt.umbra = self
-		pt.rect = r
-		level.add_child(pt)
-	for c in d["lanternas"]:
-		var ln := UmLanterna.new()
-		ln.main = main
-		ln.umbra = self
-		ln.theme = "umbra"
-		ln.position = c
-		level.objects.add_child(ln)
-	for c in d["sombras"]:
-		var s := UmSombra.new()
-		s.level = level
-		s.umbra = self
-		s.position = c[0]
-		s.atraso = c[1]
-		level.entities.add_child.call_deferred(s)
-	for c in d.get("espelhos", []):
-		var es := UmEspelho.new()
-		es.main = main
-		es.umbra = self
-		es.theme = "umbra"
-		es.position = c
-		level.objects.add_child(es)
-	for pl in d.get("placas", []):
-		var pc := UmPlaca.new()
-		pc.umbra = self
-		pc.pid = pl["id"]
-		pc.position = pl["pos"]
-		level.objects.add_child(pc)
-	for pt in d.get("portas", []):
-		var po := UmPorta.new()
-		po.umbra = self
-		po.pid = pt["id"]
-		po.rect = pt["rect"]
-		level.objects.add_child(po)
-	for rg in d.get("rasgos", []):
-		var rv := UmRasga.new()
-		rv.level = level
-		rv.umbra = self
-		rv.dir = rg["dir"]
-		rv.position = rg["pos"]
-		level.entities.add_child.call_deferred(rv)
-	correntes = d.get("correntes", [])
-	for sd in d.get("instante", []):
-		_sala(sd)
-	if d.has("coracao"):
-		_coracao(d["coracao"])
-	for o in d["olhos"]:
-		var e := UmOlho.new()
-		e.level = level
-		e.umbra = self
-		e.base_deg = o["base"]
-		e.position = o["pos"]
-		level.entities.add_child.call_deferred(e)
-		luzes.append(e)
+	if montada:
+		_ligar()
+	else:
+		cfg = level.data["umbra"]
+		_montar()
+	correntes = cfg.get("correntes", [])
+	if cfg.has("coracao"):
+		_coracao(cfg["coracao"])
 	var cl := CanvasLayer.new()
 	cl.layer = -10
 	cl.follow_viewport_enabled = false
@@ -248,11 +185,176 @@ func _ready() -> void:
 	var fundo := UmFundo.new()
 	fundo.umbra = self
 	cl.add_child(fundo)
+	# molduras de câmera (UM57) e primeiro plano (UM58): na frente do mundo, atrás do HUD
+	var cf := CanvasLayer.new()
+	cf.layer = 2
+	add_child(cf)
+	var mold := UmMoldura.new()
+	mold.umbra = self
+	cf.add_child(mold)
 	motes = Node2D.new()
 	motes.z_index = 25
 	motes.draw.connect(_draw_motes)
 	add_child(motes)
 	queue_redraw()
+
+
+## Montagem pelo código (sem a cena, ou para gerar scenes/fases/umbra.tscn em tools/gerar_cenas_finais.gd).
+func _montar() -> void:
+	var d: Dictionary = cfg
+	for c in d["lampadas"]:
+		var l := UmLampada.new()
+		l.umbra = self
+		l.position = c
+		l.name = "Lampada_%02d" % (d["lampadas"].find(c) + 1)
+		level.objects.add_child(l)
+		luzes.append(l)
+	for f in d["farois"]:
+		var fr := UmFarol.new()
+		fr.umbra = self
+		fr.cfg = f
+		fr.position = f["pos"]
+		fr.name = "Farol_%02d" % (d["farois"].find(f) + 1)
+		level.objects.add_child(fr)
+		luzes.append(fr)
+	for r in d["membranas"]:
+		var m := UmMembrana.new()
+		m.rect = r
+		m.name = "Membrana_%02d" % (d["membranas"].find(r) + 1)
+		level.objects.add_child(m)
+	for r in d["pontes"]:
+		var pt := UmPonte.new()
+		pt.umbra = self
+		pt.rect = r
+		pt.name = "PonteDeSombra_%02d" % (d["pontes"].find(r) + 1)
+		level.add_child(pt)
+	for c in d["lanternas"]:
+		var ln := UmLanterna.new()
+		ln.main = main
+		ln.umbra = self
+		ln.theme = "umbra"
+		ln.position = c
+		ln.name = "LanternaNegra_%02d" % (d["lanternas"].find(c) + 1)
+		level.objects.add_child(ln)
+	for c in d["sombras"]:
+		var s := UmSombra.new()
+		s.level = level
+		s.umbra = self
+		s.position = c[0]
+		s.atraso = c[1]
+		s.name = "Sombra_%02d" % (d["sombras"].find(c) + 1)
+		level.entities.add_child.call_deferred(s)
+	for c in d.get("espelhos", []):
+		var es := UmEspelho.new()
+		es.main = main
+		es.umbra = self
+		es.theme = "umbra"
+		es.position = c
+		es.name = "EspelhoDeFase"
+		level.objects.add_child(es)
+	for pl in d.get("placas", []):
+		var pc := UmPlaca.new()
+		pc.umbra = self
+		pc.pid = pl["id"]
+		pc.position = pl["pos"]
+		pc.name = "PlacaDePressao_" + pc.pid
+		level.objects.add_child(pc)
+	for pt in d.get("portas", []):
+		var po := UmPorta.new()
+		po.umbra = self
+		po.pid = pt["id"]
+		po.rect = pt["rect"]
+		po.name = "PortaDeSombra_" + po.pid
+		level.objects.add_child(po)
+	for rg in d.get("rasgos", []):
+		var rv := UmRasga.new()
+		rv.level = level
+		rv.umbra = self
+		rv.dir = rg["dir"]
+		rv.position = rg["pos"]
+		rv.name = "RasgaVao_%02d" % (d["rasgos"].find(rg) + 1)
+		level.entities.add_child.call_deferred(rv)
+	for sd in d.get("instante", []):
+		_sala(sd)
+	for o in d["olhos"]:
+		var e := UmOlho.new()
+		e.level = level
+		e.umbra = self
+		e.base_deg = o["base"]
+		e.position = o["pos"]
+		e.name = "OlhoFarol_%02d" % (d["olhos"].find(o) + 1)
+		level.entities.add_child.call_deferred(e)
+		luzes.append(e)
+	# fundos de sala presos ao mundo: o Instante (UM53, ponto zero da pintura em (800, 353)) com o anel do
+	# ponto zero de cada sala, e o Coração (UM54, canto em (13.960,5; −503,5))
+	for sd in d.get("instante", []):
+		if sd["id"] == "c4":
+			continue
+		var bg := Sprite2D.new()
+		bg.texture = UmArt.tex("UM53_instante")
+		bg.centered = false
+		bg.position = sd["zero"] - Vector2(800, 353)
+		bg.z_index = -4
+		bg.material = _borda_suave()
+		bg.name = "FundoInstante_" + sd["id"]
+		add_child(bg)
+	for sd in d.get("instante", []):
+		var an := AnimatedSprite2D.new()
+		an.sprite_frames = SpriteFrames.new()
+		an.sprite_frames.remove_animation("default")
+		UmArt.add_anim(an.sprite_frames, "anel", "UM53_anel", 4, 1600, 1600, 2, 5.0, true)
+		an.position = sd["zero"]
+		an.scale = Vector2.ONE * (0.5 / UmArt.IMPORT)
+		an.z_index = -3
+		an.modulate = Color(1, 1, 1, 0.85)
+		an.autoplay = "anel"
+		an.play("anel")
+		an.name = "AnelPontoZero_" + sd["id"]
+		add_child(an)
+	if d.has("coracao"):
+		var co := Sprite2D.new()
+		co.texture = UmArt.tex("UM54_coracao")
+		co.centered = false
+		co.position = Vector2(13960.5, -503.5)
+		co.z_index = -4
+		co.material = _borda_suave()
+		co.name = "FundoCoracao"
+		add_child(co)
+	terreno = UmTerreno.new()
+	terreno.blocos = level.data["solids"]
+	terreno.z_index = 1
+	terreno.name = "Terreno"
+	add_child(terreno)
+
+
+## Cena pronta (montada = true): os objetos já estão na fase; refaz as listas e as ligações entre eles.
+func _ligar() -> void:
+	var salas := {}
+	var todos := level._descendentes(level)
+	for n in todos:
+		if n is UmInstante:
+			salas[n.rid] = n
+			if n.modo == "contagem":
+				luzes.append(n)
+		elif n is UmLampada or n is UmFarol or n is UmOlho:
+			luzes.append(n)
+		elif n is UmTerreno:
+			terreno = n
+	for n in todos:
+		if n is UmDestroco and salas.has(n.sala_id):
+			salas[n.sala_id].destrocos.append(n)
+		elif n is UmRelogio:
+			n.sala = salas.get(n.sala_id)
+		elif n is UmLampada and n.sala_id != "":
+			n.sala = salas.get(n.sala_id)
+	if terreno != null:
+		terreno.blocos = level.data["solids"]      # segue os Solido_NN da cena
+
+
+static func _borda_suave() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/borda_suave.gdshader")
+	return m
 
 
 # ------------------------------------------------------------------ luz
@@ -299,8 +401,29 @@ var lampadas_eco: Array = []         # [x, UmLampada]: acendem quando o Eco pass
 var frag_pos := Vector2.INF
 
 
+var esfera: AnimatedSprite2D
+var cristal: AnimatedSprite2D
+
+
 func _coracao(cd: Dictionary) -> void:
 	frag_pos = cd["fragmento"]
+	if not main.frags.has("umbra"):
+		var sf := SpriteFrames.new()
+		sf.remove_animation("default")
+		UmArt.add_anim(sf, "repouso", "UM72_esfera", 6, 640, 640, 6, 6.0, true, 0)
+		UmArt.add_anim(sf, "ruptura", "UM72_esfera", 6, 640, 640, 6, 10.0, false, 1)
+		esfera = UmArt.anim_sprite(sf, Vector2(320, 320), 0.5 / UmArt.IMPORT)     # disco de 300 px no jogo
+		esfera.position = frag_pos
+		esfera.z_index = -2
+		esfera.play("repouso")
+		add_child(esfera)
+		var cf := SpriteFrames.new()
+		cf.remove_animation("default")
+		UmArt.add_anim(cf, "giro", "UM72_fragmento", 8, 384, 384, 4, 8.0, true)
+		cristal = UmArt.anim_sprite(cf, Vector2(192, 192))
+		cristal.position = frag_pos
+		cristal.play("giro")
+		add_child(cristal)
 	if main.frags.has("umbra"):
 		frag_roubado = true          # já recuperado: o Coração fica quieto
 		return
@@ -356,6 +479,7 @@ func _sala(sd: Dictionary) -> void:
 	sala.zero = sd["zero"]
 	sala.t0 = sd["t0"]
 	sala.memorias = sd.get("memorias", [])
+	sala.name = "SalaDoInstante_" + sala.rid
 	level.add_child(sala)
 	if sala.modo == "contagem":
 		luzes.append(sala)
@@ -369,6 +493,8 @@ func _sala(sd: Dictionary) -> void:
 		d.p1 = escada + dd[3]
 		d.p0 = (escada - d.p1 * t_escada) / (1.0 - t_escada)
 		d.t = sala.t0
+		d.sala_id = sala.rid
+		d.name = "Destroco_%s_%02d" % [sala.rid, sala.destrocos.size() + 1]
 		level.add_child(d)
 		sala.destrocos.append(d)
 	for dd in sd.get("destrocos_abs", []):
@@ -378,6 +504,8 @@ func _sala(sd: Dictionary) -> void:
 		d.p1 = dd[2]
 		d.rect_size = dd[3]
 		d.t = sala.t0
+		d.sala_id = sala.rid
+		d.name = "Destroco_%s_%02d" % [sala.rid, sala.destrocos.size() + 1]
 		level.add_child(d)
 		sala.destrocos.append(d)
 	if sd.has("relogio"):
@@ -387,12 +515,15 @@ func _sala(sd: Dictionary) -> void:
 		r.sala = sala
 		r.theme = "umbra"
 		r.position = sd["relogio"]
+		r.sala_id = sala.rid
+		r.name = "RelogioDoInstante_" + sala.rid
 		level.objects.add_child(r)
 	if sd.has("ponteiro"):
 		var pt := UmPonteiro.new()
 		pt.main = main
 		pt.theme = "umbra"
 		pt.position = sd["ponteiro"]
+		pt.name = "PonteiroDoRelogio"
 		level.objects.add_child(pt)
 	if sd.has("lampada_passado"):
 		var l := UmLampada.new()
@@ -400,6 +531,8 @@ func _sala(sd: Dictionary) -> void:
 		l.sala = sala
 		l.t_max = sd["lampada_passado"][1]
 		l.position = sd["lampada_passado"][0]
+		l.sala_id = sala.rid
+		l.name = "LampadaDoPassado_" + sala.rid
 		level.objects.add_child(l)
 		luzes.append(l)
 
@@ -475,23 +608,17 @@ func _process(_dt: float) -> void:
 
 # ------------------------------------------------------------------ desenho
 func _draw() -> void:
-	var rng := RandomNumberGenerator.new()
-	for r: Rect2 in level.data["solids"]:
-		rng.seed = int(r.position.x * 7.0 + r.position.y)
-		_ilha(r, rng)
 	for c in correntes:
 		var r: Rect2 = c[0]
 		draw_rect(r, Color(UmArt.MEMBRANA, 0.05))
 		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
 		for i in 4:
 			_tracejado(pts[i], pts[i + 1], Color(UmArt.BORDA, 0.35))
-	if frag_pos != Vector2.INF and not frag_roubado:
-		# esfera de silêncio com o fragmento 4 (provisório até a UM72)
-		draw_circle(frag_pos, 150.0, Color(0.85, 0.82, 0.95, 0.06))
-		draw_arc(frag_pos, 150.0, 0, TAU, 64, Color(0.9, 0.9, 1.0, 0.18), 2.0, true)
-		draw_circle(frag_pos, 22.0, Color(UmArt.UNIVERSO, 0.3))
-		draw_colored_polygon(PackedVector2Array([frag_pos + Vector2(0, -18), frag_pos + Vector2(12, 0), frag_pos + Vector2(0, 18),
-			frag_pos + Vector2(-12, 0)]), UmArt.UNIVERSO.lightened(0.35))
+	if esfera != null and frag_roubado and esfera.animation == "repouso":
+		# a tomada pelo Eco rompe a esfera uma vez (quadros 7–12) e o cristal sai com ele
+		esfera.play("ruptura")
+		esfera.animation_finished.connect(esfera.hide)
+		cristal.hide()
 	for db in dobras:
 		var r: Rect2 = db[0]
 		var up: bool = db[1] < 0.0
@@ -541,7 +668,16 @@ func _draw_motes() -> void:
 	if main.cam == null:
 		return
 	var c: Vector2 = main.cam.global_position
-	for i in 90:
+	if amb == null:
+		amb = UmArt.tex("UM59_ambiente")
+	var ce := amb.get_width() / 4.0
+	for i in 40:
+		var sx2 := fmod(i * 131.7, 1500.0) - 750.0
+		var y2 := c.y + 420.0 - fmod(t * (10.0 + fmod(i * 7.3, 14.0)) + i * 71.0, 900.0)
+		var q := (i % 4) + 4 * (0 if i % 3 else (2 if i % 2 else 1))       # poeira, e às vezes névoa ou fio
+		var src := Rect2(Vector2(q % 4, floori(q / 4.0)) * ce, Vector2(ce, ce))
+		motes.draw_texture_rect_region(amb, Rect2(Vector2(c.x + sx2 + sin(t * 0.5 + i) * 10.0, y2) - Vector2(64, 64), Vector2(128, 128)), src, Color(1, 1, 1, 0.55))
+	for i in 50:
 		var sx := fmod(i * 97.13, 1500.0) - 750.0
 		var spd := 18.0 + fmod(i * 13.7, 30.0)
 		var y := c.y + 420.0 - fmod(t * spd + i * 53.0, 900.0)

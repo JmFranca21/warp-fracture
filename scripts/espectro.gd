@@ -1,6 +1,6 @@
 class_name Espectro
 extends Node2D
-## Forma de Daymon em Umbra (roteiro, seção 3): física, ações e desenho provisório do manto.
+## Forma de Daymon em Umbra (roteiro, seção 3): física, ações e a arte do manto (folhas UM10–UM14 aprovadas).
 ## O Player cria este nó quando form == "espectro" e entrega a ele o _physics_process inteiro.
 ##   Espaço: pular (segurar no ar = planar)      J / clique: Toque Drenante (70 px; apaga Lâmpadas)
 ##   K / clique direito: Inversão (sem custo; uma no ar)   F: Eclipse (1/3 de energia; apaga as luzes num raio de 360 px por 4 s)
@@ -30,13 +30,134 @@ var flip_t := 0.0               # animação do giro da inversão
 var toque_t := 0.0
 var plan := 0.0
 var mov := 0.0
-var transform_t := 0.0          # transformação de chegada (cena C2 provisória)
+var transform_t := 0.0          # transformação de chegada (C2: folha UM13)
 var t := 0.0
+var eclipse_anim := 0.0         # pose do Eclipse (UM11)
+var arte: Node2D                # gira com a zona (Correntes) e vira com a Inversão
+var corpo: AnimatedSprite2D     # UM10 + UM11 + UM13
+var expo: AnimatedSprite2D      # Exposição sobre o manto (UM12)
+var _expo_antes := 0.0
+var _hurt_t := 0.0
+
+const FRAMES_PATH := "espectro"   # chave do cache das SpriteFrames (montadas uma vez)
+static var _sf_corpo: SpriteFrames
+static var _sf_expo: SpriteFrames
 
 
 func _ready() -> void:
 	z_index = 1
 	p.add_to_group("player_umbra")
+	_montar_arte()
+
+
+## As folhas do Espectro (pivô de apoio (256, 480) nas células de 512 e de 768 px; escala 0,2275 do original).
+static func frames_corpo() -> SpriteFrames:
+	if _sf_corpo != null:
+		return _sf_corpo
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	UmArt.add_anim(sf, "idle", "UM10_idle", 8, 512, 512, 8, 10.0, true)
+	UmArt.add_anim(sf, "move", "UM10_move", 8, 512, 512, 8, 13.0, true)
+	UmArt.add_anim(sf, "jump", "UM10_jump", 3, 512, 512, 3, 14.0, false)
+	UmArt.add_anim(sf, "fall", "UM10_fall", 2, 512, 512, 4, 11.0, true)
+	UmArt.add_anim(sf, "planar", "UM10_fall", 2, 512, 512, 4, 8.0, true, -1, 2)
+	UmArt.add_anim(sf, "inversao", "UM10_inversao", 6, 512, 512, 6, 30.0, false)
+	UmArt.add_anim(sf, "atravessar", "UM10_atravessar", 5, 512, 512, 5, 28.0, false)
+	UmArt.add_anim(sf, "hurt", "UM10_hurt", 2, 512, 512, 2, 18.0, false)
+	UmArt.add_anim(sf, "death", "UM10_death", 8, 512, 512, 8, 12.0, false)
+	UmArt.add_anim(sf, "transformar", "UM13_transformar", 10, 512, 512, 10, 10.0 / 1.4, false)
+	# Toque e Eclipse: células de 768 × 512 com o mesmo apoio (256, 480); o sprite usa o deslocamento da célula maior
+	UmArt.add_anim(sf, "toque", "UM11_toque", 6, 768, 512, 6, 24.0, false)
+	UmArt.add_anim(sf, "eclipse", "UM11_eclipse", 8, 768, 512, 8, 16.0, false)
+	_sf_corpo = sf
+	return sf
+
+
+static func frames_expo() -> SpriteFrames:
+	if _sf_expo != null:
+		return _sf_expo
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	UmArt.add_anim(sf, "terco", "UM12_exposicao", 4, 512, 512, 4, 9.0, true, 0)
+	UmArt.add_anim(sf, "dois_tercos", "UM12_exposicao", 4, 512, 512, 4, 10.0, true, 1)
+	UmArt.add_anim(sf, "impacto", "UM12_exposicao", 4, 512, 512, 4, 24.0, false, 2)
+	_sf_expo = sf
+	return sf
+
+
+func _montar_arte() -> void:
+	arte = Node2D.new()
+	add_child(arte)
+	corpo = UmArt.anim_sprite(frames_corpo(), Vector2(256, 480))
+	arte.add_child(corpo)
+	corpo.play("idle")
+	expo = UmArt.anim_sprite(frames_expo(), Vector2(256, 480))
+	expo.visible = false
+	arte.add_child(expo)
+	expo.animation_finished.connect(func(): expo.visible = false)
+
+
+## Escolhe a pose da folha pelo estado (chamado a cada quadro).
+func _pose(dt: float) -> void:
+	if corpo == null:
+		return
+	_hurt_t = maxf(0.0, _hurt_t - dt)
+	eclipse_anim = maxf(0.0, eclipse_anim - dt)
+	var on_floor := p.is_on_floor()
+	var an := "idle"
+	if p.dead:
+		an = "death"
+	elif transform_t > 0.0:
+		an = "transformar"
+	elif _hurt_t > 0.0:
+		an = "hurt"
+	elif toque_t > 0.0:
+		an = "toque"
+	elif eclipse_anim > 0.0:
+		an = "eclipse"
+	elif flip_t > 0.0:
+		an = "inversao"
+	elif p.dash_t > 0.0:
+		an = "atravessar"
+	elif not on_floor:
+		var vy := p.velocity.dot(down)
+		an = "jump" if vy < 0.0 else ("planar" if plan > 0.5 else "fall")
+	elif mov > 0.15:
+		an = "move"
+	if corpo.animation != an:
+		corpo.play(an)
+	# células de 768 px (Toque, Eclipse) e de 512 px têm o mesmo apoio (256, 480)
+	corpo.offset = -Vector2(256, 480) * UmArt.IMPORT
+	# virada da Inversão: as células giram em torno do centro (256, 256); a última já vem de cabeça para baixo
+	var rot := z.angle() - PI / 2.0
+	arte.rotation = rot
+	if an == "inversao":
+		corpo.offset = -Vector2(256, 256) * UmArt.IMPORT
+		arte.position = -down * H * 0.5
+		arte.scale = Vector2(p.facing, -gs)
+	else:
+		arte.position = Vector2.ZERO
+		arte.scale = Vector2(p.facing, gs)
+	var a := 1.0
+	if p.inv > 0.0 and not p.dead and _hurt_t <= 0.0 and fmod(p.inv, 0.16) < 0.08:
+		a = 0.45
+	corpo.modulate.a = a
+	# Exposição: 1/3 e 2/3 em loop; o impacto quando o medidor estoura (cai de cheio para 0,4)
+	var e: float = p.exposure
+	if _expo_antes >= 0.95 and e < 0.6 and e > 0.0:
+		expo.visible = true
+		expo.play("impacto")
+	elif expo.animation != "impacto" or not expo.is_playing():
+		var alvo := "dois_tercos" if e >= 2.0 / 3.0 else ("terco" if e >= 1.0 / 3.0 else "")
+		expo.visible = alvo != "" and an in ["idle", "move", "fall", "planar", "jump"]
+		if alvo != "" and expo.animation != alvo:
+			expo.play(alvo)
+	_expo_antes = e
+
+
+## Dano no Espectro: o clarão branco frio (UM10 hurt).
+func on_hurt() -> void:
+	_hurt_t = 0.2
 
 
 ## Centro do corpo (ponto usado para luz, golpes e câmera).
@@ -102,7 +223,10 @@ func invert() -> void:
 	p.squash = -0.5
 	AudioMgr.sfx("inversao", Vector2.INF, -3.0, 0.05)
 	var c := center()
-	Fx.ring(p.level.fx, c + down * H * 0.5, Color(UmArt.BORDA, 0.8), 34, 0.3, 3)
+	# anel da virada (UM14): a base no ponto de apoio de onde o Espectro saiu
+	var anel := _fx_sheet("UM14_inversao", 6, 512, 256, 6, Vector2(256, 177), 20.0, c - down * H * 0.5, UmArt.NODE, false, p.level.fx)
+	anel.rotation = z.angle() - PI / 2.0
+	anel.scale.y *= -gs
 	Fx.burst(p.level.fx, c, Color(UmArt.BORDA, 0.6), 8, 140, 0.35, 0.04, 0)
 
 
@@ -182,6 +306,7 @@ func physics(dt: float) -> void:
 				p.facing = int(signf(dir))
 			p.dash_t = DASH_T
 			p.dash_cd = Upgrades.dash_cd(p.main)
+			_rastro()
 			if not on_floor:
 				p.air_dash = false
 			AudioMgr.sfx("atravessar", Vector2.INF, -3.0, 0.05)
@@ -292,16 +417,38 @@ func _eclipse() -> void:
 	p.energy -= ECLIPSE_CUSTO
 	um.eclipse(center())
 	p.main.add_shake(6.0)
+	eclipse_anim = 0.5
+	_fx_sheet("UM14_onda_eclipse", 8, 1600, 1600, 4, Vector2(800, 800), 8.0 / 0.45, center(), 0.91, false, p.level.fx)
 
 
 func _ghost() -> void:
-	var g := EspectroRastro.new()
-	g.global_position = p.global_position
-	g.gs = gs
-	g.rot = z.angle() - PI / 2.0
-	g.facing = p.facing
-	g.t0 = t
-	p.level.add_fx(g)
+	pass          # o rastro do Atravessar é a folha UM14 (_rastro), tocada uma vez no começo
+
+
+## Rastro do Atravessar (UM14): três cópias do manto ficando para trás, com o apoio (557, 480) no do Espectro.
+func _rastro() -> void:
+	var r := _fx_sheet("UM14_rastro", 5, 768, 512, 5, Vector2(557, 480), 5.0 / 0.22, Vector2.ZERO, UmArt.NODE, false, arte)
+	r.position = Vector2.ZERO
+	r.z_index = -1
+
+
+## Efeito de uma folha (toca uma vez e some). esc é a escala do nó sobre a textura importada.
+func _fx_sheet(nome: String, n: int, cw: float, ch: float, cols: int, pivo: Vector2, fps: float, pos: Vector2, esc: float,
+		loop: bool, pai: Node) -> AnimatedSprite2D:
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	UmArt.add_anim(sf, "fx", nome, n, cw, ch, cols, fps, loop)
+	var s := UmArt.anim_sprite(sf, pivo, esc)
+	s.z_index = 3
+	if pai == p.level.fx:
+		s.global_position = pos
+		p.level.add_fx(s)
+	else:
+		pai.add_child(s)
+		s.position = pos
+	s.play("fx")
+	s.animation_finished.connect(s.queue_free)
+	return s
 
 
 ## Chegada em Umbra: o corpo vira fumaça e se fecha no manto (C2 provisória).
@@ -310,56 +457,5 @@ func play_transform() -> void:
 	AudioMgr.sfx("eco_dobra", Vector2.INF, -6.0, 0.0)
 
 
-func _process(_dt: float) -> void:
-	queue_redraw()
-
-
-func _draw() -> void:
-	var mv := mov
-	var a := 1.0
-	if p.inv > 0.0 and not p.dead and fmod(p.inv, 0.16) < 0.08:
-		a = 0.45
-	if p.dash_t > 0.0:
-		a = 0.5
-	if p.dead:
-		a = 0.6
-	var s := Vector2(p.facing, gs)
-	var rot := z.angle() - PI / 2.0
-	if flip_t > 0.0:
-		s.y *= absf(cos((0.2 - flip_t) / 0.2 * PI)) * 0.8 + 0.2
-	var sq := p.squash
-	s *= Vector2(1.0 + sq * 0.12, 1.0 - sq * 0.12)
-	draw_set_transform(Vector2.ZERO, rot, s)
-	if transform_t > 0.0:
-		var k := clampf(1.0 - transform_t / 1.4, 0.0, 1.0)
-		# silhueta humana se desfazendo de baixo para cima, manto se fechando por cima
-		var cut := -62.0 * (1.0 - k)
-		draw_rect(Rect2(-9, cut, 18, -cut - 0.0), Color(0.55, 0.75, 0.95, 0.6 * (1.0 - k)))
-		for i in 8:
-			var y := -fmod(t * 60.0 + i * 9.0, 62.0)
-			draw_circle(Vector2(sin(i * 1.9 + t * 4.0) * 12.0, y), 3.0, Color(UmArt.MANTO[2], 0.5 * (1.0 - k)))
-		a *= k
-	UmArt.draw_manto(self, Vector2.ZERO, t, {"mov": mv, "plan": plan, "alpha": a, "contorno": true,
-		"toque": clampf(toque_t / 0.25, 0.0, 1.0) if toque_t > 0.0 else 0.0})
-	UmArt.draw_exposicao(self, Vector2.ZERO, t, p.exposure)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## Rastro do Atravessar (3 cópias translúcidas que somem).
-class EspectroRastro extends Node2D:
-	var gs := 1.0
-	var rot := 0.0
-	var facing := 1
-	var t0 := 0.0
-	var life := 0.22
-
-	func _process(dt: float) -> void:
-		life -= dt
-		if life <= 0.0:
-			queue_free()
-			return
-		queue_redraw()
-
-	func _draw() -> void:
-		draw_set_transform(Vector2.ZERO, rot, Vector2(facing * 1.15, gs * 0.95))
-		UmArt.draw_manto(self, Vector2.ZERO, t0, {"mov": 1.0, "alpha": life / 0.22 * 0.35, "costura": false})
+func _process(dt: float) -> void:
+	_pose(dt)

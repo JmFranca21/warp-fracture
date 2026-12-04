@@ -2,7 +2,7 @@ class_name UmEspelho
 extends Interactable
 ## Espelho de Fase (Umbra, M7): placa no chão. E grava 5 s do movimento do Espectro; depois, uma Sombra
 ## Gravada (lilás, não fere) repete o percurso em loop. Ela aperta Placas (UmPlaca) e segura Portas.
-## Gravar de novo apaga a gravação anterior. Arte provisória até a UM71.
+## Gravar de novo apaga a gravação anterior. Arte: folha UM71_espelho (1 parado, 2–7 contagem, 8–13 reproduzir).
 
 const DURACAO := 5.0
 
@@ -10,12 +10,41 @@ var umbra: Umbra
 var gravando := 0.0
 var quadros: Array = []        # [posição, down, facing], um por quadro de física
 var eco: UmEco = null
+var spr: AnimatedSprite2D
+static var _sf: SpriteFrames
+
+
+static func frames() -> SpriteFrames:
+	if _sf == null:
+		_sf = SpriteFrames.new()
+		_sf.remove_animation("default")
+		UmArt.add_anim(_sf, "parado", "UM71_espelho", 1, 512, 512, 13, 1.0, false)
+		UmArt.add_anim(_sf, "gravar", "UM71_espelho", 6, 512, 512, 13, 1.0, false, -1, 1)
+		UmArt.add_anim(_sf, "tocar", "UM71_espelho", 6, 512, 512, 13, 9.0, true, -1, 7)
+	return _sf
 
 
 func _setup() -> void:
 	prompt = "[E] Gravar 5 s no Espelho de Fase"
 	size = Vector2(110, 90)
 	z_index = 1
+	spr = UmArt.anim_sprite(frames(), Vector2(256, 472))
+	add_child(spr)
+	spr.play("parado")
+
+
+func _process(dt: float) -> void:
+	super._process(dt)
+	if gravando > 0.0:
+		# uma marca se apaga por segundo: a célula é escolhida pelos segundos que faltam
+		spr.animation = "gravar"
+		spr.stop()
+		spr.frame = clampi(5 - ceili(gravando), 0, 5)
+	elif is_instance_valid(eco):
+		if spr.animation != "tocar":
+			spr.play("tocar")
+	elif spr.animation != "parado":
+		spr.play("parado")
 
 
 func interact() -> void:
@@ -50,6 +79,10 @@ func _physics_process(dt: float) -> void:
 
 
 func _draw() -> void:
+	pass
+
+
+func _draw_provisorio() -> void:
 	var rec := gravando > 0.0
 	var tocando := is_instance_valid(eco)
 	draw_rect(Rect2(-52, -6, 104, 6), Color("2c2650"))

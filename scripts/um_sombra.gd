@@ -2,13 +2,13 @@ class_name UmSombra
 extends Enemy
 ## Sombra Imitadora (Umbra): repete o percurso do jogador com 1 s de atraso, inclusive as Inversões.
 ## Encostar dá 1 de dano. No escuro é imune ao Toque Drenante; na luz, se desfaz em 0,6 s (roteiro, seção 6).
-## Arte provisória: o manto do Espectro sem as costuras ciano, preto-violeta, olhos vermelhos.
+## Arte: folha UM30 (surgir, repouso, mover, inverter e desfazer na luz; apoio (256, 480), escala 0,2275).
 
 const DESFAZ := 0.6
 const ACORDA := 460.0
 
 var umbra: Umbra
-var atraso := 1.0             # quanto tempo atrás do jogador (1 s no roteiro; a segunda Sombra de uma sala vem mais atrás)
+@export var atraso := 1.0             # quanto tempo atrás do jogador (1 s no roteiro; a segunda Sombra de uma sala vem mais atrás)
 var ativa := false
 var surgir := 0.0             # 0→1 ao acordar (sai do chão)
 var buf: Array = []           # [tempo, posição, gs, facing]
@@ -17,6 +17,22 @@ var face := 1
 var luz_t := 0.0
 var mov := 0.0
 var _imune_t := 0.0
+var _gs_antes := 1.0
+var _virar_t := 0.0
+var spr: AnimatedSprite2D
+static var _sf: SpriteFrames
+
+
+static func frames() -> SpriteFrames:
+	if _sf == null:
+		_sf = SpriteFrames.new()
+		_sf.remove_animation("default")
+		UmArt.add_anim(_sf, "surgir", "UM30_sombra", 6, 512, 512, 8, 12.0, false, 0)
+		UmArt.add_anim(_sf, "repouso", "UM30_sombra", 6, 512, 512, 8, 9.0, true, 1)
+		UmArt.add_anim(_sf, "mover", "UM30_sombra", 8, 512, 512, 8, 13.0, true, 2)
+		UmArt.add_anim(_sf, "inverter", "UM30_sombra", 6, 512, 512, 8, 30.0, false, 3)
+		UmArt.add_anim(_sf, "desfazer", "UM30_sombra", 8, 512, 512, 8, 13.0, false, 4)
+	return _sf
 
 
 func _ready() -> void:
@@ -28,6 +44,11 @@ func _ready() -> void:
 	setup_hurt(Vector2(22, 48), Vector2(0, -28))
 	hurt_area.monitorable = false
 	z_index = 1
+	spr = UmArt.anim_sprite(frames(), Vector2(256, 480))
+	add_child(spr)
+	spr.animation = "surgir"
+	spr.frame = 0
+	spr.stop()
 
 
 func center() -> Vector2:
@@ -89,11 +110,44 @@ func take_hit(dmg: int, from: Vector2) -> void:
 		super.take_hit(dmg, from)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_virar_t = maxf(0.0, _virar_t - dt)
+	if gs != _gs_antes:
+		_gs_antes = gs
+		_virar_t = 0.2
+	var a := 1.0
+	if not ativa:
+		_pose_manual("surgir", 0.0)
+		a = 0.8
+	elif luz_t > 0.05:
+		_pose_manual("desfazer", luz_t / DESFAZ)          # a luz desfaz do capuz para a barra
+	elif surgir < 1.0:
+		_pose_manual("surgir", surgir)
+	elif _virar_t > 0.0:
+		if spr.animation != "inverter":
+			spr.play("inverter")
+	else:
+		var an := "mover" if mov > 0.15 else "repouso"
+		if spr.animation != an or not spr.is_playing():
+			spr.play(an)
+	# a virada desenhada já termina de cabeça para baixo: durante ela, o sprite não espelha
+	var vira := spr.animation == "inverter"
+	spr.scale = Vector2(face * UmArt.NODE, (-gs if vira else gs) * UmArt.NODE)
+	spr.offset = -Vector2(256, 256 if vira else 480) * UmArt.IMPORT
+	spr.position = Vector2(0, -28.0 * gs) if vira else Vector2.ZERO
+	spr.modulate = Color(1, 1, 1, a) if flash <= 0.0 else Color(2, 2, 2, a)
 	queue_redraw()
 
 
-func _draw() -> void:
+## Quadro escolhido pelo progresso (0–1) de uma fileira tocada uma vez (surgir, desfazer).
+func _pose_manual(an: String, k: float) -> void:
+	if spr.animation != an:
+		spr.animation = an
+	spr.stop()
+	spr.frame = clampi(int(k * spr.sprite_frames.get_frame_count(an)), 0, spr.sprite_frames.get_frame_count(an) - 1)
+
+
+func _draw_provisorio() -> void:
 	if not ativa:
 		# poça escura no chão, com dois pontinhos vermelhos
 		draw_colored_polygon(Art.ellipse(Vector2(0, -2), 22.0, 4.0, 16), Color(UmArt.SOMBRA[0], 0.9))

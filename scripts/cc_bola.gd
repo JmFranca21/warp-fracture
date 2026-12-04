@@ -55,6 +55,15 @@ func take_hit(_dmg: int, _from: Vector2) -> void:
 
 func _estoura() -> void:
 	Fx.burst(level.fx, global_position + Vector2(0, -R), Color(0.95, 0.98, 1.0), 26, 360, 0.6, 0.08, 300)
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	UmArt.add_anim(sf, "quebrar", "EC103_bola", 6, 380, 250, 6, 14.0, false, 1)
+	var q := UmArt.anim_sprite(sf, Vector2(190, 125), 0.5 / UmArt.IMPORT)
+	q.global_position = global_position + Vector2(0, -R)
+	q.z_index = 5
+	level.fx.add_child(q)
+	q.play("quebrar")
+	q.animation_finished.connect(q.queue_free)
 	queue_free()
 
 
@@ -62,13 +71,12 @@ func die() -> void:
 	pass
 
 
+## EC103_bola: fileira 1 rolar (6 quadros, giro em volta do centro (190, 125)), a 0,5×.
 func _draw() -> void:
 	var c := Vector2(0, -R)
 	draw_circle(c + Vector2(0, R - 4), R * 0.9, Color(0, 0, 0, 0.25))
-	draw_circle(c, R, Color(0.74, 0.82, 0.94) if flash <= 0.0 else Color.WHITE)
-	draw_circle(c + Vector2(-8, -8), R * 0.78, Color(0.94, 0.97, 1.0))
-	for i in 3:
-		var a := giro + TAU * i / 3.0
-		draw_circle(c + Vector2(cos(a), sin(a)) * R * 0.55, 5.0, Color(0.7, 0.78, 0.92))
+	var q := posmod(int(giro / TAU * 6.0 * 2.0), 6)
+	var mod := Color.WHITE if flash <= 0.0 else Color(1.8, 1.8, 1.8)
+	UmArt.draw_cell(self, "EC103_bola", q, 380, 250, 6, Rect2(c - Vector2(190, 125) * 0.5, Vector2(380, 250) * 0.5), mod)
 	if volta:
 		draw_arc(c, R + 6.0, 0, TAU, 32, Color(1.0, 0.55, 0.8, 0.7), 3.0, true)

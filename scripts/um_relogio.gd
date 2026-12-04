@@ -10,12 +10,34 @@ var umbra: Umbra
 var sala: UmInstante
 var ativo := false
 var entrou := 0.0
+@export var sala_id := ""
+var spr: AnimatedSprite2D
+static var _sf: SpriteFrames
+
+
+static func frames() -> SpriteFrames:
+	if _sf == null:
+		_sf = SpriteFrames.new()
+		_sf.remove_animation("default")
+		UmArt.add_anim(_sf, "relogio", "UM71_relogio", 7, 512, 512, 7, 1.0, false)
+	return _sf
 
 
 func _setup() -> void:
 	prompt = "[E] Mexer no Relógio do Instante"
 	size = Vector2(80, 110)
 	z_index = 2
+	spr = UmArt.anim_sprite(frames(), Vector2(256, 472))
+	add_child(spr)
+	spr.animation = "relogio"
+	spr.stop()
+
+
+func _process(dt: float) -> void:
+	super._process(dt)
+	# parado: quadro 1; em uso: os seis quadros acompanham o tempo da sala (o ponteiro gira com ele)
+	var tt: float = sala.t if sala != null else 0.0
+	spr.frame = 1 + (int(tt * 6.0) % 6) if (ativo or (sala != null and sala.t > 0.001 and sala.t < 0.999)) else 0
 
 
 func interact() -> void:
@@ -47,6 +69,10 @@ func _physics_process(dt: float) -> void:
 
 
 func _draw() -> void:
+	pass
+
+
+func _draw_provisorio() -> void:
 	draw_rect(Rect2(-22, -96, 44, 96), Color("1e2a3a"))
 	draw_rect(Rect2(-18, -92, 36, 30), Color("101923"))
 	var c := Vector2(0, -60)

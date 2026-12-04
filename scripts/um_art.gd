@@ -20,34 +20,84 @@ const MANTO := [Color("1c2944"), Color("4c658b"), Color("a8b8f0")]   # UM01 apro
 const FORRO := Color("101923")
 const SOMBRA := [Color("0c0814"), Color("1a1226"), Color("2e2140")]
 
-static var _cache := {}
+# Arte do lote UM e do EC (tools/import_umbra.py): webp em meia resolução. As folhas foram desenhadas com
+# D = 400 px e projetam a K = 0,2275 (Daymon com 91 px); com a textura em 0,5, o nó usa NODE = 0,455.
+# Os fundos e o terreno (UM50–UM59) foram pintados a 2×: em 0,5 já estão na escala do jogo.
+const K := 0.2275
+const IMPORT := 0.5
+const NODE := K / IMPORT
+static var _tex := {}
+
+
+## Textura importada pelo nome do PNG original ("UM10_idle", "EC100_idle").
+static func tex(nome: String) -> Texture2D:
+	if not _tex.has(nome):
+		var dir := "res://assets/camara/" if nome.begins_with("EC") else "res://assets/umbra/"
+		_tex[nome] = load(dir + nome + ".webp")
+	return _tex[nome]
+
+
+## Uma célula da folha: tamanho e índice em pixels do original (a região é convertida para a textura importada).
+static func cell(nome: String, i: int, cw: float, ch: float, cols: int, row := -1) -> AtlasTexture:
+	var t := tex(nome)
+	var esc := t.get_width() / float(cols * cw)        # 0,5 nas folhas; 1,0 no que ficou em resolução cheia
+	var a := AtlasTexture.new()
+	a.atlas = t
+	var cx := i % cols if row < 0 else i
+	var cy := floori(float(i) / cols) if row < 0 else row
+	a.region = Rect2(Vector2(cx * cw, cy * ch) * esc, Vector2(cw, ch) * esc)
+	a.filter_clip = true
+	return a
+
+
+## Animação de uma fileira (row) ou de uma sequência em ordem de leitura (row = -1, a partir de first).
+static func add_anim(sf: SpriteFrames, anim: String, nome: String, n: int, cw: float, ch: float, cols: int, fps: float,
+		loop: bool, row := -1, first := 0) -> void:
+	if not sf.has_animation(anim):
+		sf.add_animation(anim)
+	sf.set_animation_speed(anim, fps)
+	sf.set_animation_loop(anim, loop)
+	for k in n:
+		if row >= 0:
+			sf.add_frame(anim, cell(nome, first + k, cw, ch, cols, row))
+		else:
+			sf.add_frame(anim, cell(nome, first + k, cw, ch, cols))
+
+
+## Sprite animado com a âncora (pixels do original) na origem do nó, na escala de jogo.
+static func anim_sprite(sf: SpriteFrames, ancora: Vector2, esc := NODE) -> AnimatedSprite2D:
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = sf
+	s.centered = false
+	s.offset = -ancora * IMPORT
+	s.scale = Vector2.ONE * esc
+	return s
+
+
+## Sprite de uma célula, com a âncora na origem.
+static func sprite(nome: String, i: int, cw: float, ch: float, cols: int, ancora: Vector2, esc := NODE) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = cell(nome, i, cw, ch, cols)
+	s.centered = false
+	s.offset = -ancora * IMPORT
+	s.scale = Vector2.ONE * esc
+	return s
 
 
 ## Glifo do destino Umbra no Arco: uma onda invertida (o pico para baixo), o mesmo sinal da calibração.
 ## Célula de 192 × 256, como as da PT13 (o seletor desenha com 140 px de altura). Provisório até a UM90.
+## Glifo de Umbra no Arco (UM90): célula de 192 × 256, quadro 1 apagado e 2 aceso, pivô (96, 128).
 static func glyph(lit: bool) -> Texture2D:
-	var key := "glifo_%s" % lit
-	if _cache.has(key):
-		return _cache[key]
-	var img := Image.create(192, 256, false, Image.FORMAT_RGBA8)
-	var c := UNIVERSO.lightened(0.25) if lit else Color("4b5a72")
-	var dark := Color("1d2a3c")
-	for pass_i in 2:
-		var col := dark if pass_i == 0 else c
-		var w := 6 if pass_i == 0 else 3
-		var prev := Vector2.INF
-		for i in 121:
-			var s := float(i) / 120.0
-			# meia onda para cima, uma descida funda no meio (o pico invertido) e outra meia onda
-			var y := 128.0 - 34.0 * sin(s * TAU * 1.5) * (1.0 if absf(s - 0.5) > 0.17 else -2.2)
-			var p := Vector2(22.0 + s * 148.0, y)
-			if prev != Vector2.INF:
-				_line(img, prev, p, col, w)
-			prev = p
-		_ring(img, Vector2(96, 128), 70.0, col, w - 1)
-	var tex := ImageTexture.create_from_image(img)
-	_cache[key] = tex
-	return tex
+	return cell("UM90_glifo", 1 if lit else 0, 192, 256, 2)
+
+
+## Desenha a célula i de uma folha em dest (já em pixels do jogo).
+static func draw_cell(ci: CanvasItem, nome: String, i: int, cw: float, ch: float, cols: int, dest: Rect2,
+		mod := Color.WHITE) -> void:
+	var t := tex(nome)
+	var esc := t.get_width() / float(cols * cw)
+	var src := Rect2(Vector2((i % cols) * cw, floori(float(i) / cols) * ch) * esc, Vector2(cw, ch) * esc)
+	ci.draw_texture_rect_region(t, dest, src, mod)
 
 
 static func _line(img: Image, a: Vector2, b: Vector2, c: Color, w: int) -> void:

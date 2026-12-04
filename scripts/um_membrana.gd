@@ -3,10 +3,10 @@ extends StaticBody2D
 ## Membrana (Umbra, M5): parede fina de fratura. Sólida para tudo (camada 512), menos para o Espectro durante o
 ## Atravessar. Não bloqueia a luz (os raios da luz só olham a camada 1). Trama violeta translúcida, sempre a mesma.
 
-var rect: Rect2
+@export var rect: Rect2
 var t := 0.0
 var ondula := 0.0
-var oculta := false           # Coração de Umbra: o Eco fecha a passagem quando passa (revelar)
+@export var oculta := false           # Coração de Umbra: o Eco fecha a passagem quando passa (revelar)
 var surge := 1.0
 var cs: CollisionShape2D
 
@@ -49,15 +49,20 @@ func _draw() -> void:
 		return
 	var w := rect.size.x
 	var h := rect.size.y * surge
-	draw_rect(Rect2(Vector2.ZERO, rect.size), Color(UmArt.MEMBRANA, 0.16 + 0.1 * ondula))
-	var amp := 2.0 + 6.0 * ondula
-	var y := 0.0
-	var i := 0
-	while y < h:
-		var o := sin(t * 3.0 + i * 0.7) * amp
-		draw_line(Vector2(o, y), Vector2(w + o, y + 7.0), Color(UmArt.MEMBRANA, 0.6), 1.5, true)
-		draw_line(Vector2(w - o, y), Vector2(-o, y + 7.0), Color(UmArt.MEMBRANA.lightened(0.3), 0.35), 1.0, true)
-		y += 9.0
-		i += 1
-	draw_line(Vector2(0, 0), Vector2(0, h), Color(UmArt.BORDA, 0.5), 1.5)
-	draw_line(Vector2(w, 0), Vector2(w, h), Color(UmArt.BORDA, 0.5), 1.5)
+	var n := maxi(1, ceili(rect.size.y / 96.0))
+	var passo := rect.size.y / n
+	var ond := ondula > 0.0
+	for k in n:
+		var y := k * passo
+		if y >= h:
+			break
+		var q := (int(t * 8.0) + k) % 4
+		if ond:
+			q = 4 + clampi(int((0.4 - ondula) * 15.0), 0, 5)
+		if n > 1 and k == 0:
+			q = 10
+		elif n > 1 and k == n - 1:
+			q = 11
+		var alto := minf(passo, h - y)
+		UmArt.draw_cell(self, "UM63_membrana", q, 96, 384, 6, Rect2(w / 2.0 - 12.0, y, 24, alto),
+			Color(1, 1, 1, 0.9))

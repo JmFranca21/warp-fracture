@@ -169,7 +169,8 @@ func _draw() -> void:
 	if estado in ["cena", "foge", "abre"] and (estado != "cena" or st > 1.5):
 		var c := Vector2(14.0 * face, -40.0)
 		draw_circle(c, 12.0, Color(UmArt.UNIVERSO, 0.35))
-		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -10), c + Vector2(7, 0), c + Vector2(0, 10), c + Vector2(-7, 0)]), UmArt.UNIVERSO.lightened(0.3))
+		var q := int(t * 8.0) % 8
+		UmArt.draw_cell(self, "UM72_fragmento", q, 384, 384, 4, Rect2(c - Vector2(192, 192) * UmArt.K * 0.75, Vector2(384, 384) * UmArt.K * 0.75))
 	if _rasgo_a > 0.0:
 		var r := Vector2(60.0 * face, -40.0)
 		var pts := PackedVector2Array()

@@ -254,3 +254,5 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | EC101 | Eco-Lince: folha de animação | ENTREGUE | [EC101](pedidos/EC_lote3_final.md#ec101-eco-lince-folha-de-animação) | [Folha, âncoras e aferição](entregas/EC101/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
 | EC102 | Eco-Autômato: folha de animação | ENTREGUE | [EC102](pedidos/EC_lote3_final.md#ec102-eco-autômato-folha-de-animação) | [Folhas, âncoras e aferição](entregas/EC102/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
 | EC103 | Eco-Yeti: folha de animação | ENTREGUE | [EC103](pedidos/EC_lote3_final.md#ec103-eco-yeti-folha-de-animação) | [Folhas, âncoras e aferição](entregas/EC103/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
+
+**Integração no jogo (03/12/2026):** UM10–UM14, UM30–UM32, UM50–UM61, UM63, UM70–UM72, UM90 e EC100–EC103 estão no jogo (detalhes no HANDOFF, seção 21). Umbra e a Câmara Central viraram cenas editáveis no Godot (`scenes/fases/umbra.tscn` e `camara.tscn`). Faltam UM62 (Farol), EC104 em diante e a arte da Câmara (CC50–CC55), que seguem desenhados no código.

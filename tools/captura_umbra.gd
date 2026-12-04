@@ -48,7 +48,9 @@ func _run() -> void:
 	for spot in [["umbra_lampada", Vector2(700, 690), 1.0], ["umbra_teto", Vector2(1300, 690), -1.0],
 			["umbra_olho", Vector2(3560, 690), -1.0], ["umbra_ponte", Vector2(4560, 690), 1.0],
 			["umbra_espelho", Vector2(5700, 690), 1.0], ["umbra_rasgos", Vector2(6560, 690), 1.0],
-			["umbra_salao", Vector2(7700, 690), -1.0]]:
+			["umbra_salao", Vector2(7700, 690), -1.0], ["umbra_instante", Vector2(9250, 300), 1.0],
+			["umbra_ponteiro", Vector2(10400, -130), 1.0], ["umbra_contagem", Vector2(12900, -130), 1.0],
+			["umbra_coracao", Vector2(14560, -130), 1.0], ["umbra_corredor", Vector2(15560, -130), 1.0]]:
 		var p: Player = game.player
 		if p.spec.gs < 0.0:
 			p.spec.reset_gravity()

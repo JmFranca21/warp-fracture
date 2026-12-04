@@ -323,17 +323,11 @@ func _draw_geada(p: Player, c: Vector2) -> void:
 ## Exposição de Umbra: olho com três pétalas que se enchem de branco (lê sem cor); pisca perto do dano.
 func _draw_exposicao(p: Player, c: Vector2) -> void:
 	var e: float = p.exposure
-	var hot := e > 0.66
-	var base := Color(1, 1, 1, 0.95) if not hot else Color(1, 1, 1, 0.55 + 0.45 * sin(t * 16.0))
-	draw_circle(c, 17.0, Color(0.02, 0.03, 0.05, 0.75))
-	for i in 3:
-		var a := -PI / 2.0 + TAU * i / 3.0
-		var ponta := c + Vector2(cos(a), sin(a)) * 13.0
-		var fill := clampf(e * 3.0 - i, 0.0, 1.0)
-		var pet := PackedVector2Array([c + Vector2(cos(a - 0.5), sin(a - 0.5)) * 6.0, ponta, c + Vector2(cos(a + 0.5), sin(a + 0.5)) * 6.0])
-		draw_colored_polygon(pet, Color(0.3, 0.32, 0.42, 0.8).lerp(base, fill))
-	draw_colored_polygon(Art.ellipse(c, 6.5, 4.0, 14), Color(0.85, 0.9, 1.0))
-	draw_circle(c, 2.5, Color(0.1, 0.08, 0.2))
+	var q := clampi(int(e * 3.0 + 0.001), 0, 3)
+	if e >= 0.9 and fmod(t, 0.5) < 0.25:
+		q = 4
+	# célula de 64 × 64 a 0,53125×: 34 × 34 px no HUD
+	UmArt.draw_cell(self, "UM90_exposicao", q, 64, 64, 5, Rect2(c - Vector2(17, 17), Vector2(34, 34)))
 	if e > 0.05:
 		Art.text(self, c + Vector2(22, 6), "EXPOSIÇÃO", 12, Color(1, 1, 1, 0.5 + 0.5 * e), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 4, Color(0.02, 0.03, 0.06, 0.85))
 

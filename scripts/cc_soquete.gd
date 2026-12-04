@@ -4,7 +4,7 @@ extends Interactable
 ## Cada soquete acende com a cor do universo e soma um instrumento ao tema. Desenho provisório até a CC52.
 
 var camara
-var idx := 0
+@export var idx := 0
 var universo := ""          # "" = vazio; senão, o fragmento encaixado
 var acende := 0.0
 

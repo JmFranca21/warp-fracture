@@ -6,8 +6,8 @@ extends StaticBody2D
 const FOLGA := 0.4
 
 var umbra: Umbra
-var pid := ""
-var rect: Rect2
+@export var pid := ""
+@export var rect: Rect2
 var aberta := false
 var k := 0.0                  # 0 = fechada, 1 = aberta
 var folga := 0.0

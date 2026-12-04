@@ -127,11 +127,39 @@ static func layout() -> Dictionary:
 	}
 
 
+@export var montada := false        # true na cena (scenes/fases/camara.tscn): os nós já estão na fase
+@export var cfg: Dictionary = {}     # dados da Câmara (Soquetes, Beirais, Lâmpadas, alavanca); a cena refaz o que tem nó
+
+
 # ------------------------------------------------------------------ montagem
 func _ready() -> void:
 	main = level.main
 	z_index = -8
-	var d: Dictionary = level.data["camara"]
+	if montada:
+		_ligar()
+	else:
+		cfg = level.data["camara"]
+		_montar()
+	for i in 4:
+		if main.events.has("cc_soq_%d" % i):
+			soquetes[i].encaixar(String(main.events["cc_soq_%d" % i]), false)
+	_stems()
+	frente.draw.connect(_draw_vazio)
+	if main.events.has("jogo_completo"):
+		fase = "fim"
+		anel_k = 1.0
+		return
+	if main.events.has("cc_instalado"):
+		anel_k = 1.0
+		rasgo_k = 1.0
+		_fecha_portao()
+		_retoma.call_deferred()
+	queue_redraw()
+
+
+## Montagem pelo código (sem a cena, ou para gerar scenes/fases/camara.tscn em tools/gerar_cenas_finais.gd).
+func _montar() -> void:
+	var d: Dictionary = cfg
 	for i in d["soquetes"].size():
 		var s := CcSoquete.new()
 		s.main = main
@@ -139,11 +167,10 @@ func _ready() -> void:
 		s.idx = i
 		s.theme = "camara"
 		s.position = d["soquetes"][i]
+		s.name = "Soquete_%d" % (i + 1)
 		level.objects.add_child(s)
 		soquetes.append(s)
-	for i in 4:
-		if main.events.has("cc_soq_%d" % i):
-			soquetes[i].encaixar(String(main.events["cc_soq_%d" % i]), false)
+	var nb := 0
 	for r: Rect2 in d["beirais"]:
 		var sb := StaticBody2D.new()
 		sb.collision_layer = Player.ONEWAY_LAYER
@@ -155,11 +182,14 @@ func _ready() -> void:
 		cs.position = r.get_center()
 		cs.one_way_collision = true
 		cs.one_way_collision_margin = 8.0
+		cs.name = "Colisao"
 		sb.add_child(cs)
+		nb += 1
+		sb.name = "Beiral_%02d" % nb
 		level.add_child(sb)
-	_stems()
 	escuro = CanvasModulate.new()
 	escuro.color = Color.WHITE
+	escuro.name = "Escuridao"
 	add_child(escuro)
 	var tex := _luz_tex()
 	for c in d["lampadas"]:
@@ -170,6 +200,7 @@ func _ready() -> void:
 		l.color = Color(1.0, 0.92, 0.7)
 		l.position = c
 		l.enabled = false
+		l.name = "Lampada_%02d" % (luzes.size() + 1)
 		add_child(l)
 		luzes.append(l)
 	farol = PointLight2D.new()
@@ -179,6 +210,7 @@ func _ready() -> void:
 	farol.position = Vector2(CX, -880)
 	farol.offset = Vector2(0, 256)
 	farol.enabled = false
+	farol.name = "Farol"
 	add_child(farol)
 	luz_jog = PointLight2D.new()
 	luz_jog.texture = tex
@@ -186,11 +218,12 @@ func _ready() -> void:
 	luz_jog.energy = 0.7
 	luz_jog.color = Color(0.5, 0.9, 1.0)
 	luz_jog.enabled = false
+	luz_jog.name = "LuzDoJogador"
 	add_child(luz_jog)
 	frente = Node2D.new()
 	frente.z_index = 30
 	frente.z_as_relative = false
-	frente.draw.connect(_draw_vazio)
+	frente.name = "Frente"
 	add_child(frente)
 	eco = EcoFinal.new()
 	eco.level = level
@@ -198,17 +231,46 @@ func _ready() -> void:
 	eco.camara = self
 	eco.visible = false
 	eco.position = ANEL
+	eco.name = "Eco"
 	level.entities.add_child.call_deferred(eco)
-	if main.events.has("jogo_completo"):
-		fase = "fim"
-		anel_k = 1.0
-		return
-	if main.events.has("cc_instalado"):
-		anel_k = 1.0
-		rasgo_k = 1.0
-		_fecha_portao()
-		_retoma.call_deferred()
-	queue_redraw()
+
+
+## Cena pronta (montada = true): acha os nós da Câmara e refaz, a partir deles, o que o desenho lê dos dados
+## (posições dos Soquetes, Beirais e Lâmpadas), para o que for mexido no editor valer também no desenho.
+func _ligar() -> void:
+	var soq := []
+	for c in level.objects.get_children():
+		if c is CcSoquete:
+			soq.append(c)
+	soq.sort_custom(func(a, b): return a.idx < b.idx)
+	soquetes = soq
+	cfg["soquetes"] = soq.map(func(x): return x.position)
+	var beirais := []
+	for c in level.get_children():
+		if c is StaticBody2D and String(c.name).begins_with("Beiral"):
+			var cs: CollisionShape2D = c.get_child(0)
+			var sz: Vector2 = (cs.shape as RectangleShape2D).size
+			beirais.append(Rect2(c.position + cs.position - sz / 2.0, sz))
+	cfg["beirais"] = beirais
+	escuro = get_node("Escuridao")
+	farol = get_node("Farol")
+	luz_jog = get_node("LuzDoJogador")
+	# as texturas das luzes são geradas no código (não ficam guardadas na cena)
+	var tex := _luz_tex()
+	farol.texture = _cone_tex()
+	luz_jog.texture = tex
+	frente = get_node("Frente")
+	luzes.clear()
+	for c in get_children():
+		if c is PointLight2D and String(c.name).begins_with("Lampada"):
+			c.texture = tex
+			luzes.append(c)
+	cfg["lampadas"] = luzes.map(func(x): return x.position)
+	for c in level.entities.get_children():
+		if c is EcoFinal:
+			eco = c
+			eco.camara = self
+	level.data["camara"] = cfg
 
 
 ## Volta ao ato em que o jogador estava (morte ou save no meio da luta).

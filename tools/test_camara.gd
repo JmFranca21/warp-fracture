@@ -393,6 +393,7 @@ func _ato3() -> void:
 		[2756.0, Vector2(2490, -2390), -2300.0], [2564.0, Vector2(2830, -2570), -2480.0]]
 	var ok := true
 	for a in alvos:
+		_p().inv = 99.0          # o caminho, sem os destroços que o Eco joga do alto (caem ao acaso e empurram)
 		await _walk_to(a[0], 2.0)
 		await _wait(0.15)
 		_p().aim = (a[1] - _p().shoulder_global()).normalized()
@@ -408,6 +409,7 @@ func _ato3() -> void:
 		[2740.0, Vector2(2490, -3110), -3020.0], [2590.0, Vector2(2820, -3290), -3200.0]]
 	ok = true
 	for a in gelo:
+		_p().inv = 99.0
 		await _walk_to(a[0], 2.0)
 		await _wait(0.15)
 		_p().aim = (a[1] - _p().shoulder_global()).normalized()

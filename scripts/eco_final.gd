@@ -47,6 +47,9 @@ var alvo := Vector2.ZERO
 var golpes := 0
 var face := -1
 var halo: Sprite2D
+var _est_ant := ""
+var _anim_t := 0.0                # tempo no estado atual (para as animações que tocam uma vez)
+static var _auto: Dictionary = {}    # EC102_ancoras.json: ombro, braço e encaixe da placa por quadro
 
 
 func _ready() -> void:
@@ -63,6 +66,13 @@ func _ready() -> void:
 	halo.position = Vector2(0, -46)
 	halo.z_index = -1
 	add_child(halo)
+
+
+func _process(dt: float) -> void:
+	if estado != _est_ant:
+		_est_ant = estado
+		_anim_t = 0.0
+	_anim_t += dt
 
 
 func center() -> Vector2:
@@ -514,69 +524,173 @@ func _draw() -> void:
 		halo.modulate.a = a * (0.8 + 0.2 * sin(t * 3.0)) * (1.6 if exposto > 0.0 else 1.0)
 	if a < 0.02:
 		return
-	var esc := 0.65 + 0.35 * dobra_k
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face * esc, 2.0 - esc))
-	var bc := CORPO.lerp(Color.WHITE, 0.6) if flash > 0.0 else CORPO
-	var b2 := CORPO2.lerp(Color.WHITE, 0.6) if flash > 0.0 else CORPO2
-	bc.a = a
-	b2.a = a
-	var rach := Color(MAGENTA, a * (0.75 + 0.25 * sin(t * 5.0)))
 	var nucleo := Vector2(0, -50)
-	match forma:
-		"lince":
-			_poly(PackedVector2Array([Vector2(-38, -6), Vector2(-30, -30), Vector2(10, -34), Vector2(30, -46),
-				Vector2(40, -36), Vector2(36, -20), Vector2(30, -4), Vector2(-34, 0)]), bc)
-			_poly(PackedVector2Array([Vector2(26, -44), Vector2(30, -58), Vector2(36, -46)]), b2)
-			draw_line(Vector2(-38, -20), Vector2(-56, -40), b2, 5.0)
-			draw_circle(Vector2(34, -38), 2.5, Color(Color("f2e9ff"), a))
-			draw_line(Vector2(-20, -28), Vector2(6, -18), rach, 2.0)
-			nucleo = Vector2(-2, -20)
-		"automato":
-			draw_rect(Rect2(-24, -70, 48, 50), bc)
-			draw_rect(Rect2(-24, -70, 48, 50), Color(RECORTE, a * 0.9), false, 1.5)
-			draw_rect(Rect2(-18, -92, 36, 22), b2)
-			draw_rect(Rect2(-20, -20, 14, 20), b2)
-			draw_rect(Rect2(6, -20, 14, 20), b2)
-			draw_rect(Rect2(24, -64, 16, 10), b2)
-			draw_circle(Vector2(6, -82), 3.0, Color(Color("f2e9ff"), a))
-			if placa:
-				draw_rect(Rect2(-16, -62, 32, 26), Color(Camara.COR["deserto"].darkened(0.5), a))
-				draw_rect(Rect2(-16, -62, 32, 26), Color(Camara.COR["deserto"], a * 0.8), false, 2.0)
-			draw_line(Vector2(-22, -40), Vector2(-4, -66), rach, 2.0)
-			nucleo = Vector2(0, -49)
-		"yeti":
-			_poly(PackedVector2Array([Vector2(-34, 0), Vector2(-40, -50), Vector2(-26, -86), Vector2(0, -96),
-				Vector2(26, -86), Vector2(40, -50), Vector2(34, 0)]), bc)
-			_poly(PackedVector2Array([Vector2(-12, -78), Vector2(12, -78), Vector2(10, -64), Vector2(-10, -64)]), b2)
-			draw_circle(Vector2(6, -74), 2.5, Color(Color("f2e9ff"), a))
-			draw_line(Vector2(-30, -30), Vector2(-6, -70), rach, 2.5)
-			nucleo = Vector2(0, -46)
-		"espectro":
-			var w := sin(t * 3.0) * 4.0
-			_poly(PackedVector2Array([Vector2(-6, -88), Vector2(14, -80), Vector2(20, -40), Vector2(24 + w, 0),
-				Vector2(6, -10), Vector2(-6, 2 - w), Vector2(-20, -8), Vector2(-24, -44)]), bc)
-			draw_circle(Vector2(2, -70), 3.0, Color(Color("f2e9ff"), a))
-			draw_circle(Vector2(10, -70), 3.0, Color(Color("f2e9ff"), a))
-			draw_line(Vector2(-14, -30), Vector2(8, -76), rach, 2.0)
-			nucleo = Vector2(0, -44)
-		_:
-			# Eco base: o corpo de Daymon em negativo, flutuando
-			var bob := sin(t * 2.0) * 3.0
-			_poly(PackedVector2Array([Vector2(-14, -70 + bob), Vector2(14, -70 + bob), Vector2(18, -30 + bob),
-				Vector2(10, -4 + bob), Vector2(-10, -4 + bob), Vector2(-18, -30 + bob)]), bc)
-			draw_circle(Vector2(0, -82 + bob), 11.0, b2)
-			draw_line(Vector2(-14, -64 + bob), Vector2(-24, -34 + bob), b2, 6.0)
-			draw_line(Vector2(14, -64 + bob), Vector2(24, -34 + bob), b2, 6.0)
-			draw_circle(Vector2(4, -84 + bob), 2.5, Color(Color("f2e9ff"), a))
-			draw_polyline(PackedVector2Array([Vector2(-6, -92 + bob), Vector2(2, -76 + bob), Vector2(-4, -60 + bob), Vector2(6, -40 + bob),
-				Vector2(0, -20 + bob)]), rach, 2.5, true)
-			nucleo = Vector2(0, -50 + bob)
+	var mod := Color(1, 1, 1, a) if flash <= 0.0 else Color(1.8, 1.8, 1.8, a)
+	if dobra_k < 1.0:
+		# troca de forma: o Eco se desfaz em facetas e se recompõe (EC100, copiar)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+		_quadro("EC100_copiar", mini(7, int(dobra_k * 8.0)), 512, 512, 8, Vector2(256, 496), UmArt.K, mod)
+		nucleo = Vector2(4, -60)
+	elif forma == "espectro":
+		var esc := 1.0
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face * esc, esc))
+		var bc := CORPO.lerp(Color.WHITE, 0.6) if flash > 0.0 else CORPO
+		var b2 := CORPO2.lerp(Color.WHITE, 0.6) if flash > 0.0 else CORPO2
+		bc.a = a
+		b2.a = a
+		var rach := Color(MAGENTA, a * (0.75 + 0.25 * sin(t * 5.0)))
+		# Eco-Espectro: desenho do código até a EC104
+		var w := sin(t * 3.0) * 4.0
+		_poly(PackedVector2Array([Vector2(-6, -88), Vector2(14, -80), Vector2(20, -40), Vector2(24 + w, 0),
+			Vector2(6, -10), Vector2(-6, 2 - w), Vector2(-20, -8), Vector2(-24, -44)]), bc)
+		draw_circle(Vector2(2, -70), 3.0, Color(Color("f2e9ff"), a))
+		draw_circle(Vector2(10, -70), 3.0, Color(Color("f2e9ff"), a))
+		draw_line(Vector2(-14, -30), Vector2(8, -76), rach, 2.0)
+		draw_line(Vector2(-24, -44), Vector2(-6, -88), b2, 1.5)
+		nucleo = Vector2(0, -44)
+	else:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+		nucleo = _arte(mod)
 	if exposto > 0.0:
 		var k := 0.6 + 0.4 * sin(t * 14.0)
-		draw_circle(nucleo, 16.0, Color(MAGENTA, 0.25 * a))
-		draw_circle(nucleo, 9.0 * k + 4.0, Color(MAGENTA.lightened(0.4), 0.95 * a))
+		draw_circle(nucleo, 14.0, Color(MAGENTA, 0.22 * a * k))     # a folha já pinta o núcleo pulsando
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_avisos()
+
+
+## Célula de uma folha do Eco com o apoio (px do original) na origem, a esc (fator sobre o original).
+func _quadro(nome: String, q: int, cw: float, ch: float, cols: int, apoio: Vector2, esc: float, mod: Color) -> void:
+	UmArt.draw_cell(self, nome, q, cw, ch, cols, Rect2(-apoio * esc, Vector2(cw, ch) * esc), mod)
+
+
+func _ciclo(n: int, fps: float) -> int:
+	return int(t * fps) % n
+
+
+func _uma_vez(n: int, dur: float) -> int:
+	return mini(n - 1, int(_anim_t / dur * n))
+
+
+## Eco com as folhas EC100 (base), EC101 (Lince), EC102 (Autômato) e EC103 (Yeti). Devolve o núcleo.
+func _arte(mod: Color) -> Vector2:
+	match forma:
+		"lince":
+			# fileiras: repouso 6, salto na parede 4, mergulho 4, preso nas raízes 4, núcleo exposto 4
+			var linha := 0
+			var ql := _ciclo(6, 8.0)
+			if exposto > 0.0:
+				linha = 4
+				ql = _ciclo(4, 8.0)
+			elif estado in ["mergulho", "mergulho_aviso"]:
+				linha = 2
+				ql = 0 if estado == "mergulho_aviso" else _uma_vez(4, 0.45) if _anim_t < 0.45 else 3
+			elif estado in ["ao_poleiro", "poleiro"]:
+				linha = 1
+				ql = _uma_vez(4, 0.4) if estado == "ao_poleiro" else 0
+			elif estado == "preso":
+				linha = 3
+				ql = _ciclo(4, 6.0)
+			_quadro("EC101_lince", linha * 6 + ql, 384, 512, 6, Vector2(192, 472), UmArt.K, mod)
+			return (Vector2(250, 367) - Vector2(192, 472)) * UmArt.K
+		"automato":
+			return _automato_arte(mod)
+		"yeti":
+			# fileiras: repouso 6, rolar a bola 6, atingido 4, núcleo exposto 4 (células de 380 × 250, a 0,5)
+			var linha := 0
+			var qy := _ciclo(6, 7.0)
+			if exposto > 0.0:
+				if exposto > EXPOSTO_T - 0.4:
+					linha = 2
+					qy = mini(3, int((EXPOSTO_T - exposto) / 0.1))
+				else:
+					linha = 3
+					qy = _ciclo(4, 8.0)
+			elif estado in ["bola", "bola_rola"]:
+				linha = 1
+				qy = _uma_vez(6, 0.6)
+			_quadro("EC103_yeti", linha * 6 + qy, 380, 250, 6, Vector2(190, 240), 0.5, mod)
+			return (Vector2(192, 135) - Vector2(190, 240)) * 0.5
+	# Eco base (EC100): repouso, flutuar, abraço (1–3 aviso, 4–7 agarrão), dano, grito
+	var folha := "EC100_idle"
+	var n := 6
+	var q := _ciclo(6, 8.0)
+	if estado == "grito":
+		folha = "EC100_grito"
+		n = 8
+		q = _uma_vez(8, 1.6)
+	elif estado == "abraco_aviso":
+		folha = "EC100_abraco"
+		n = 7
+		q = _uma_vez(3, 0.4)
+	elif estado == "abraco":
+		folha = "EC100_abraco"
+		n = 7
+		q = 3 + _uma_vez(4, 0.5)
+	elif flash > 0.0 or estado in ["cai", "caido"]:
+		folha = "EC100_dano"
+		n = 2
+		q = 0 if flash > 0.04 else 1
+	elif vel.length() > 30.0 or estado in ["espelho", "volta", "topo"]:
+		folha = "EC100_flutuar"
+	_quadro(folha, q, 512, 512, n, Vector2(256, 496), UmArt.K, Color(1, 1, 1, mod.a) if folha == "EC100_dano" else mod)
+	return (Vector2(273, 232) - Vector2(256, 496)) * UmArt.K
+
+
+## Autômato: corpo, braço-ímã e placa montados pelas âncoras do EC102_ancoras.json, a 0,214×.
+func _automato_arte(mod: Color) -> Vector2:
+	if _auto.is_empty():
+		var f := FileAccess.open("res://assets/camara/EC102_ancoras.json", FileAccess.READ)
+		if f != null:
+			_auto = JSON.parse_string(f.get_as_text())
+	const E := 0.214
+	const APOIO := Vector2(192, 472)
+	var nome := "idle"
+	var q := _ciclo(6, 7.0)
+	if exposto > 0.0:
+		if not placa and exposto > EXPOSTO_T - 0.5:
+			nome = "placa_arrancada"
+			q = mini(3, int((EXPOSTO_T - exposto) / 0.125))
+		else:
+			nome = "nucleo_exposto"
+			q = _ciclo(4, 8.0)
+	elif estado in ["martelos", "martelos_fim"]:
+		nome = "chamar_martelos"
+		q = _uma_vez(6, 0.9)
+	var anims: Dictionary = _auto.get("animacoes", {})
+	if not anims.has(nome):
+		nome = anims.keys()[0] if anims.size() > 0 else ""
+	if nome == "":
+		return Vector2(12, -39)
+	var a: Dictionary = anims[nome]
+	var quadros: Array = a["quadros"]
+	q = clampi(q, 0, quadros.size() - 1)
+	var fq: Dictionary = quadros[q]
+	var linha := int(a["fileira"]) - 1
+	var ombro := (Vector2(fq["ombro"][0], fq["ombro"][1]) - APOIO) * E
+	var ang := -deg_to_rad(float(fq["angulo_braco_graus"]))
+	var qb := int(fq["quadro_braco"]) - 1
+	var atras: bool = fq["braco_atras"]
+	if atras:
+		_braco(ombro, ang, qb, E, mod)
+	_quadro("EC102_automato", linha * 6 + q, 384, 512, 6, APOIO, E, mod)
+	if bool(fq["placa_montada"]) and placa:
+		var enc := (Vector2(fq["encaixe_placa"][0], fq["encaixe_placa"][1]) - APOIO) * E
+		UmArt.draw_cell(self, "EC102_placa", 0, 384, 512, 5, Rect2(enc - Vector2(192, 256) * E, Vector2(384, 512) * E), mod)
+	elif not placa and exposto > EXPOSTO_T - 0.5:
+		# a placa sai girando para trás e para cima, rumo ao ímã
+		var k := (EXPOSTO_T - exposto) / 0.5
+		var enc2 := (Vector2(255, 295) - APOIO) * E + Vector2(-60.0 * k, -50.0 * k)
+		UmArt.draw_cell(self, "EC102_placa", 1 + int(k * 4.0) % 4, 384, 512, 5, Rect2(enc2 - Vector2(192, 256) * E, Vector2(384, 512) * E), Color(mod, mod.a * (1.0 - k)))
+	if not atras:
+		_braco(ombro, ang, qb, E, mod)
+	return (Vector2(fq["nucleo"][0], fq["nucleo"][1]) - APOIO) * E
+
+
+func _braco(ombro: Vector2, ang: float, q: int, e: float, mod: Color) -> void:
+	var flip := Transform2D(Vector2(face, 0), Vector2(0, 1), Vector2.ZERO)
+	draw_set_transform_matrix(flip * Transform2D(ang, ombro))
+	UmArt.draw_cell(self, "EC102_braco", clampi(q, 0, 3), 384, 512, 4, Rect2(-Vector2(60, 256) * e, Vector2(384, 512) * e), mod)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
 
 
 ## Polígono do corpo com a luz fria de recorte em volta.

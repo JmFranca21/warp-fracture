@@ -273,12 +273,12 @@ func _build() -> void:
 		add_child(niv)
 		return
 	if theme == "umbra":
-		umbra = Umbra.new()      # Fase 4: montada pelo código (scripts/umbra.gd), arte provisória
+		umbra = Umbra.new()      # Fase 4 sem a cena (LevelData.sem_cena ou gerando scenes/fases/umbra.tscn)
 		umbra.level = self
 		add_child(umbra)
 		return
 	if theme == "camara":
-		camara = Camara.new()    # Câmara Central (final): scripts/camara.gd, arte provisória
+		camara = Camara.new()    # Câmara Central sem a cena (sem_cena ou gerando scenes/fases/camara.tscn)
 		camara.level = self
 		add_child(camara)
 		return
@@ -618,6 +618,16 @@ func preparar() -> void:
 			fuga = c
 		elif c is Desert:
 			desert = c
+		elif c is Umbra:
+			umbra = c
+		elif c is Camara:
+			camara = c
+	# Umbra e Câmara: os objetos da fase recebem a referência do nó da fase (como o "level" acima)
+	for par in [["umbra", umbra], ["camara", camara]]:
+		if par[1] != null:
+			for n in _descendentes(self):
+				if par[0] in n and n.get(par[0]) == null:
+					n.set(par[0], par[1])
 	for c in objects.get_children():
 		if c is Door:
 			door = c
@@ -707,6 +717,11 @@ func descrever() -> Dictionary:
 			d["thin_art"] = c.thin_art.duplicate()
 		elif c is Fuga:
 			d["fuga"] = c.cfg.duplicate(true)
+		elif c is Umbra:
+			d["umbra"] = c.cfg.duplicate(true)
+		elif c is Camara:
+			d["camara"] = c.cfg.duplicate(true)
+			d["seletor"] = true
 	d["solids"] = solids
 	d["platforms"] = platforms
 	d["hazards"] = hazards

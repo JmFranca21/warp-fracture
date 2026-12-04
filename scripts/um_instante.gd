@@ -15,14 +15,14 @@ const LOOP := 10.0
 const CLARAO := 0.92          # a partir deste t a sala é iluminada pelo ponto zero
 
 var umbra: Umbra
-var rid := ""
-var rect: Rect2
-var modo := "relogio"
-var zero := Vector2.ZERO      # ponto zero da sala (de onde vem o clarão; para onde os destroços voltam)
+@export var rid := ""
+@export var rect: Rect2
+@export var modo := "relogio"
+@export var zero := Vector2.ZERO      # ponto zero da sala (de onde vem o clarão; para onde os destroços voltam)
 var t := 1.0
-var t0 := 1.0
+@export var t0 := 1.0
 var destrocos: Array = []
-var memorias: Array = []      # [posição, tipo]: silhuetas do passado que aparecem com t < 0,45
+@export var memorias: Array = []      # [posição, tipo]: silhuetas do passado que aparecem com t < 0,45
 var anim := 0.0
 var _contou := -1
 

@@ -7,7 +7,7 @@ extends StaticBody2D
 const CEL := 24.0
 
 var umbra: Umbra
-var rect: Rect2
+@export var rect: Rect2
 var shapes: Array = []
 var solid: Array = []
 var warn: Array = []
@@ -48,27 +48,28 @@ func _physics_process(dt: float) -> void:
 		if s != solid[i]:
 			solid[i] = s
 			(shapes[i] as CollisionShape2D).set_deferred("disabled", not s)
-			if s:
-				formar[i] = 0.0
+			formar[i] = 0.0             # sólida: forma; iluminada: abre (quatro quadros cada)
 		formar[i] = minf(1.0, formar[i] + dt * 6.0)
 	queue_redraw()
 
 
+## UM60 em ordem de leitura: 0–1 sólida, 2–3 aviso, 4–5 iluminada, 6–9 formar, 10–13 abrir, 14–15 pontas.
 func _draw() -> void:
-	var h := rect.size.y
-	for i in shapes.size():
-		var x := i * CEL
-		var r := Rect2(x + 0.5, 0, CEL - 1.0, h)
+	var n := shapes.size()
+	for i in n:
+		var q := 4 + (int(t * 6.0 + i) % 2)
+		var k: float = formar[i]
 		if solid[i]:
-			var a: float = 1.0 if not warn[i] else (0.35 if fmod(t, 0.12) < 0.06 else 1.0)
-			var k: float = formar[i]
-			var rr := Rect2(r.position + Vector2(0, h * (1.0 - k) * 0.5), Vector2(r.size.x, h * k))
-			draw_rect(rr, Color(UmArt.TECIDO[0], a))
-			for j in 3:
-				var y := rr.position.y + 4.0 + j * 6.0
-				if y < rr.end.y - 2.0:
-					draw_line(Vector2(x + 2, y), Vector2(x + CEL - 2, y + 3), Color(UmArt.TECIDO[1], a), 1.5)
-			draw_line(Vector2(x, rr.position.y), Vector2(x + CEL, rr.position.y), Color(UmArt.BORDA, 0.85 * a), 2.0)
-		else:
-			draw_rect(r, Color(UmArt.LUZ, 0.08))
-			draw_rect(r, Color(UmArt.TECIDO[1], 0.35), false, 1.0)
+			if warn[i]:
+				q = 2 if fmod(t, 0.12) < 0.06 else 3
+			elif k < 1.0:
+				q = 6 + mini(3, int(k * 4.0))
+			elif i == 0:
+				q = 14
+			elif i == n - 1:
+				q = 15
+			else:
+				q = i % 2
+		elif k < 1.0:
+			q = 10 + mini(3, int(k * 4.0))
+		UmArt.draw_cell(self, "UM60_ponte", q, 96, 88, 8, Rect2(i * CEL, 0, CEL, 22))

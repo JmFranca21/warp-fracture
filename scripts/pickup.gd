@@ -49,6 +49,21 @@ func _ready() -> void:
 		art = an
 		if kind == "nucleo":
 			g.modulate = Color(1.0, 0.85, 0.45, 0.8)
+	elif tema in ["umbra", "camara"] and kind in ["cell", "nucleo", "registro"]:
+		# UM71_coletaveis: linha 1 núcleo (6), linha 2 registro (4), linha 3 célula (6); centro (256, 256)
+		var an := AnimatedSprite2D.new()
+		an.sprite_frames = SpriteFrames.new()
+		an.sprite_frames.remove_animation("default")
+		var linha: int = {"nucleo": 0, "registro": 1, "cell": 2}[kind]
+		UmArt.add_anim(an.sprite_frames, "default", "UM71_coletaveis", 4 if kind == "registro" else 6, 512, 512, 6, 8.0, true, linha)
+		an.centered = false
+		an.offset = -Vector2(256, 256) * UmArt.IMPORT
+		an.scale = Vector2.ONE * UmArt.NODE
+		an.play("default")
+		add_child(an)
+		art = an
+		if kind == "nucleo":
+			g.modulate = Color(UmArt.UNIVERSO, 0.7)
 	elif kind in ["modulo", "nucleo"]:
 		g.modulate = Color(0.35, 0.92, 1.0, 0.8) if kind == "modulo" else Color(1.0, 0.85, 0.45, 0.8)
 		g.scale = Vector2.ONE * 70.0 * 2.0 / 128.0

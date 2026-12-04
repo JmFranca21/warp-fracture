@@ -1,16 +1,33 @@
 class_name UmLanterna
 extends Interactable
 ## Lanterna Negra (checkpoint de Umbra): uma lanterna de ferro que emite luz escura. Salva, cura e zera a
-## Exposição. Arte provisória até a UM71.
+## Exposição. Arte: folha UM71_lanterna (1 apagada, 2–7 acender, 8–13 acesa; base (256, 472)).
 
 var umbra: Umbra
 var used_t := 0.0
+var spr: AnimatedSprite2D
+var _era := false
+static var _sf: SpriteFrames
+
+
+static func frames() -> SpriteFrames:
+	if _sf == null:
+		_sf = SpriteFrames.new()
+		_sf.remove_animation("default")
+		UmArt.add_anim(_sf, "apagada", "UM71_lanterna", 1, 512, 512, 13, 1.0, false)
+		UmArt.add_anim(_sf, "acender", "UM71_lanterna", 6, 512, 512, 13, 12.0, false, -1, 1)
+		UmArt.add_anim(_sf, "acesa", "UM71_lanterna", 6, 512, 512, 13, 9.0, true, -1, 7)
+	return _sf
 
 
 func _setup() -> void:
 	prompt = "[E] Acender a Lanterna Negra"
 	size = Vector2(80, 120)
 	z_index = 2
+	spr = UmArt.anim_sprite(frames(), Vector2(256, 472))
+	add_child(spr)
+	spr.play("apagada")
+	spr.animation_finished.connect(func(): if spr.animation == "acender": spr.play("acesa"))
 
 
 func interact() -> void:
@@ -25,6 +42,10 @@ func interact() -> void:
 func _process(dt: float) -> void:
 	super._process(dt)
 	used_t = maxf(0.0, used_t - dt)
+	var on := ativa()
+	if on != _era:
+		_era = on
+		spr.play("acender" if on else "apagada")
 
 
 func ativa() -> bool:
@@ -32,6 +53,10 @@ func ativa() -> bool:
 
 
 func _draw() -> void:
+	pass
+
+
+func _draw_provisorio() -> void:
 	var on := ativa()
 	var c := Vector2(0, -78)
 	# halo de luz escura: escurece em volta em vez de clarear

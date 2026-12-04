@@ -10,12 +10,29 @@ const VARRE := 40.0           # quanto o cone varre para cada lado, em graus
 const FIXA := 1.5
 
 var umbra: Umbra
-var base_deg := 90.0
+@export var base_deg := 90.0
 var home := Vector2.ZERO
 var ang := 0.0
 var fix_t := 0.0
 var cd := 0.0
 var _cone := PackedVector2Array()
+var spr: AnimatedSprite2D
+var _morre_t := -1.0
+static var _sf: SpriteFrames
+const PUPILA := Vector2(119, 10)          # da pupila ao centro do olho (UM31), em pixels do original
+const CONE_ESC := 0.91                    # o cone foi pintado em meia escala de autoria: 0,455 do original
+
+
+static func frames() -> SpriteFrames:
+	if _sf == null:
+		_sf = SpriteFrames.new()
+		_sf.remove_animation("default")
+		UmArt.add_anim(_sf, "flutuar", "UM31_olho", 6, 512, 512, 6, 8.0, true, 0)
+		UmArt.add_anim(_sf, "alerta", "UM31_olho", 3, 512, 512, 6, 14.0, false, 1)
+		UmArt.add_anim(_sf, "fixar", "UM31_olho", 2, 512, 512, 6, 8.0, true, 2)
+		UmArt.add_anim(_sf, "fechar", "UM31_olho", 4, 512, 512, 6, 12.0, false, 3)
+		UmArt.add_anim(_sf, "morte", "UM31_olho", 6, 512, 512, 6, 12.0, false, 4)
+	return _sf
 
 
 func _ready() -> void:
@@ -27,6 +44,9 @@ func _ready() -> void:
 	home = position
 	ang = deg_to_rad(base_deg)
 	z_index = 3
+	spr = UmArt.anim_sprite(frames(), Vector2(256, 256))
+	add_child(spr)
+	spr.play("flutuar")
 
 
 func center() -> Vector2:
@@ -100,14 +120,65 @@ func drenar(pl) -> void:
 	pl.spec.drain_hit()
 
 
-func _process(_dt: float) -> void:
+func die() -> void:
+	if dead:
+		return
+	# a folha de morte toca antes de o nó sumir (o Enemy.die solta as células e o som)
+	dead = true
+	_morre_t = 0.5
+	spr.play("morte")
+	AudioMgr.sfx("inimigo_morre", global_position, -2.0, 0.1)
+	for i in drops:
+		level.drop_cell(global_position + Vector2(0, -12))
+	level.main.add_shake(6.0)
+
+
+func _process(dt: float) -> void:
+	if _morre_t > 0.0:
+		_morre_t -= dt
+		if _morre_t <= 0.0:
+			queue_free()
+		queue_redraw()
+		return
+	var an := "flutuar"
+	if fechado():
+		an = "fechar"
+	elif fix_t > 0.0:
+		an = "fixar" if fix_t < FIXA - 0.2 else "alerta"
+	if spr.animation != an:
+		spr.play(an)
+	# o olho gira para onde olha; virado para a esquerda, espelha para a pedra não ficar de cabeça para baixo
+	var esq := cos(ang) < 0.0
+	spr.rotation = ang
+	spr.scale = Vector2(UmArt.NODE, -UmArt.NODE if esq else UmArt.NODE)
+	spr.modulate = Color(1, 1, 1) if flash <= 0.0 else Color(2, 2, 2)
 	queue_redraw()
 
 
 func _draw() -> void:
+	if _morre_t > 0.0:
+		return
 	if _cone.size() > 2:
-		var k := 0.22 if fix_t > 0.0 else 0.13
-		draw_colored_polygon(_cone, Color(UmArt.LUZ, k))
+		_draw_cone()
+
+
+## Cone de luz da UM31 recortado pelos sólidos: o polígono dos raios recebe a textura do quadro atual.
+func _draw_cone() -> void:
+	var tex := UmArt.tex("UM31_cone")
+	var q := int(t * 8.0) % 4 if fix_t <= 0.0 else 4 + int(t * 8.0) % 2
+	var cell := Vector2((q % 3) * 700, floori(q / 3.0) * 700)        # células de 1.400 px, textura em 0,5
+	var origem := cell + Vector2(0, 350)
+	var uvs := PackedVector2Array()
+	for v in _cone:
+		var lv := v.rotated(-ang) / CONE_ESC
+		uvs.append((origem + lv) / tex.get_size())
+	var cols := PackedColorArray()
+	cols.resize(_cone.size())
+	cols.fill(Color(1, 1, 1, 0.95))
+	draw_polygon(_cone, cols, uvs, tex)
+
+
+func _draw_provisorio() -> void:
 	# corpo de pedra (UM31 provisória): olho com pálpebra; a pupila vermelha é o foco
 	var body := Art.ellipse(Vector2.ZERO, 26.0, 19.0, 20)
 	draw_colored_polygon(body, fc(UmArt.ROCHA[1]))

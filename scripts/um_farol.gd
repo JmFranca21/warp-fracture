@@ -5,7 +5,7 @@ extends Node2D
 ## bloqueiam. O feixe é o que abre os buracos nas Pontes de Sombra.
 
 var umbra: Umbra
-var cfg: Dictionary
+@export var cfg: Dictionary
 var t := 0.0
 var _beam := PackedVector2Array()
 

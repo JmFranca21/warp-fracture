@@ -9,12 +9,29 @@ const PISCA := 1.0
 
 var umbra: Umbra
 var sala: UmInstante = null   # lâmpada do passado (Instante): só acende com o tempo da sala abaixo de t_max
-var t_max := 0.0
+@export var t_max := 0.0
+@export var sala_id := ""          # cena: a sala do Instante desta lâmpada do passado
 var off_t := 0.0
 var t := 0.0
 var _fan := PackedVector2Array()
 var _fan_t := 0.0
 var glow: Sprite2D
+var spr: AnimatedSprite2D
+var _estado := ""
+static var _sf: SpriteFrames
+
+
+## Folha UM70: células de 384 × 512; 1–4 acesa, 5–8 apagar, 9 apagada, 10–13 piscar, 14–16 acender.
+static func frames() -> SpriteFrames:
+	if _sf == null:
+		_sf = SpriteFrames.new()
+		_sf.remove_animation("default")
+		UmArt.add_anim(_sf, "acesa", "UM70_lampada", 4, 384, 512, 4, 8.0, true, -1, 0)
+		UmArt.add_anim(_sf, "apagar", "UM70_lampada", 4, 384, 512, 4, 14.0, false, -1, 4)
+		UmArt.add_anim(_sf, "apagada", "UM70_lampada", 1, 384, 512, 4, 1.0, false, -1, 8)
+		UmArt.add_anim(_sf, "piscar", "UM70_lampada", 4, 384, 512, 4, 12.0, true, -1, 9)
+		UmArt.add_anim(_sf, "acender", "UM70_lampada", 3, 384, 512, 4, 14.0, false, -1, 13)
+	return _sf
 
 
 func _ready() -> void:
@@ -22,6 +39,18 @@ func _ready() -> void:
 	z_index = 3
 	glow = Art.glow(Color(UmArt.HALO, 0.55), 70)
 	add_child(glow)
+	# a origem do nó é o centro da luz: a lente (248, 225) da folha
+	spr = UmArt.anim_sprite(frames(), Vector2(248, 225))
+	add_child(spr)
+	spr.play("acesa")
+	spr.animation_finished.connect(_fim_anim)
+
+
+func _fim_anim() -> void:
+	if spr.animation == "apagar":
+		spr.play("apagada")
+	elif spr.animation == "acender":
+		spr.play("acesa")
 
 
 func ligada() -> bool:
@@ -71,6 +100,18 @@ func _process(dt: float) -> void:
 	if off_t > 0.0 and off_t < PISCA:
 		on = fmod(t, 0.16) < 0.08
 	glow.modulate.a = (0.55 + 0.1 * sin(t * 7.0)) if on else 0.0
+	var est := "acesa"
+	if not ligada():
+		est = "piscar" if (off_t > 0.0 and off_t < PISCA) else "apagada"
+	if est != _estado:
+		var antes := _estado
+		_estado = est
+		if est == "apagada" and antes == "acesa":
+			spr.play("apagar")
+		elif est == "acesa" and antes in ["apagada", "piscar"]:
+			spr.play("acender")
+		else:
+			spr.play(est)
 	queue_redraw()
 
 
@@ -90,10 +131,11 @@ func _draw() -> void:
 	elif blink and _fan.size() > 2:
 		draw_colored_polygon(_fan, Color(UmArt.LUZ, 0.05))
 	# suporte de ferro e a lâmpada (UM70 provisória)
+	# haste do pé da lâmpada (16, 23 px abaixo da lente) até o chão, quando ela fica no alto
+	var pe := (Vector2(168, 328) - Vector2(248, 225)) * UmArt.K
 	var chao := 700.0 - position.y if position.y > 400.0 else 110.0
-	draw_line(Vector2(0, 8), Vector2(0, chao), UmArt.ROCHA[2].darkened(0.2), 4.0)
-	draw_line(Vector2(-10, chao), Vector2(10, chao), UmArt.ROCHA[2].darkened(0.2), 4.0)
-	var core := UmArt.LUZ if on or blink else Color("3a3550")
-	draw_circle(Vector2.ZERO, 11.0, Color("1d2a3c"))
-	draw_circle(Vector2.ZERO, 8.0, core)
-	draw_arc(Vector2.ZERO, 12.0, PI * 1.1, PI * 1.9, 10, Color("4a3f7a"), 3.0, true)
+	if chao > pe.y + 6.0:
+		draw_line(pe, Vector2(pe.x, chao), UmArt.ROCHA[1], 4.0)
+		draw_line(Vector2(pe.x - 10, chao), Vector2(pe.x + 10, chao), UmArt.ROCHA[2].darkened(0.2), 4.0)
+	if on or blink:
+		pass                     # o corpo da lâmpada é a folha UM70

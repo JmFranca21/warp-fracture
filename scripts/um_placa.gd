@@ -4,8 +4,8 @@ extends Node2D
 ## Segura a Porta ligada a ela (mesmo id). Arte provisória.
 
 var umbra: Umbra
-var pid := ""
-var largura := 60.0
+@export var pid := ""
+@export var largura := 60.0
 var apertada := false
 var t := 0.0
 

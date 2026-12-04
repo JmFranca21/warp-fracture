@@ -9,11 +9,39 @@ const AVISO := 0.6
 const PRESA := 1.8
 
 var umbra: Umbra
-var dir := Vector2.UP          # para onde o bote sai do rasgo
+@export var dir := Vector2.UP          # para onde o bote sai do rasgo
 var estado := "dentro"         # dentro, aviso, bote, presa, recolhe
 var et := 0.0
 var ext := 0.0                 # 0–1: quanto do corpo está fora
 var cd := 0.0
+var rocha: AnimatedSprite2D
+var corpo: AnimatedSprite2D
+var arte: Node2D
+var _morre_t := -1.0
+static var _sf_rocha: SpriteFrames
+static var _sf_corpo: SpriteFrames
+
+
+static func frames_rocha() -> SpriteFrames:
+	if _sf_rocha == null:
+		_sf_rocha = SpriteFrames.new()
+		_sf_rocha.remove_animation("default")
+		UmArt.add_anim(_sf_rocha, "parado", "UM32_rasgo", 4, 256, 384, 4, 6.0, true, 0)
+		UmArt.add_anim(_sf_rocha, "aviso", "UM32_rasgo", 4, 256, 384, 4, 4.0 / AVISO, false, 1)
+	return _sf_rocha
+
+
+static func frames_corpo() -> SpriteFrames:
+	if _sf_corpo == null:
+		_sf_corpo = SpriteFrames.new()
+		_sf_corpo.remove_animation("default")
+		UmArt.add_anim(_sf_corpo, "dentro", "UM32_rasgavao", 4, 1280, 384, 6, 6.0, true, 0)
+		UmArt.add_anim(_sf_corpo, "aviso", "UM32_rasgavao", 4, 1280, 384, 6, 4.0 / AVISO, false, 1)
+		UmArt.add_anim(_sf_corpo, "bote", "UM32_rasgavao", 4, 1280, 384, 6, 4.0 / 0.3, false, 2)
+		UmArt.add_anim(_sf_corpo, "presa", "UM32_rasgavao", 4, 1280, 384, 6, 6.0, true, 3)
+		UmArt.add_anim(_sf_corpo, "recolhe", "UM32_rasgavao", 4, 1280, 384, 6, 10.0, false, 4)
+		UmArt.add_anim(_sf_corpo, "morte", "UM32_rasgavao", 6, 1280, 384, 6, 12.0, false, 5)
+	return _sf_corpo
 
 
 func _ready() -> void:
@@ -25,6 +53,20 @@ func _ready() -> void:
 	setup_hurt(Vector2(34, 34), Vector2.ZERO)
 	hurt_area.monitorable = false
 	z_index = 3
+	# a arte é desenhada saindo para a direita: gira para dir (e espelha quando sai para a esquerda)
+	arte = Node2D.new()
+	arte.rotation = dir.angle()
+	if dir.x < -0.5:
+		arte.rotation = 0.0
+		arte.scale = Vector2(-1, 1)
+	add_child(arte)
+	corpo = UmArt.anim_sprite(frames_corpo(), Vector2(64, 192))
+	corpo.position = Vector2(29, 0) * UmArt.K
+	arte.add_child(corpo)
+	rocha = UmArt.anim_sprite(frames_rocha(), Vector2(128, 192))
+	arte.add_child(rocha)
+	rocha.play("parado")
+	corpo.play("dentro")
 
 
 func head() -> Vector2:
@@ -98,11 +140,41 @@ func take_hit(dmg: int, from: Vector2) -> void:
 		super.take_hit(dmg, from)
 
 
-func _process(_dt: float) -> void:
+func die() -> void:
+	if dead:
+		return
+	dead = true
+	_morre_t = 0.5
+	corpo.play("morte")
+	hurt_area.monitorable = false
+	AudioMgr.sfx("inimigo_morre", global_position, -2.0, 0.1)
+	for i in drops:
+		level.drop_cell(head() + Vector2(0, -12))
+	level.main.add_shake(6.0)
+
+
+func _process(dt: float) -> void:
+	if _morre_t > 0.0:
+		_morre_t -= dt
+		if _morre_t <= 0.0:
+			queue_free()
+		return
+	var an := estado if estado != "recolhe" else "recolhe"
+	if corpo.animation != an:
+		corpo.play(an)
+	var ra := "aviso" if estado == "aviso" else "parado"
+	if rocha.animation != ra:
+		rocha.play(ra)
+	corpo.modulate = Color(1, 1, 1) if flash <= 0.0 else Color(2, 2, 2)
 	queue_redraw()
 
 
 func _draw() -> void:
+	if _morre_t <= 0.0 and stun > 0.0:
+		draw_stun(head() - global_position + Vector2(0, -20))
+
+
+func _draw_provisorio() -> void:
 	var perp := Vector2(-dir.y, dir.x)
 	# o rasgo: fenda com bordas violeta, brilha vermelho no aviso
 	var aviso := estado == "aviso"
