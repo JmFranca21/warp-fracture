@@ -251,3 +251,4 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | UM90 | Glifo de Umbra no Arco e ícone de Exposição | ENTREGUE | [UM90](pedidos/UM_lote2_producao.md#um90-glifo-de-umbra-no-arco-e-ícone-de-exposição) | [PNGs, pranchas e aferição](entregas/UM90/ENTREGA.md) | Aprovada por João Marcelo em 03/12/2026 |
 | EC100–CC72 | Eco final e Câmara Central (18 pedidos) | ABERTO (EC104 depois da UM10) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
 | EC100 | Eco base: folhas da luta final | ENTREGUE | [EC100](pedidos/EC_lote3_final.md#ec100-eco-base-folhas-da-luta-final) | [Folhas, âncoras e aferição](entregas/EC100/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
+| EC101 | Eco-Lince: folha de animação | ENTREGUE | [EC101](pedidos/EC_lote3_final.md#ec101-eco-lince-folha-de-animação) | [Folha, âncoras e aferição](entregas/EC101/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
