@@ -260,6 +260,7 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | EC107 | Final: A Inversão | ENTREGUE | [EC107](pedidos/EC_lote3_final.md#ec107-final-a-inversão) | [Folhas, âncoras e aferição](entregas/EC107/ENTREGA.md) | Aprovada no fluxo combinado em 04/12/2026 |
 | CC50 | Fundo da Câmara Central | ENTREGUE | [CC50](pedidos/EC_lote3_final.md#cc50-fundo-da-câmara-central) | [Texturas, prancha e aferição](entregas/CC50/ENTREGA.md) | Aprovada no fluxo combinado em 04/12/2026 |
 | CC51 | Máquina de Dobra animada | ENTREGUE | [CC51](pedidos/EC_lote3_final.md#cc51-máquina-de-dobra-animada) | [Sprites, âncoras e aferição](entregas/CC51/ENTREGA.md) | Aprovada por João Marcelo em 04/12/2026 |
+| CC53 | Poço da Máquina | ENTREGUE | [CC53](pedidos/EC_lote3_final.md#cc53-poço-da-máquina) | [PNGs, âncoras e aferição](entregas/CC53/ENTREGA.md) | Aprovada no fluxo combinado em 04/12/2026 |
 
 **Integração no jogo (03/12/2026):** UM10–UM14, UM30–UM32, UM50–UM61, UM63, UM70–UM72, UM90 e EC100–EC103 estão no jogo (detalhes no HANDOFF, seção 21). Umbra e a Câmara Central viraram cenas editáveis no Godot (`scenes/fases/umbra.tscn` e `camara.tscn`). Faltam UM62 (Farol), EC104 em diante e a arte da Câmara (CC50–CC55), que seguem desenhados no código.
 
