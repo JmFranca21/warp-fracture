@@ -1,337 +1,297 @@
-[gd_scene load_steps=91 format=3]
+[gd_scene load_steps=86 format=3]
 
-[ext_resource type="Script" path="res://scripts/level.gd" id="1_4cis5"]
-[ext_resource type="Script" path="res://scripts/sign.gd" id="2_kucu3"]
-[ext_resource type="Script" path="res://scripts/rift.gd" id="3_55gul"]
-[ext_resource type="Script" path="res://scripts/pickup.gd" id="4_n8kwy"]
-[ext_resource type="Script" path="res://scripts/um_lampada.gd" id="5_7mjbt"]
-[ext_resource type="Script" path="res://scripts/um_farol.gd" id="6_804lg"]
-[ext_resource type="Script" path="res://scripts/um_membrana.gd" id="7_jem4u"]
-[ext_resource type="Script" path="res://scripts/um_lanterna.gd" id="8_fb38s"]
-[ext_resource type="Script" path="res://scripts/um_espelho.gd" id="9_ttj8q"]
-[ext_resource type="Script" path="res://scripts/um_placa.gd" id="10_l40a1"]
-[ext_resource type="Script" path="res://scripts/um_porta.gd" id="11_cjuq2"]
-[ext_resource type="Script" path="res://scripts/um_relogio.gd" id="12_ypqwo"]
-[ext_resource type="Script" path="res://scripts/um_ponteiro.gd" id="13_cd3ho"]
-[ext_resource type="Script" path="res://scripts/um_sombra.gd" id="14_titn4"]
-[ext_resource type="Script" path="res://scripts/um_rasga.gd" id="15_eascx"]
-[ext_resource type="Script" path="res://scripts/um_olho.gd" id="16_vp74y"]
-[ext_resource type="Script" path="res://scripts/umbra.gd" id="17_lg6m8"]
-[ext_resource type="Shader" path="res://scripts/borda_suave.gdshader" id="18_ye3f5"]
-[ext_resource type="Texture2D" path="res://assets/umbra/UM53_instante.webp" id="19_wmevt"]
-[ext_resource type="Texture2D" path="res://assets/umbra/UM53_anel.webp" id="20_4dlgs"]
-[ext_resource type="Texture2D" path="res://assets/umbra/UM54_coracao.webp" id="21_msqrp"]
-[ext_resource type="Script" path="res://scripts/um_terreno.gd" id="22_ix21d"]
-[ext_resource type="Script" path="res://scripts/um_ponte.gd" id="23_u25xs"]
-[ext_resource type="Script" path="res://scripts/um_instante.gd" id="24_gqau0"]
-[ext_resource type="Script" path="res://scripts/um_destroco.gd" id="25_pj2ff"]
-[ext_resource type="Script" path="res://scripts/previa_editor.gd" id="26_yj4ib"]
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_6e2km"]
+[ext_resource type="Script" path="res://scripts/sign.gd" id="2_isg0f"]
+[ext_resource type="Script" path="res://scripts/rift.gd" id="3_rary4"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="4_rbvae"]
+[ext_resource type="Script" path="res://scripts/um_lampada.gd" id="5_uk2ht"]
+[ext_resource type="Script" path="res://scripts/um_farol.gd" id="6_qnfij"]
+[ext_resource type="Script" path="res://scripts/um_membrana.gd" id="7_fofmh"]
+[ext_resource type="Script" path="res://scripts/um_lanterna.gd" id="8_wypc1"]
+[ext_resource type="Script" path="res://scripts/um_espelho.gd" id="9_w7rl5"]
+[ext_resource type="Script" path="res://scripts/um_placa.gd" id="10_oc37i"]
+[ext_resource type="Script" path="res://scripts/um_porta.gd" id="11_e3qrg"]
+[ext_resource type="Script" path="res://scripts/um_relogio.gd" id="12_wuprw"]
+[ext_resource type="Script" path="res://scripts/um_ponteiro.gd" id="13_vjm4y"]
+[ext_resource type="Script" path="res://scripts/um_sombra.gd" id="14_ntdjf"]
+[ext_resource type="Script" path="res://scripts/um_rasga.gd" id="15_rlfhq"]
+[ext_resource type="Script" path="res://scripts/um_olho.gd" id="16_npag2"]
+[ext_resource type="Script" path="res://scripts/umbra.gd" id="17_ae7ky"]
+[ext_resource type="Shader" path="res://scripts/borda_suave.gdshader" id="18_1h0tx"]
+[ext_resource type="Texture2D" path="res://assets/umbra/UM53_instante.webp" id="19_0cjwp"]
+[ext_resource type="Texture2D" path="res://assets/umbra/UM53_anel.webp" id="20_t63pm"]
+[ext_resource type="Texture2D" path="res://assets/umbra/UM54_coracao.webp" id="21_lfnyf"]
+[ext_resource type="Script" path="res://scripts/um_terreno.gd" id="22_qid3s"]
+[ext_resource type="Script" path="res://scripts/um_ponte.gd" id="23_mph6f"]
+[ext_resource type="Script" path="res://scripts/um_instante.gd" id="24_eno76"]
+[ext_resource type="Script" path="res://scripts/um_destroco.gd" id="25_qw1m5"]
+[ext_resource type="Script" path="res://scripts/previa_editor.gd" id="26_jjxfx"]
 
-[sub_resource type="Gradient" id="Gradient_ijkta"]
+[sub_resource type="Gradient" id="Gradient_5mbn1"]
 colors = PackedColorArray(0.00784314, 0.0392157, 0.054902, 1, 0.0627451, 0.219608, 0.227451, 1)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_tvdoh"]
-gradient = SubResource("Gradient_ijkta")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_rw7d1"]
+gradient = SubResource("Gradient_5mbn1")
 width = 4
 height = 256
 fill_to = Vector2(0, 1)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_mvctd"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tvnku"]
 size = Vector2(820, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ifyex"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o4wj5"]
 size = Vector2(440, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hbkaf"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wc5st"]
 size = Vector2(820, 90)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_u42gx"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p6uwp"]
 size = Vector2(820, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_adcit"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kqmo1"]
 size = Vector2(120, 100)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_3txv6"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_anxhr"]
 size = Vector2(300, 36)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_r3g1k"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wb6f6"]
 size = Vector2(460, 50)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_86m0v"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_13ii3"]
 size = Vector2(800, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vpnfi"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xo2tn"]
 size = Vector2(375, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_al1tu"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_77u7g"]
 size = Vector2(330, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_k5i6c"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hnjry"]
 size = Vector2(90, 60)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_b5khl"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ldyyn"]
 size = Vector2(120, 50)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_7nx1e"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fxe6m"]
 size = Vector2(120, 50)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1kh63"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5x40b"]
 size = Vector2(120, 50)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_0o5ht"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_frhgu"]
 size = Vector2(80, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_28sxl"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vueq2"]
 size = Vector2(90, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_nlrcg"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1xiey"]
 size = Vector2(80, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_45v86"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_te1uk"]
 size = Vector2(80, 50)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hx1v3"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i6xdv"]
 size = Vector2(1200, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_yodus"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_juapu"]
 size = Vector2(110, 170)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_owdx7"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ry2o4"]
 size = Vector2(920, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4mwpo"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wyih2"]
 size = Vector2(200, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vkyeq"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_grvaw"]
 size = Vector2(900, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1xw1c"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bk50t"]
 size = Vector2(60, 780)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_it7un"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7iopv"]
 size = Vector2(60, 940)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_x31lj"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xej85"]
 size = Vector2(1080, 60)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_uavei"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_67lss"]
 size = Vector2(560, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_heo4q"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y8snc"]
 size = Vector2(360, 160)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_b21yx"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xx2rj"]
 size = Vector2(500, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_byx3l"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_np52h"]
 size = Vector2(240, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wyygc"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_61mff"]
 size = Vector2(900, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_axj68"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_svnye"]
 size = Vector2(800, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1jqak"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_loq76"]
 size = Vector2(700, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pirri"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8l0ot"]
 size = Vector2(700, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vhddt"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kdy2a"]
 size = Vector2(2300, 50)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ljw1t"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6r0qc"]
 size = Vector2(500, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lcga0"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2qj4d"]
 size = Vector2(500, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_6ijp5"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_muuct"]
 size = Vector2(700, 40)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jpen6"]
-shader = ExtResource("18_ye3f5")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ukf4i"]
+shader = ExtResource("18_1h0tx")
 shader_parameter/borda_x = null
 shader_parameter/borda_y = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_x8khq"]
-shader = ExtResource("18_ye3f5")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yph75"]
+shader = ExtResource("18_1h0tx")
 shader_parameter/borda_x = null
 shader_parameter/borda_y = null
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_46odd"]
-shader = ExtResource("18_ye3f5")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bjqjq"]
+shader = ExtResource("18_1h0tx")
 shader_parameter/borda_x = null
 shader_parameter/borda_y = null
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1qaej"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_dwxgd"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(0, 0, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mx5dw"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_gw6mq"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(800, 0, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_p7yus"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_7s4nm"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(0, 800, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_odiht"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7qro"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(800, 800, 800, 800)
 filter_clip = true
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_rtv2k"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_4o4q1"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1qaej")
+"texture": SubResource("AtlasTexture_dwxgd")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_mx5dw")
+"texture": SubResource("AtlasTexture_gw6mq")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_p7yus")
+"texture": SubResource("AtlasTexture_7s4nm")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_odiht")
+"texture": SubResource("AtlasTexture_g7qro")
 }],
 "loop": true,
 "name": &"anel",
 "speed": 5.0
 }]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_tspgq"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_lj1kk"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(0, 0, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_q1vpx"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_j7ols"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(800, 0, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_4l403"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_h8xkt"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(0, 800, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_bvtx1"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_u50rp"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(800, 800, 800, 800)
 filter_clip = true
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_5skbe"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_ul2cu"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_tspgq")
+"texture": SubResource("AtlasTexture_lj1kk")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_q1vpx")
+"texture": SubResource("AtlasTexture_j7ols")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_4l403")
+"texture": SubResource("AtlasTexture_h8xkt")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_bvtx1")
+"texture": SubResource("AtlasTexture_u50rp")
 }],
 "loop": true,
 "name": &"anel",
 "speed": 5.0
 }]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_oa5gp"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdey0"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(0, 0, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_4tx4m"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_w2lc5"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(800, 0, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0p5k7"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_dbqcy"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(0, 800, 800, 800)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_mihci"]
-atlas = ExtResource("20_4dlgs")
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ml3h"]
+atlas = ExtResource("20_t63pm")
 region = Rect2(800, 800, 800, 800)
 filter_clip = true
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_l4r3s"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_p0wok"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_oa5gp")
+"texture": SubResource("AtlasTexture_hdey0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_4tx4m")
+"texture": SubResource("AtlasTexture_w2lc5")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_0p5k7")
+"texture": SubResource("AtlasTexture_dbqcy")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_mihci")
+"texture": SubResource("AtlasTexture_1ml3h")
 }],
 "loop": true,
 "name": &"anel",
 "speed": 5.0
 }]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_uih02"]
-atlas = ExtResource("20_4dlgs")
-region = Rect2(0, 0, 800, 800)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0tkqc"]
-atlas = ExtResource("20_4dlgs")
-region = Rect2(800, 0, 800, 800)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3pxjq"]
-atlas = ExtResource("20_4dlgs")
-region = Rect2(0, 800, 800, 800)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_bjyut"]
-atlas = ExtResource("20_4dlgs")
-region = Rect2(800, 800, 800, 800)
-filter_clip = true
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_tmwb4"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_uih02")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_0tkqc")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_3pxjq")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_bjyut")
-}],
-"loop": true,
-"name": &"anel",
-"speed": 5.0
-}]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8avyn"]
-shader = ExtResource("18_ye3f5")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lx60h"]
+shader = ExtResource("18_1h0tx")
 shader_parameter/borda_x = null
 shader_parameter/borda_y = null
 
 [node name="Umbra" type="Node2D"]
-script = ExtResource("1_4cis5")
+script = ExtResource("1_6e2km")
 montada = true
 nome = "UMBRA"
 subtitulo = "O Avesso"
@@ -350,7 +310,7 @@ layer = -20
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-texture = SubResource("GradientTexture2D_tvdoh")
+texture = SubResource("GradientTexture2D_rw7d1")
 expand_mode = 1
 
 [node name="Solido_01" type="StaticBody2D" parent="."]
@@ -358,7 +318,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_01"]
 position = Vector2(110, 780)
-shape = SubResource("RectangleShape2D_mvctd")
+shape = SubResource("RectangleShape2D_tvnku")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_02" type="StaticBody2D" parent="."]
@@ -366,7 +326,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_02"]
 position = Vector2(820, 780)
-shape = SubResource("RectangleShape2D_ifyex")
+shape = SubResource("RectangleShape2D_o4wj5")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_03" type="StaticBody2D" parent="."]
@@ -374,7 +334,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_03"]
 position = Vector2(1390, 195)
-shape = SubResource("RectangleShape2D_hbkaf")
+shape = SubResource("RectangleShape2D_wc5st")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_04" type="StaticBody2D" parent="."]
@@ -382,7 +342,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_04"]
 position = Vector2(2190, 780)
-shape = SubResource("RectangleShape2D_u42gx")
+shape = SubResource("RectangleShape2D_p6uwp")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_05" type="StaticBody2D" parent="."]
@@ -390,7 +350,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_05"]
 position = Vector2(1960, 350)
-shape = SubResource("RectangleShape2D_adcit")
+shape = SubResource("RectangleShape2D_kqmo1")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_06" type="StaticBody2D" parent="."]
@@ -398,7 +358,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_06"]
 position = Vector2(2330, 418)
-shape = SubResource("RectangleShape2D_3txv6")
+shape = SubResource("RectangleShape2D_anxhr")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_07" type="StaticBody2D" parent="."]
@@ -406,7 +366,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_07"]
 position = Vector2(2350, 85)
-shape = SubResource("RectangleShape2D_r3g1k")
+shape = SubResource("RectangleShape2D_wb6f6")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_08" type="StaticBody2D" parent="."]
@@ -414,7 +374,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_08"]
 position = Vector2(3010, 780)
-shape = SubResource("RectangleShape2D_86m0v")
+shape = SubResource("RectangleShape2D_13ii3")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_09" type="StaticBody2D" parent="."]
@@ -422,7 +382,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_09"]
 position = Vector2(3612.5, 780)
-shape = SubResource("RectangleShape2D_vpnfi")
+shape = SubResource("RectangleShape2D_xo2tn")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_10" type="StaticBody2D" parent="."]
@@ -430,7 +390,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_10"]
 position = Vector2(3635, 350)
-shape = SubResource("RectangleShape2D_al1tu")
+shape = SubResource("RectangleShape2D_77u7g")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_11" type="StaticBody2D" parent="."]
@@ -438,7 +398,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_11"]
 position = Vector2(4025, 410)
-shape = SubResource("RectangleShape2D_k5i6c")
+shape = SubResource("RectangleShape2D_hnjry")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_12" type="StaticBody2D" parent="."]
@@ -446,7 +406,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_12"]
 position = Vector2(3940, 745)
-shape = SubResource("RectangleShape2D_b5khl")
+shape = SubResource("RectangleShape2D_ldyyn")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_13" type="StaticBody2D" parent="."]
@@ -454,7 +414,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_13"]
 position = Vector2(4140, 725)
-shape = SubResource("RectangleShape2D_7nx1e")
+shape = SubResource("RectangleShape2D_fxe6m")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_14" type="StaticBody2D" parent="."]
@@ -462,7 +422,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_14"]
 position = Vector2(4340, 745)
-shape = SubResource("RectangleShape2D_1kh63")
+shape = SubResource("RectangleShape2D_5x40b")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_15" type="StaticBody2D" parent="."]
@@ -470,7 +430,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_15"]
 position = Vector2(3940, 580)
-shape = SubResource("RectangleShape2D_0o5ht")
+shape = SubResource("RectangleShape2D_frhgu")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_16" type="StaticBody2D" parent="."]
@@ -478,7 +438,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_16"]
 position = Vector2(4335, 580)
-shape = SubResource("RectangleShape2D_28sxl")
+shape = SubResource("RectangleShape2D_vueq2")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_17" type="StaticBody2D" parent="."]
@@ -486,7 +446,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_17"]
 position = Vector2(4440, 780)
-shape = SubResource("RectangleShape2D_nlrcg")
+shape = SubResource("RectangleShape2D_1xiey")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_18" type="StaticBody2D" parent="."]
@@ -494,7 +454,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_18"]
 position = Vector2(4830, 225)
-shape = SubResource("RectangleShape2D_45v86")
+shape = SubResource("RectangleShape2D_te1uk")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_19" type="StaticBody2D" parent="."]
@@ -502,7 +462,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_19"]
 position = Vector2(5780, 780)
-shape = SubResource("RectangleShape2D_hx1v3")
+shape = SubResource("RectangleShape2D_i6xdv")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_20" type="StaticBody2D" parent="."]
@@ -510,7 +470,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_20"]
 position = Vector2(6315, 415)
-shape = SubResource("RectangleShape2D_yodus")
+shape = SubResource("RectangleShape2D_juapu")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_21" type="StaticBody2D" parent="."]
@@ -518,7 +478,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_21"]
 position = Vector2(6840, 780)
-shape = SubResource("RectangleShape2D_owdx7")
+shape = SubResource("RectangleShape2D_ry2o4")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_22" type="StaticBody2D" parent="."]
@@ -526,7 +486,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_22"]
 position = Vector2(7120, 370)
-shape = SubResource("RectangleShape2D_4mwpo")
+shape = SubResource("RectangleShape2D_wyih2")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_23" type="StaticBody2D" parent="."]
@@ -534,7 +494,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_23"]
 position = Vector2(7750, 780)
-shape = SubResource("RectangleShape2D_vkyeq")
+shape = SubResource("RectangleShape2D_grvaw")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_24" type="StaticBody2D" parent="."]
@@ -542,7 +502,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_24"]
 position = Vector2(7270, 190)
-shape = SubResource("RectangleShape2D_1xw1c")
+shape = SubResource("RectangleShape2D_bk50t")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_25" type="StaticBody2D" parent="."]
@@ -550,7 +510,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_25"]
 position = Vector2(8230, 390)
-shape = SubResource("RectangleShape2D_it7un")
+shape = SubResource("RectangleShape2D_7iopv")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_26" type="StaticBody2D" parent="."]
@@ -558,7 +518,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_26"]
 position = Vector2(7780, -230)
-shape = SubResource("RectangleShape2D_x31lj")
+shape = SubResource("RectangleShape2D_xej85")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_27" type="StaticBody2D" parent="."]
@@ -566,7 +526,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_27"]
 position = Vector2(8540, -60)
-shape = SubResource("RectangleShape2D_uavei")
+shape = SubResource("RectangleShape2D_67lss")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_28" type="StaticBody2D" parent="."]
@@ -574,7 +534,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_28"]
 position = Vector2(9080, 380)
-shape = SubResource("RectangleShape2D_heo4q")
+shape = SubResource("RectangleShape2D_y8snc")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_29" type="StaticBody2D" parent="."]
@@ -582,7 +542,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_29"]
 position = Vector2(9510, 320)
-shape = SubResource("RectangleShape2D_b21yx")
+shape = SubResource("RectangleShape2D_xx2rj")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_30" type="StaticBody2D" parent="."]
@@ -590,7 +550,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_30"]
 position = Vector2(9880, -100)
-shape = SubResource("RectangleShape2D_byx3l")
+shape = SubResource("RectangleShape2D_np52h")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_31" type="StaticBody2D" parent="."]
@@ -598,7 +558,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_31"]
 position = Vector2(11150, -100)
-shape = SubResource("RectangleShape2D_wyygc")
+shape = SubResource("RectangleShape2D_61mff")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_32" type="StaticBody2D" parent="."]
@@ -606,7 +566,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_32"]
 position = Vector2(12000, -100)
-shape = SubResource("RectangleShape2D_axj68")
+shape = SubResource("RectangleShape2D_svnye")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_33" type="StaticBody2D" parent="."]
@@ -614,7 +574,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_33"]
 position = Vector2(13950, -100)
-shape = SubResource("RectangleShape2D_1jqak")
+shape = SubResource("RectangleShape2D_loq76")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_34" type="StaticBody2D" parent="."]
@@ -622,7 +582,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_34"]
 position = Vector2(14650, -100)
-shape = SubResource("RectangleShape2D_pirri")
+shape = SubResource("RectangleShape2D_8l0ot")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_35" type="StaticBody2D" parent="."]
@@ -630,7 +590,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_35"]
 position = Vector2(16150, -445)
-shape = SubResource("RectangleShape2D_vhddt")
+shape = SubResource("RectangleShape2D_kdy2a")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_36" type="StaticBody2D" parent="."]
@@ -638,7 +598,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_36"]
 position = Vector2(15250, -100)
-shape = SubResource("RectangleShape2D_ljw1t")
+shape = SubResource("RectangleShape2D_6r0qc")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_37" type="StaticBody2D" parent="."]
@@ -646,7 +606,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_37"]
 position = Vector2(16050, -100)
-shape = SubResource("RectangleShape2D_lcga0")
+shape = SubResource("RectangleShape2D_2qj4d")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Solido_38" type="StaticBody2D" parent="."]
@@ -654,7 +614,7 @@ collision_mask = 0
 
 [node name="Colisao" type="CollisionShape2D" parent="Solido_38"]
 position = Vector2(16950, -100)
-shape = SubResource("RectangleShape2D_6ijp5")
+shape = SubResource("RectangleShape2D_muuct")
 debug_color = Color(0.3, 0.85, 1, 0.12)
 
 [node name="Objetos" type="Node2D" parent="."]
@@ -662,325 +622,325 @@ z_index = 2
 
 [node name="Placa_01" type="Area2D" parent="Objetos"]
 position = Vector2(470, 690)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "Em Umbra a luz machuca.
 Na sombra, os inimigos perdem você de vista."
 theme = "umbra"
 
 [node name="Placa_02" type="Area2D" parent="Objetos"]
 position = Vector2(940, 690)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "K / clique direito: Inversão (o teto vira chão).
 Uma no ar; recarrega ao pousar."
 theme = "umbra"
 
 [node name="Placa_03" type="Area2D" parent="Objetos"]
 position = Vector2(1860, 690)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "Shift: Atravessar. Passa pelas Membranas
 e não sente a luz enquanto dura."
 theme = "umbra"
 
 [node name="Placa_04" type="Area2D" parent="Objetos"]
 position = Vector2(5440, 690)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "E no Espelho de Fase: grava 5 s.
 A gravação repete o que você fez e segura a placa."
 theme = "umbra"
 
 [node name="Placa_05" type="Area2D" parent="Objetos"]
 position = Vector2(7180, 690)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "Salão Torto: a gravidade daqui puxa para os lados.
 Inverta para entrar."
 theme = "umbra"
 
 [node name="Placa_06" type="Area2D" parent="Objetos"]
 position = Vector2(8660, -90)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "Lá embaixo, o Instante: o segundo da explosão,
 parado no ar."
 theme = "umbra"
 
 [node name="Placa_07" type="Area2D" parent="Objetos"]
 position = Vector2(9020, 290)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "E no Relógio: A / D voltam e avançam o tempo.
 Os destroços andam pela trajetória."
 theme = "umbra"
 
 [node name="Placa_08" type="Area2D" parent="Objetos"]
 position = Vector2(10500, -130)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "Com o Ponteiro: segure E para voltar o tempo.
 O destroço onde você está volta junto."
 theme = "umbra"
 
 [node name="Placa_09" type="Area2D" parent="Objetos"]
 position = Vector2(12420, -130)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "A Contagem: no fim, o clarão.
 Fique atrás de um destroço ou volte o tempo."
 theme = "umbra"
 
 [node name="Placa_10" type="Area2D" parent="Objetos"]
 position = Vector2(14150, -130)
-script = ExtResource("2_kucu3")
+script = ExtResource("2_isg0f")
 text = "O ponto zero. Aqui a explosão começou."
 theme = "umbra"
 
 [node name="FendaDeChegada_01" type="Area2D" parent="Objetos"]
 position = Vector2(40, 690)
-script = ExtResource("3_55gul")
+script = ExtResource("3_rary4")
 target = "lab"
 theme = "lab"
 
 [node name="Item_um_c0" type="Area2D" parent="Objetos"]
 position = Vector2(300, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c0"
 respawn = 0.0
 
 [node name="Item_um_c1" type="Area2D" parent="Objetos"]
 position = Vector2(820, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c1"
 respawn = 0.0
 
 [node name="Item_um_c2" type="Area2D" parent="Objetos"]
 position = Vector2(1200, 290)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c2"
 respawn = 0.0
 
 [node name="Item_um_c3" type="Area2D" parent="Objetos"]
 position = Vector2(1400, 290)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c3"
 respawn = 0.0
 
 [node name="Item_um_c4" type="Area2D" parent="Objetos"]
 position = Vector2(1600, 290)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c4"
 respawn = 0.0
 
 [node name="Item_um_c5" type="Area2D" parent="Objetos"]
 position = Vector2(2080, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c5"
 respawn = 0.0
 
 [node name="Item_um_c6" type="Area2D" parent="Objetos"]
 position = Vector2(2900, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c6"
 respawn = 0.0
 
 [node name="Item_um_c7" type="Area2D" parent="Objetos"]
 position = Vector2(3580, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c7"
 respawn = 0.0
 
 [node name="Item_um_c8" type="Area2D" parent="Objetos"]
 position = Vector2(4140, 660)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c8"
 respawn = 0.0
 
 [node name="Item_um_c9" type="Area2D" parent="Objetos"]
 position = Vector2(4700, 660)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c9"
 respawn = 0.0
 
 [node name="Item_um_c10" type="Area2D" parent="Objetos"]
 position = Vector2(5000, 660)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c10"
 respawn = 0.0
 
 [node name="Item_um_c11" type="Area2D" parent="Objetos"]
 position = Vector2(5400, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c11"
 respawn = 0.0
 
 [node name="Item_um_c12" type="Area2D" parent="Objetos"]
 position = Vector2(6600, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c12"
 respawn = 0.0
 
 [node name="Item_um_c13" type="Area2D" parent="Objetos"]
 position = Vector2(7500, 670)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c13"
 respawn = 0.0
 
 [node name="Item_um_c14" type="Area2D" parent="Objetos"]
 position = Vector2(7340, 250)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c14"
 respawn = 0.0
 
 [node name="Item_um_c15" type="Area2D" parent="Objetos"]
 position = Vector2(8160, 0)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c15"
 respawn = 0.0
 
 [node name="Item_um_c16" type="Area2D" parent="Objetos"]
 position = Vector2(8500, -110)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c16"
 respawn = 0.0
 
 [node name="Item_um_c17" type="Area2D" parent="Objetos"]
 position = Vector2(9100, 270)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c17"
 respawn = 0.0
 
 [node name="Item_um_c18" type="Area2D" parent="Objetos"]
 position = Vector2(9500, 270)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c18"
 respawn = 0.0
 
 [node name="Item_um_c19" type="Area2D" parent="Objetos"]
 position = Vector2(10350, -150)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c19"
 respawn = 0.0
 
 [node name="Item_um_c20" type="Area2D" parent="Objetos"]
 position = Vector2(11150, -150)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c20"
 respawn = 0.0
 
 [node name="Item_um_c21" type="Area2D" parent="Objetos"]
 position = Vector2(12200, -150)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c21"
 respawn = 0.0
 
 [node name="Item_um_c22" type="Area2D" parent="Objetos"]
 position = Vector2(13000, -260)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c22"
 respawn = 0.0
 
 [node name="Item_um_c23" type="Area2D" parent="Objetos"]
 position = Vector2(13900, -150)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c23"
 respawn = 0.0
 
 [node name="Item_um_c24" type="Area2D" parent="Objetos"]
 position = Vector2(15650, -390)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c24"
 respawn = 0.0
 
 [node name="Item_um_c25" type="Area2D" parent="Objetos"]
 position = Vector2(16450, -390)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c25"
 respawn = 0.0
 
 [node name="Item_um_c26" type="Area2D" parent="Objetos"]
 position = Vector2(16900, -150)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "cell"
 pid = "um_c26"
 respawn = 0.0
 
 [node name="Item_um_nucleo1" type="Area2D" parent="Objetos"]
 position = Vector2(2208, 370)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "nucleo"
 pid = "um_nucleo1"
 respawn = 0.0
 
 [node name="Item_um_nucleo2" type="Area2D" parent="Objetos"]
 position = Vector2(7750, 160)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "nucleo"
 pid = "um_nucleo2"
 respawn = 0.0
 
 [node name="Item_um_nucleo3" type="Area2D" parent="Objetos"]
 position = Vector2(12236, -598)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "nucleo"
 pid = "um_nucleo3"
 respawn = 0.0
 
 [node name="Item_log_15" type="Area2D" parent="Objetos"]
 position = Vector2(11290, -420)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "registro"
 pid = "log_15"
 respawn = 0.0
 
 [node name="Item_log_16" type="Area2D" parent="Objetos"]
 position = Vector2(13760, -150)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "registro"
 pid = "log_16"
 respawn = 0.0
 
 [node name="Item_log_14" type="Area2D" parent="Objetos"]
 position = Vector2(3300, 660)
-script = ExtResource("4_n8kwy")
+script = ExtResource("4_rbvae")
 kind = "registro"
 pid = "log_14"
 respawn = 0.0
 
 [node name="Lampada_01" type="Node2D" parent="Objetos"]
 position = Vector2(820, 625)
-script = ExtResource("5_7mjbt")
+script = ExtResource("5_uk2ht")
 t_max = 0.0
 sala_id = ""
 
 [node name="Lampada_02" type="Node2D" parent="Objetos"]
 position = Vector2(3060, 620)
-script = ExtResource("5_7mjbt")
+script = ExtResource("5_uk2ht")
 t_max = 0.0
 sala_id = ""
 
 [node name="Farol_01" type="Node2D" parent="Objetos"]
 position = Vector2(4025, 360)
-script = ExtResource("6_804lg")
+script = ExtResource("6_qnfij")
 cfg = {
 "abertura": 7.0,
 "alcance": 720.0,
@@ -992,7 +952,7 @@ cfg = {
 
 [node name="Farol_02" type="Node2D" parent="Objetos"]
 position = Vector2(4830, 268)
-script = ExtResource("6_804lg")
+script = ExtResource("6_qnfij")
 cfg = {
 "abertura": 6.0,
 "alcance": 560.0,
@@ -1004,75 +964,75 @@ cfg = {
 }
 
 [node name="Membrana_01" type="StaticBody2D" parent="Objetos"]
-script = ExtResource("7_jem4u")
+script = ExtResource("7_fofmh")
 rect = Rect2(1960, 400, 24, 300)
 oculta = false
 
 [node name="Membrana_02" type="StaticBody2D" parent="Objetos"]
-script = ExtResource("7_jem4u")
+script = ExtResource("7_fofmh")
 rect = Rect2(2240, 110, 24, 290)
 oculta = false
 
 [node name="LanternaNegra_01" type="Area2D" parent="Objetos"]
 position = Vector2(3390, 700)
-script = ExtResource("8_fb38s")
+script = ExtResource("8_wypc1")
 theme = "umbra"
 
 [node name="LanternaNegra_02" type="Area2D" parent="Objetos"]
 position = Vector2(5300, 700)
-script = ExtResource("8_fb38s")
+script = ExtResource("8_wypc1")
 theme = "umbra"
 
 [node name="LanternaNegra_03" type="Area2D" parent="Objetos"]
 position = Vector2(8380, -80)
-script = ExtResource("8_fb38s")
+script = ExtResource("8_wypc1")
 theme = "umbra"
 
 [node name="LanternaNegra_04" type="Area2D" parent="Objetos"]
 position = Vector2(10800, -120)
-script = ExtResource("8_fb38s")
+script = ExtResource("8_wypc1")
 theme = "umbra"
 
 [node name="LanternaNegra_05" type="Area2D" parent="Objetos"]
 position = Vector2(13960, -120)
-script = ExtResource("8_fb38s")
+script = ExtResource("8_wypc1")
 theme = "umbra"
 
 [node name="LanternaNegra_06" type="Area2D" parent="Objetos"]
 position = Vector2(14400, -120)
-script = ExtResource("8_fb38s")
+script = ExtResource("8_wypc1")
 theme = "umbra"
 
 [node name="EspelhoDeFase" type="Area2D" parent="Objetos"]
 position = Vector2(5560, 700)
-script = ExtResource("9_ttj8q")
+script = ExtResource("9_w7rl5")
 theme = "umbra"
 
 [node name="PlacaDePressao_b4" type="Node2D" parent="Objetos"]
 position = Vector2(5820, 700)
-script = ExtResource("10_l40a1")
+script = ExtResource("10_oc37i")
 pid = "b4"
 largura = 60.0
 
 [node name="PortaDeSombra_b4" type="StaticBody2D" parent="Objetos"]
-script = ExtResource("11_cjuq2")
+script = ExtResource("11_e3qrg")
 pid = "b4"
 rect = Rect2(6290, 500, 50, 200)
 
 [node name="RelogioDoInstante_c1" type="Area2D" parent="Objetos"]
 position = Vector2(9180, 300)
-script = ExtResource("12_ypqwo")
+script = ExtResource("12_wuprw")
 sala_id = "c1"
 theme = "umbra"
 
 [node name="PonteiroDoRelogio" type="Area2D" parent="Objetos"]
 position = Vector2(9900, -120)
-script = ExtResource("13_cd3ho")
+script = ExtResource("13_vjm4y")
 theme = "umbra"
 
 [node name="LampadaDoPassado_c4" type="Node2D" parent="Objetos"]
 position = Vector2(11800, -230)
-script = ExtResource("5_7mjbt")
+script = ExtResource("5_uk2ht")
 t_max = 0.35
 sala_id = "c4"
 
@@ -1081,69 +1041,69 @@ z_index = 5
 
 [node name="Sombra_01" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(2520, 700)
-script = ExtResource("14_titn4")
+script = ExtResource("14_ntdjf")
 atraso = 1.0
 
 [node name="Sombra_02" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(2760, 700)
-script = ExtResource("14_titn4")
+script = ExtResource("14_ntdjf")
 atraso = 1.5
 
 [node name="Sombra_03" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(6480, 700)
-script = ExtResource("14_titn4")
+script = ExtResource("14_ntdjf")
 atraso = 1.0
 
 [node name="Sombra_04" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(11720, -120)
-script = ExtResource("14_titn4")
+script = ExtResource("14_ntdjf")
 atraso = 1.0
 
 [node name="Sombra_05" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(11960, -120)
-script = ExtResource("14_titn4")
+script = ExtResource("14_ntdjf")
 atraso = 1.5
 
 [node name="RasgaVao_01" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(6700, 700)
-script = ExtResource("15_eascx")
+script = ExtResource("15_rlfhq")
 dir = Vector2(0, -1)
 
 [node name="RasgaVao_02" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(7300, 200)
-script = ExtResource("15_eascx")
+script = ExtResource("15_rlfhq")
 dir = Vector2(1, 0)
 
 [node name="RasgaVao_03" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(15600, -420)
-script = ExtResource("15_eascx")
+script = ExtResource("15_rlfhq")
 dir = Vector2(0, 1)
 
 [node name="RasgaVao_04" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(16900, -120)
-script = ExtResource("15_eascx")
+script = ExtResource("15_rlfhq")
 dir = Vector2(0, -1)
 
 [node name="OlhoFarol_01" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(3640, 432)
-script = ExtResource("16_vp74y")
+script = ExtResource("16_npag2")
 base_deg = 100.0
 
 [node name="OlhoFarol_02" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(7120, 452)
-script = ExtResource("16_vp74y")
+script = ExtResource("16_npag2")
 base_deg = 95.0
 
 [node name="OlhoFarol_03" type="CharacterBody2D" parent="Entidades"]
 position = Vector2(9450, -330)
-script = ExtResource("16_vp74y")
+script = ExtResource("16_npag2")
 base_deg = 90.0
 
 [node name="Efeitos" type="Node2D" parent="."]
 z_index = 8
 
 [node name="Umbra" type="Node2D" parent="."]
-script = ExtResource("17_lg6m8")
+script = ExtResource("17_ae7ky")
 montada = true
 cfg = {
 "coracao": {
@@ -1159,30 +1119,30 @@ cfg = {
 
 [node name="FundoInstante_c1" type="Sprite2D" parent="Umbra"]
 z_index = -4
-material = SubResource("ShaderMaterial_jpen6")
+material = SubResource("ShaderMaterial_ukf4i")
 position = Vector2(8760, -313)
-texture = ExtResource("19_wmevt")
+texture = ExtResource("19_0cjwp")
 centered = false
 
 [node name="FundoInstante_c2" type="Sprite2D" parent="Umbra"]
 z_index = -4
-material = SubResource("ShaderMaterial_x8khq")
+material = SubResource("ShaderMaterial_yph75")
 position = Vector2(10600, -653)
-texture = ExtResource("19_wmevt")
+texture = ExtResource("19_0cjwp")
 centered = false
 
 [node name="FundoInstante_c5" type="Sprite2D" parent="Umbra"]
 z_index = -4
-material = SubResource("ShaderMaterial_46odd")
+material = SubResource("ShaderMaterial_bjqjq")
 position = Vector2(12760, -613)
-texture = ExtResource("19_wmevt")
+texture = ExtResource("19_0cjwp")
 centered = false
 
 [node name="AnelPontoZero_c1" type="AnimatedSprite2D" parent="Umbra"]
 modulate = Color(1, 1, 1, 0.85)
 z_index = -3
 position = Vector2(9560, 40)
-sprite_frames = SubResource("SpriteFrames_rtv2k")
+sprite_frames = SubResource("SpriteFrames_4o4q1")
 animation = &"anel"
 autoplay = "anel"
 
@@ -1190,15 +1150,7 @@ autoplay = "anel"
 modulate = Color(1, 1, 1, 0.85)
 z_index = -3
 position = Vector2(11400, -300)
-sprite_frames = SubResource("SpriteFrames_5skbe")
-animation = &"anel"
-autoplay = "anel"
-
-[node name="AnelPontoZero_c4" type="AnimatedSprite2D" parent="Umbra"]
-modulate = Color(1, 1, 1, 0.85)
-z_index = -3
-position = Vector2(12000, -500)
-sprite_frames = SubResource("SpriteFrames_l4r3s")
+sprite_frames = SubResource("SpriteFrames_ul2cu")
 animation = &"anel"
 autoplay = "anel"
 
@@ -1206,29 +1158,29 @@ autoplay = "anel"
 modulate = Color(1, 1, 1, 0.85)
 z_index = -3
 position = Vector2(13560, -260)
-sprite_frames = SubResource("SpriteFrames_tmwb4")
+sprite_frames = SubResource("SpriteFrames_p0wok")
 animation = &"anel"
 autoplay = "anel"
 
 [node name="FundoCoracao" type="Sprite2D" parent="Umbra"]
 z_index = -4
-material = SubResource("ShaderMaterial_8avyn")
+material = SubResource("ShaderMaterial_lx60h")
 position = Vector2(13960.5, -503.5)
-texture = ExtResource("21_msqrp")
+texture = ExtResource("21_lfnyf")
 centered = false
 
 [node name="Terreno" type="Node2D" parent="Umbra"]
 z_index = 1
-script = ExtResource("22_ix21d")
+script = ExtResource("22_qid3s")
 blocos = [Rect2(-300, 700, 820, 160), Rect2(600, 700, 440, 160), Rect2(980, 150, 820, 90), Rect2(1780, 700, 820, 160), Rect2(1900, 300, 120, 100), Rect2(2180, 400, 300, 36), Rect2(2120, 60, 460, 50), Rect2(2610, 700, 800, 160), Rect2(3425, 700, 375, 160), Rect2(3470, 330, 330, 40), Rect2(3980, 380, 90, 60), Rect2(3880, 720, 120, 50), Rect2(4080, 700, 120, 50), Rect2(4280, 720, 120, 50), Rect2(3900, 560, 80, 40), Rect2(4290, 560, 90, 40), Rect2(4400, 700, 80, 160), Rect2(4790, 200, 80, 50), Rect2(5180, 700, 1200, 160), Rect2(6260, 330, 110, 170), Rect2(6380, 700, 920, 160), Rect2(7020, 350, 200, 40), Rect2(7300, 700, 900, 160), Rect2(7240, -200, 60, 780), Rect2(8200, -80, 60, 940), Rect2(7240, -260, 1080, 60), Rect2(8260, -80, 560, 40), Rect2(8900, 300, 360, 160), Rect2(9260, 300, 500, 40), Rect2(9760, -120, 240, 40), Rect2(10700, -120, 900, 40), Rect2(11600, -120, 800, 40), Rect2(13600, -120, 700, 40), Rect2(14300, -120, 700, 40), Rect2(15000, -470, 2300, 50), Rect2(15000, -120, 500, 40), Rect2(15800, -120, 500, 40), Rect2(16600, -120, 700, 40)]
 decorar = true
 
 [node name="PonteDeSombra_01" type="StaticBody2D" parent="."]
-script = ExtResource("23_u25xs")
+script = ExtResource("23_mph6f")
 rect = Rect2(4480, 700, 700, 22)
 
 [node name="SalaDoInstante_c1" type="Node2D" parent="."]
-script = ExtResource("24_gqau0")
+script = ExtResource("24_eno76")
 rid = "c1"
 rect = Rect2(8900, -700, 1100, 1300)
 modo = "relogio"
@@ -1237,7 +1189,7 @@ t0 = 1.0
 memorias = []
 
 [node name="Destroco_c1_01" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "laje"
 p0 = Vector2(9473.33, 400)
 p1 = Vector2(9240, -100)
@@ -1247,7 +1199,7 @@ t = 1.0
 sala_id = "c1"
 
 [node name="Destroco_c1_02" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "bancada"
 p0 = Vector2(9356.67, 320)
 p1 = Vector2(9740, -230)
@@ -1257,7 +1209,7 @@ t = 1.0
 sala_id = "c1"
 
 [node name="Destroco_c1_03" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "monitor"
 p0 = Vector2(9813.33, 106.667)
 p1 = Vector2(9380, -160)
@@ -1267,7 +1219,7 @@ t = 1.0
 sala_id = "c1"
 
 [node name="Destroco_c1_04" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "porta"
 p0 = Vector2(9706.67, 43.3333)
 p1 = Vector2(10140, 310)
@@ -1277,7 +1229,7 @@ t = 1.0
 sala_id = "c1"
 
 [node name="SalaDoInstante_c2" type="Node2D" parent="."]
-script = ExtResource("24_gqau0")
+script = ExtResource("24_eno76")
 rid = "c2"
 rect = Rect2(10000, -700, 1600, 1300)
 modo = "ponteiro"
@@ -1286,7 +1238,7 @@ t0 = 1.0
 memorias = [[Vector2(11080, -120), "tecnico"], [Vector2(11200, -120), "tecnico"], [Vector2(11480, -120), "iris"]]
 
 [node name="Destroco_c2_01" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "bancada"
 p0 = Vector2(10590, -120)
 p1 = Vector2(10002, -120)
@@ -1296,7 +1248,7 @@ t = 1.0
 sala_id = "c2"
 
 [node name="Destroco_c2_02" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "porta"
 p0 = Vector2(11240, -410)
 p1 = Vector2(11240, -170)
@@ -1306,7 +1258,7 @@ t = 1.0
 sala_id = "c2"
 
 [node name="SalaDoInstante_c4" type="Node2D" parent="."]
-script = ExtResource("24_gqau0")
+script = ExtResource("24_eno76")
 rid = "c4"
 rect = Rect2(11600, -700, 800, 1300)
 modo = "ponteiro"
@@ -1315,7 +1267,7 @@ t0 = 1.0
 memorias = []
 
 [node name="Destroco_c4_01" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "monitor"
 p0 = Vector2(12190, -230)
 p1 = Vector2(12190, -570)
@@ -1325,7 +1277,7 @@ t = 1.0
 sala_id = "c4"
 
 [node name="SalaDoInstante_c5" type="Node2D" parent="."]
-script = ExtResource("24_gqau0")
+script = ExtResource("24_eno76")
 rid = "c5"
 rect = Rect2(12400, -700, 1200, 1300)
 modo = "contagem"
@@ -1334,7 +1286,7 @@ t0 = 0.0
 memorias = [[Vector2(13720, -120), "daymon"]]
 
 [node name="Destroco_c5_01" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "laje"
 p0 = Vector2(13470, -210)
 p1 = Vector2(12330, -210)
@@ -1344,7 +1296,7 @@ t = 0.0
 sala_id = "c5"
 
 [node name="Destroco_c5_02" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "parede"
 p0 = Vector2(13470, -360)
 p1 = Vector2(12720, -300)
@@ -1354,7 +1306,7 @@ t = 0.0
 sala_id = "c5"
 
 [node name="Destroco_c5_03" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "bancada"
 p0 = Vector2(13440, -20)
 p1 = Vector2(12980, -60)
@@ -1364,7 +1316,7 @@ t = 0.0
 sala_id = "c5"
 
 [node name="Destroco_c5_04" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "tubo"
 p0 = Vector2(13480, -470)
 p1 = Vector2(13230, -330)
@@ -1374,7 +1326,7 @@ t = 0.0
 sala_id = "c5"
 
 [node name="Destroco_c5_05" type="AnimatableBody2D" parent="."]
-script = ExtResource("25_pj2ff")
+script = ExtResource("25_qw1m5")
 tipo = "porta"
 p0 = Vector2(13460, 60)
 p1 = Vector2(13420, -40)
@@ -1392,6 +1344,6 @@ position = Vector2(110, 690)
 position = Vector2(17200, -125)
 
 [node name="PreviaEditor" type="Node2D" parent="Marcadores"]
-script = ExtResource("26_yj4ib")
+script = ExtResource("26_jjxfx")
 mostrar = true
 mostrar_salas = true

@@ -5,7 +5,7 @@ extends Control
 ## As peças de cima usam o pivô (512, 42) na borda; as de baixo (512, 470). A UM58 pousa em (512, 918).
 
 const TROCA := 2200.0      # a cada tanto de x a câmera troca o conjunto de peças da moldura
-const PASSO_FRENTE := 2600.0
+const PASSO_FRENTE := 3400.0
 
 var umbra: Umbra
 var moldura: Texture2D
@@ -43,7 +43,8 @@ func _draw() -> void:
 	for i in range(k0, k0 + 3):
 		var wx := i * PASSO_FRENTE + 700.0
 		var sx := sz.x * 0.5 + (wx - cam.x) * 1.2 * zoom * sc / 1.1
-		_peca(frente, posmod(i, 6), 3, 1024, 1024, Vector2(512, 918), Vector2(sx, sz.y + 6.0 * sc), sc * 1.1, Color(1, 1, 1, 0.95))
+		# pousadas um pouco abaixo da borda: a silhueta enquadra a cena sem cobrir o chão em que se pisa
+		_peca(frente, posmod(i, 6), 3, 1024, 1024, Vector2(512, 918), Vector2(sx, sz.y + 70.0 * sc), sc * 1.1, Color(0.85, 0.85, 0.95, 0.8))
 	# UM57: o conjunto de cima e de baixo muda com a região da câmera (fica preso à tela)
 	var z := posmod(floori(cam.x / TROCA), 6)
 	var cima := [[z % 6, 0.07], [(z + 2) % 6, 0.62], [(z + 4) % 6, 0.95]]

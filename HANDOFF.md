@@ -685,3 +685,13 @@ Relatório completo, com tabela de achados, decisões e testes: `docs/revisao_ge
 - **Ainda em arte do código:** Farol UM62 (não entregue), onda UM70 (o clarão da Contagem ainda é o radial), Câmara Central (CC50–CC55) e EC104–EC107.
 - **Cenas:** `scenes/fases/umbra.tscn` e `scenes/fases/camara.tscn` (geradas por `tools/gerar_cenas_finais.gd`; rodar de novo APAGA o que foi editado no Godot). Os objetos são nós com as configurações em `@export` (salas do Instante ligadas por `sala_id`). `Umbra.montada` / `Camara.montada` trocam a montagem (`_montar`) pela ligação dos nós (`_ligar`). Ficam em dados (`cfg`, no inspetor do nó) só o que depende do progresso: as Correntes e o Coração em Umbra; na Câmara o `_ligar` refaz Soquetes, Beirais e Lâmpadas a partir dos nós. `LevelData.sem_cena` ainda força a montagem antiga pelo código.
 - **Testes:** suíte completa, `test_umbra` e `test_camara` em cena; capturas em `tools/captura_umbra.gd` (agora com o Instante e o Coração) e `tools/captura_camara.gd`.
+
+## 22. Revisão visual de Umbra e da Câmara (04/12/2026)
+
+- `tools/varredura.gd` fotografa uma fase inteira em grade (só células com sólidos): use para revisar cenário.
+- Terreno (UM55): bordas violetas só nas superfícies expostas (sem bordas duplas onde sólidos se sobrepõem), cantos dentro do bloco (antes a ponta saía 240 px para fora da colisão), face e parede recortadas 6 px (sem emendas escuras), decoração só em topo exposto e longe de objetos.
+- O Instante: tirados os painéis e anéis provisórios desenhados por `UmInstante`; um anel UM53 por fundo (a sala c4 fica sem, dentro do fundo da c2).
+- Destroços (UM61): a arte acompanha a largura da colisão (escala uniforme pela linha de apoio de cada peça).
+- Cone do Olho mais transparente; primeiro plano UM58 mais baixo, mais raro e translúcido; Jardim UM52 um pouco mais escuro.
+- Câmara: Ato II e as faixas do Poço usam a arte de fundo das próprias fases (Verdâmia, DF202 de Ferrumgrado, Nivária, UM50/UM51); paredes do Poço com a rocha do mundo; rasgo do anel em zigue-zague com brilho.
+- Seletor de destino com quatro mundos mais largo (o nome do Deserto não corta mais).

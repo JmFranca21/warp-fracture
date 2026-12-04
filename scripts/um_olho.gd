@@ -174,7 +174,7 @@ func _draw_cone() -> void:
 		uvs.append((origem + lv) / tex.get_size())
 	var cols := PackedColorArray()
 	cols.resize(_cone.size())
-	cols.fill(Color(1, 1, 1, 0.95))
+	cols.fill(Color(1, 1, 1, 0.7 if fix_t <= 0.0 else 0.85))
 	draw_polygon(_cone, cols, uvs, tex)
 
 

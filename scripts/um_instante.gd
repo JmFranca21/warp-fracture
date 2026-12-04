@@ -83,25 +83,7 @@ func soon(_pt: Vector2) -> bool:
 
 # ---------------------------------------------------------------- desenho
 func _draw() -> void:
-	# o Hélix por dentro no segundo da explosão (provisório até a UM53): painéis da Câmara rachados, parados
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(rid)
-	var x := rect.position.x + 20.0
-	while x < rect.end.x - 40.0:
-		var w := rng.randf_range(70, 130)
-		var y0 := zero.y - rng.randf_range(260, 420)
-		var h := rng.randf_range(160, 360)
-		var off := Vector2(rng.randf_range(-12, 12), rng.randf_range(-16, 16)) * (0.3 + t)
-		var r := Rect2(Vector2(x, y0) + off, Vector2(w - 8.0, h))
-		draw_rect(r, Color(0.16, 0.21, 0.29, 0.22))
-		draw_rect(Rect2(r.position + Vector2(8, 10), Vector2(r.size.x - 16, 4)), Color(0.18, 0.78, 0.9, 0.10))
-		draw_line(r.position + Vector2(r.size.x * 0.3, 0), r.position + Vector2(r.size.x * 0.6, r.size.y), Color(0.42, 0.18, 0.66, 0.25), 2.0)
-		x += w
-	# o anel da máquina no ponto zero, parado (pulsa só quando o tempo anda)
-	var pulso := 0.5 + 0.5 * sin(anim * 3.0) if (modo != "relogio") else 0.4
-	for i in 3:
-		draw_arc(zero, 120.0 + i * 46.0, 0, TAU, 64, Color(0.55, 0.85, 1.0, 0.10 + 0.06 * pulso - i * 0.02), 6.0 - i, true)
-	draw_circle(zero, 30.0 + 10.0 * (1.0 - t), Color(0.75, 0.92, 1.0, 0.25 + 0.2 * (1.0 - t)))
+	# o Hélix no segundo da explosão e o anel da máquina são a UM53 (fundo e anel montados pela Umbra)
 	# trajetórias pontilhadas (aparecem mais quando o tempo está sendo mexido)
 	var mexendo: bool = voltando() or (modo == "relogio" and umbra.main.interact_target is UmRelogio and umbra.main.player.controls_locked)
 	for d in destrocos:

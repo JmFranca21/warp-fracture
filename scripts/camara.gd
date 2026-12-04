@@ -65,6 +65,13 @@ var secao := 0
 var seletor_travado := false
 var final_n := 0
 var _avisou := {}
+## Fundos de cada universo na dobra (Ato II) e no Poço (Ato III): a arte das próprias fases.
+const FUNDOS := {
+	"verdamia": ["res://assets/verdamia/fundo/bg_distante.png", "res://assets/verdamia/fundo/bg_intermediario.png"],
+	"deserto": ["res://assets/deserto/fundo/DF202_fabrica.png"],
+	"nivaria": ["res://assets/nivaria/Cenario 1.png"],
+	"umbra": ["res://assets/umbra/UM50_vazio.webp", "res://assets/umbra/UM51_ilhas.webp"]}
+static var _fundos := {}
 
 
 # ------------------------------------------------------------------ layout
@@ -892,10 +899,32 @@ func _draw() -> void:
 			draw_line(Vector2(1704, y), Vector2(1756, y), Color(EcoFinal.MAGENTA, a), 2.0)
 
 
+## Universo da faixa do Poço em que y está ("" fora do Poço).
+static func faixa_poco(y: float) -> String:
+	if y >= -960.0:
+		return ""
+	if y >= -1760.0:
+		return "verdamia"
+	if y >= -2560.0:
+		return "deserto"
+	if y >= -3280.0:
+		return "nivaria"
+	return "umbra"
+
+
 func _bloco(r: Rect2) -> void:
 	var poco := r.position.y < -960.0
 	var base := Color("141c28") if not poco else Color("161427")
 	draw_rect(r, base)
+	if poco and r.size.x > 60.0 and r.size.y > 60.0:
+		# paredes do Poço: a rocha do próprio mundo, bem mais escura que o fundo da faixa
+		var u := faixa_poco(r.get_center().y)
+		if u != "":
+			var janela := Rect2(2110, r.position.y, 900, r.size.y)
+			for cam in FUNDOS[u]:
+				_cobrir(_fundo_tex(cam), r, Color(0.26, 0.25, 0.3), janela)
+			draw_line(Vector2(r.position.x, r.position.y), Vector2(r.position.x, r.end.y), Color(COR[u], 0.25), 2.0)
+			draw_line(Vector2(r.end.x, r.position.y), r.end, Color(COR[u], 0.25), 2.0)
 	draw_rect(Rect2(r.position, Vector2(r.size.x, minf(8.0, r.size.y))), Color("2c3e55") if not poco else Color("2c2650"))
 	var borda := Color(0.45, 0.85, 1.0, 0.8) if not poco else Color(UmArt.BORDA, 0.8)
 	draw_line(r.position, Vector2(r.end.x, r.position.y), borda, 2.0)
@@ -957,15 +986,7 @@ func _draw_arena() -> void:
 		draw_circle(q, 20.0, Color("101923"))
 		draw_circle(q, 12.0, c if u != "" else Color(c, 0.4))
 	if rasgo_k > 0.05:
-		var h := 260.0 * rasgo_k
-		var pts := PackedVector2Array()
-		for i in 24:
-			var a := TAU * i / 24.0
-			var w := 40.0 * rasgo_k * (1.0 + 0.15 * sin(t * 5.0 + i))
-			pts.append(ANEL + Vector2(cos(a) * w, sin(a) * h * 0.5))
-		draw_colored_polygon(pts, Color(0.08, 0.02, 0.1, 0.9))
-		pts.append(pts[0])
-		draw_polyline(pts, Color(EcoFinal.MAGENTA, 0.8), 2.5, true)
+		_draw_rasgo()
 	if trans_t > 0.0 and fase == "ato2":
 		# fendas atravessando a arena: a dobra trocando de mundo
 		var k := trans_t / TRANSICAO
@@ -975,25 +996,87 @@ func _draw_arena() -> void:
 				Color(1, 1, 1, 0.7 * k), 3.0 + 6.0 * k)
 
 
-## O cenário de um universo dobrado sobre a arena (Ato II).
+static func _fundo_tex(caminho: String) -> Texture2D:
+	if not _fundos.has(caminho):
+		_fundos[caminho] = load(caminho)
+	return _fundos[caminho]
+
+
+## Cobre r com a textura sem distorcer (recorta o que sobra), presa embaixo e no centro: o "cover" do CSS.
+## janela é o retângulo que a textura inteira ocupa (por padrão, a própria arena ou faixa).
+func _cobrir(tx: Texture2D, r: Rect2, mod := Color.WHITE, janela := Rect2()) -> void:
+	if tx == null:
+		return
+	var alvo := janela if janela.size != Vector2.ZERO else r
+	var ts := tx.get_size()
+	var esc := maxf(alvo.size.x / ts.x, alvo.size.y / ts.y)
+	var tam := ts * esc
+	var canto := Vector2(alvo.position.x + (alvo.size.x - tam.x) * 0.5, alvo.end.y - tam.y)
+	var vis := Rect2(canto, tam).intersection(r)
+	if vis.size.x <= 0.0 or vis.size.y <= 0.0:
+		return
+	draw_texture_rect_region(tx, vis, Rect2((vis.position - canto) / esc, vis.size / esc), mod)
+
+
+## A arte de fundo do universo u sobre r (as camadas na ordem de FUNDOS).
+func _fundo_mundo(r: Rect2, u: String, mod: Color, janela := Rect2()) -> void:
+	draw_rect(r, Color(0.02, 0.02, 0.04))
+	for cam in FUNDOS[u]:
+		_cobrir(_fundo_tex(cam), r, mod, janela)
+
+
+## O rasgo no centro do anel: uma fenda em zigue-zague (a mesma a cada quadro), com o brilho magenta do Eco
+## pulsando nas bordas e faíscas escapando dela.
+func _draw_rasgo() -> void:
+	var h := 270.0 * rasgo_k
+	var n := 14
+	var esq := PackedVector2Array()
+	var dir := PackedVector2Array()
+	# pontas em cima e embaixo; no meio, um lado de cada vez (a largura nunca chega a zero, sem cruzar)
+	for i in range(1, n):
+		var k := float(i) / n
+		var y := -h * 0.5 + h * k
+		var larg := (4.0 + 42.0 * rasgo_k * sin(k * PI)) * (0.75 + 0.25 * absf(sin(i * 2.7)))
+		var desvio := 14.0 * sin(i * 1.9) * rasgo_k * sin(k * PI)
+		var tremor := (1.0 + 1.5 * absf(sin(t * 9.0 + i * 1.3))) * sin(k * PI)
+		esq.append(ANEL + Vector2(desvio - larg - tremor, y))
+		dir.append(ANEL + Vector2(desvio + larg * 0.8 + tremor, y))
+	var contorno := PackedVector2Array([ANEL + Vector2(0, -h * 0.5)])
+	contorno.append_array(dir)
+	contorno.append(ANEL + Vector2(0, h * 0.5))
+	for i in range(esq.size() - 1, -1, -1):
+		contorno.append(esq[i])
+	var p := 0.75 + 0.25 * sin(t * 4.0)
+	# brilho largo, borda e miolo
+	draw_polyline(contorno + PackedVector2Array([contorno[0]]), Color(EcoFinal.MAGENTA, 0.12 * p), 22.0, true)
+	draw_polyline(contorno + PackedVector2Array([contorno[0]]), Color(EcoFinal.MAGENTA, 0.3 * p), 9.0, true)
+	draw_colored_polygon(contorno, Color(0.03, 0.01, 0.06, 0.96))
+	draw_polyline(contorno + PackedVector2Array([contorno[0]]), Color(EcoFinal.MAGENTA.lightened(0.35), 0.9), 2.0, true)
+	# fundo de estrelas dentro do rasgo (o outro lado)
+	for i in 10:
+		var yy := fmod(i * 53.0 + t * 12.0, h) - h * 0.5
+		var c := ANEL + Vector2(sin(i * 3.1) * 12.0 * rasgo_k, yy)
+		draw_circle(c, 1.5 + (i % 3) * 0.6, Color(0.85, 0.7, 1.0, 0.5 + 0.4 * sin(t * 3.0 + i)))
+	# faíscas que escapam pelas bordas
+	for i in 6:
+		var vida := fmod(t * 0.9 + i * 0.37, 1.0)
+		var lado := -1.0 if i % 2 == 0 else 1.0
+		var y0 := -h * 0.35 + h * 0.7 * fmod(i * 0.61, 1.0)
+		var a := ANEL + Vector2(lado * (30.0 + 60.0 * vida) * rasgo_k, y0 - 30.0 * vida)
+		draw_circle(a, 2.0 * (1.0 - vida), Color(EcoFinal.MAGENTA.lightened(0.4), 1.0 - vida))
+
+
+## O cenário de um universo dobrado sobre a arena (Ato II): a arte de fundo da própria fase, escurecida para
+## os personagens e os soquetes continuarem na frente, e os perigos de cada dobra por cima.
 func _mundo(r: Rect2, u: String) -> void:
 	var c: Color = COR[u]
+	var janela := ARENA
 	match u:
 		"verdamia":
-			draw_rect(r, Color("0b1f1c"))
-			for i in 5:
-				var x := r.position.x + r.size.x * (0.1 + 0.2 * i)
-				var h := 220.0 + 80.0 * sin(i * 1.7)
-				draw_rect(Rect2(x - 10, -h, 20, h), Color("173a2c"))
-				draw_colored_polygon(Art.ellipse(Vector2(x, -h), 70.0, 26.0, 20), Color("21543a"))
-				draw_circle(Vector2(x + 20, -h - 6), 4.0, Color(c, 0.7))
+			_fundo_mundo(r, u, Color(0.62, 0.66, 0.66), janela)
 			draw_rect(Rect2(r.position.x, -14, r.size.x, 14), Color(c, 0.25))
 		"deserto":
-			draw_rect(r, Color("2a160e"))
-			for i in 4:
-				var x := r.position.x + r.size.x * (0.15 + 0.23 * i)
-				draw_rect(Rect2(x, -700, 46, 700), Color("3d2216"))
-				draw_rect(Rect2(x - 6, -712, 58, 16), Color("5a301c"))
+			_fundo_mundo(r, u, Color(0.72, 0.62, 0.58), janela)
 			# esteira: setas andando para a prensa
 			for i in int(r.size.x / 60.0) + 1:
 				var x := r.position.x + fmod(i * 60.0 + t * 150.0, r.size.x)
@@ -1001,22 +1084,14 @@ func _mundo(r: Rect2, u: String) -> void:
 			if r.has_point(Vector2(3300, -400)):
 				draw_rect(Rect2(3230, -900, 130, 40), Color("6b3e24"))
 		"nivaria":
-			draw_rect(r, Color("0c1124"))
-			for i in 3:
-				var y := r.position.y + 120.0 + i * 50.0
-				draw_line(Vector2(r.position.x, y + sin(t * 0.5 + i) * 20.0), Vector2(r.end.x, y + cos(t * 0.4 + i) * 20.0),
-					Color(c, 0.12), 18.0)
+			_fundo_mundo(r, u, Color(0.5, 0.55, 0.68), janela)
 			for i in int(r.size.x / 90.0):
 				var x := r.position.x + 30.0 + i * 90.0
 				draw_colored_polygon(PackedVector2Array([Vector2(x - 12, -900), Vector2(x + 12, -900), Vector2(x, -860 - 10 * (i % 3))]),
 					Color(0.75, 0.85, 1.0, 0.7))
 			draw_rect(Rect2(r.position.x, -10, r.size.x, 10), Color(0.8, 0.9, 1.0, 0.35))
 		"umbra":
-			draw_rect(r, Color("07060f"))
-			for i in 6:
-				var cc := Vector2(r.position.x + r.size.x * (0.1 + 0.16 * i), -520.0 + sin(t * 0.5 + i) * 30.0)
-				draw_colored_polygon(Art.ellipse(cc, 50.0, 16.0, 12), UmArt.ROCHA[0])
-				draw_line(cc + Vector2(-46, -4), cc + Vector2(46, -4), Color(UmArt.BORDA, 0.6), 2.0)
+			_fundo_mundo(r, u, Color(0.75, 0.75, 0.8), janela)
 			for l in level.data["camara"]["lampadas"]:
 				draw_circle(l, 10.0, Color(1.0, 0.92, 0.65))
 				draw_line(l + Vector2(0, -10), l + Vector2(0, -60), Color("2c2650"), 3.0)
@@ -1029,8 +1104,14 @@ func _draw_poco() -> void:
 	var faixas := [[-1760.0, -960.0, "verdamia"], [-2560.0, -1760.0, "deserto"], [-3280.0, -2560.0, "nivaria"], [-4540.0, -3280.0, "umbra"]]
 	for f in faixas:
 		var c: Color = COR[f[2]]
-		draw_rect(Rect2(2110, f[0], 900, f[1] - f[0]), Color(c, 0.05))
-		Art.text(self, Vector2(2130, f[1] - 30.0), NOME[f[2]], 18, Color(c, 0.3), HORIZONTAL_ALIGNMENT_LEFT, -1, 0)
+		var fr := Rect2(2110, f[0], 900, f[1] - f[0])
+		_fundo_mundo(fr, f[2], Color(0.58, 0.58, 0.64))
+		# emenda entre as faixas: uma sombra em cima e embaixo de cada uma
+		for k in 6:
+			var a := 0.5 * (1.0 - k / 6.0)
+			draw_rect(Rect2(fr.position.x, fr.position.y + k * 10.0, fr.size.x, 10.0), Color(0.02, 0.02, 0.05, a))
+			draw_rect(Rect2(fr.position.x, fr.end.y - (k + 1) * 10.0, fr.size.x, 10.0), Color(0.02, 0.02, 0.05, a))
+		Art.text(self, Vector2(2140, f[1] - 30.0), NOME[f[2]], 18, Color(c, 0.45), HORIZONTAL_ALIGNMENT_LEFT, -1, 4, Color(0, 0, 0, 0.6))
 	# trilhos magnéticos (Ferrumgrado) e ganchos de gelo (Nivária) atrás dos ganchos
 	for hk in level.data["hooks"]:
 		var q: Vector2 = hk[0]

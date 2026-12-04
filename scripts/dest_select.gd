@@ -64,7 +64,7 @@ func _draw() -> void:
 		return
 	var sz := get_viewport_rect().size
 	draw_rect(Rect2(Vector2.ZERO, sz), Color(0.0, 0.01, 0.03, 0.6))
-	var w := 640.0 if items.size() <= 3 else 860.0      # com Umbra são quatro glifos: o painel alarga
+	var w := 640.0 if items.size() <= 3 else 980.0      # com Umbra são quatro glifos: o painel alarga
 	var h := 300.0
 	var r := Rect2((sz.x - w) / 2.0, (sz.y - h) / 2.0, w, h)
 	draw_rect(r, Color(0.03, 0.05, 0.09, 0.95))
@@ -84,8 +84,8 @@ func _draw() -> void:
 		# (antes era um quadrado de 110 × 110, que esticava o desenho 33 % na horizontal)
 		var gs := g.get_size() * (140.0 / g.get_size().y)
 		draw_texture_rect(g, Rect2(c - gs / 2.0, gs), false)
-		var tw := minf(280.0, w / (n + 1) * 1.05)
-		Art.text(self, Vector2(cx - tw / 2.0, c.y + 76), it["nome"], 18, Color(1, 1, 1, 1.0 if on else 0.6), HORIZONTAL_ALIGNMENT_CENTER, tw)
+		var tw := minf(280.0, w / (n + 1) * 1.15)
+		Art.text(self, Vector2(cx - tw / 2.0, c.y + 76), it["nome"], 18 if n <= 3 else 17, Color(1, 1, 1, 1.0 if on else 0.6), HORIZONTAL_ALIGNMENT_CENTER, tw)
 		# com quatro destinos o status quebra em duas linhas (antes " · " ficava numa linha só e encostava no vizinho)
 		var linhas := PackedStringArray([String(it["status"])])
 		if n > 3:

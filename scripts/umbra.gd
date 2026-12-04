@@ -299,6 +299,8 @@ func _montar() -> void:
 		bg.name = "FundoInstante_" + sd["id"]
 		add_child(bg)
 	for sd in d.get("instante", []):
+		if sd["id"] == "c4":          # a sala c4 fica dentro do fundo da c2: um anel só
+			continue
 		var an := AnimatedSprite2D.new()
 		an.sprite_frames = SpriteFrames.new()
 		an.sprite_frames.remove_animation("default")
@@ -349,6 +351,7 @@ func _ligar() -> void:
 			n.sala = salas.get(n.sala_id)
 	if terreno != null:
 		terreno.blocos = level.data["solids"]      # segue os Solido_NN da cena
+		terreno.queue_redraw()
 
 
 static func _borda_suave() -> ShaderMaterial:

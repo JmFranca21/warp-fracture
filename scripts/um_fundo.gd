@@ -57,7 +57,7 @@ func _draw() -> void:
 		while xx < sz.x:
 			for i in faixas:
 				var src := Rect2(0, i * hb, jardim.get_width(), hb)
-				draw_texture_rect_region(jardim, Rect2(xx, y0 + i * hb * sc, w, hb * sc + 1.0), src, Color(1, 1, 1, k * (i + 1) / faixas))
+				draw_texture_rect_region(jardim, Rect2(xx, y0 + i * hb * sc, w, hb * sc + 1.0), src, Color(0.8, 0.8, 0.88, k * (i + 1) / faixas))
 			var resto := Rect2(0, 116.0, jardim.get_width(), jardim.get_height() - 116.0)
-			draw_texture_rect_region(jardim, Rect2(xx, y0 + 116.0 * sc, w, resto.size.y * sc), resto, Color(1, 1, 1, k))
+			draw_texture_rect_region(jardim, Rect2(xx, y0 + 116.0 * sc, w, resto.size.y * sc), resto, Color(0.8, 0.8, 0.88, k))
 			xx += w
