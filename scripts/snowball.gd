@@ -6,6 +6,7 @@ extends Bullet
 const GRAV_SNOW := 520.0
 var vel := Vector2.ZERO
 var spin := 0.0
+var devolvida := false      # rebatida por um escudo de gelo: agora fere o próprio Yeti
 
 
 func _ready() -> void:
@@ -21,6 +22,21 @@ func _physics_process(dt: float) -> void:
 	dir = vel.normalized()
 	speed = vel.length()
 	spin += dt * 12.0
+	if not devolvida:
+		for e in get_tree().get_nodes_in_group("escudos"):
+			if e.no_escudo(global_position):
+				devolvida = true
+				hit[e.hurt_area] = true
+				e.escudo_bateu()
+				vel = Vector2(-vel.x * 0.7, -absf(vel.y) * 0.3 - 40.0)
+				dir = vel.normalized()
+				speed = vel.length()
+				life = 1.2
+				break
+	elif is_instance_valid(player) and not player.dead and Rect2(player.global_position - Vector2(28, 92), Vector2(56, 92)).has_point(global_position):
+		player.hurt(global_position)
+		_pop()
+		return
 	super._physics_process(dt)
 
 

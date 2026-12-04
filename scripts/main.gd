@@ -849,7 +849,7 @@ func _parse_args() -> void:
 			auto[a] = "1"
 	if Nivaria.direct_play and auto.is_empty():
 		# F6 em fases/nivaria.tscn: entra direto na fase, com o Arpão, sem salvar e sem fechar sozinho
-		auto = {"level": "nivaria", "arpao": "1", "at": "1e12"}
+		auto = {"level": "nivaria", "arpao": "1"}
 
 
 func _auto_process(delta: float) -> void:
@@ -881,6 +881,9 @@ func _auto_process(delta: float) -> void:
 		player.inv = 60.0
 	if auto.has("trace") and is_instance_valid(player) and int(auto_t * 20) != int((auto_t - delta) * 20):
 		print("T ", snappedf(auto_t, 0.01), " pos=", player.global_position.round(), " vel=", player.velocity.round(), " hook=", player.hook != null, " cand=", player.hook_candidate() != null)
+	# só fecha sozinho quando pedem (at=) ou quando é para tirar uma captura (shot=)
+	if not auto.has("at") and not auto.has("shot"):
+		return
 	var at := float(auto.get("at", "2.0"))
 	if auto_t >= at and not auto.has("_done"):
 		auto["_done"] = 1

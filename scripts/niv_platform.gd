@@ -4,12 +4,15 @@ extends AnimatableBody2D
 ## Plataformas atravessáveis de Nivária (one-way), com arte provisória desenhada por código (paleta GL00):
 ##  "gelo"     – placa de gelo suspensa; o brilho roxo embaixo é a fratura que a mantém no ar (lore da proposta)
 ##  "movel"    – placa de gelo que vai e volta
-##  "elevador" – plataforma de metal das estações, pendurada em cabos (a viga fica no Nivaria)
+##  "elevador" – bloco de gelo preso em correntes: espera o Yeti subir, leva até o outro lado e vem buscá-lo se ele
+##               estiver na outra ponta (as correntes ficam no Nivaria)
 ##  "quebradica" – placa de gelo que racha quando o Yeti pisa, cai e volta depois de alguns segundos
+##  "lago"     – gelo fino do lago da caverna: aguenta andar e pular, mas parte com uma queda alta; congela de novo
+##               quando o Yeti sai de baixo
 ## Gelo, móvel e quebradiça usam a arte de assets/nivaria/props (tools/import_nivaria_props.py).
 ## A posição do nó é o meio da borda de cima (onde Daymon pisa), no ponto de partida.
 
-@export_enum("gelo", "movel", "elevador", "quebradica") var kind := "gelo":
+@export_enum("gelo", "movel", "elevador", "quebradica", "lago") var kind := "gelo":
 	set(v):
 		kind = v
 		_refresh()
@@ -39,6 +42,7 @@ const TEX_QUEBRA := "res://assets/nivaria/props/plat_quebra.png"
 const QUEBRA_FRAME := Vector2(813, 199)
 const ESPESSURA := 1.35        # a arte é fina demais na proporção original
 const RACHA := 0.5             # segundos rachando antes de cair
+const QUEDA := 720.0           # velocidade de queda que parte o gelo do lago (um pulo comum chega a 590)
 const VOLTA := 2.6             # segundos sumida antes de voltar
 
 var level                      # Level (o Nivaria preenche)
@@ -47,6 +51,10 @@ var cs: CollisionShape2D
 var glow: Sprite2D
 var state := 0                 # quebradiça: 0 inteira · 1 rachando · 2 caindo · 3 sumida · 4 voltando
 var st := 0.0
+var alvo := 0.0                # elevador: 0 em cima, 1 embaixo
+var curso := 0.0               # elevador: quanto já andou (0 a 1)
+var livre := true              # elevador: o Yeti já desceu depois da última viagem
+var fall_v := 0.0              # lago: velocidade do Yeti no último quadro no ar
 
 
 func _ready() -> void:
@@ -66,10 +74,13 @@ func _ready() -> void:
 	r.size = rect.size
 	cs.shape = r
 	cs.position = Vector2(0, rect.size.y / 2.0)
-	cs.one_way_collision = true
-	cs.one_way_collision_margin = 8.0
+	if kind == "lago":
+		collision_layer = 1
+	else:
+		cs.one_way_collision = true
+		cs.one_way_collision_margin = 8.0
 	add_child(cs)
-	if kind != "elevador":
+	if kind != "elevador" and kind != "lago":
 		glow = Art.glow(Color(0.7, 0.42, 0.92, 0.28), rect.size.x * 0.55)
 		glow.position = Vector2(0, rect.size.y + 26)
 		add_child(glow)
@@ -98,7 +109,13 @@ func _physics_process(dt: float) -> void:
 	if kind == "quebradica":
 		_crumble(dt)
 		return
+	if kind == "lago":
+		_lake(dt)
+		return
 	if kind == "gelo":
+		return
+	if kind == "elevador":
+		_lift(dt)
 		return
 	t += dt
 	position = start + travel * (0.5 - 0.5 * cos(t / period * TAU))
@@ -112,15 +129,14 @@ func _draw() -> void:
 	var w := largura
 	var h := altura
 	if kind == "elevador":
-		draw_rect(Rect2(-w / 2, 0, w, h), Nivaria.C_METAL[0])
-		draw_rect(Rect2(-w / 2, 0, w, 5), Nivaria.C_METAL[1])
-		draw_line(Vector2(-w / 2, 0), Vector2(w / 2, 0), Nivaria.C_METAL[2], 2.0)
-		for x in [-60.0, 60.0]:
-			draw_circle(Vector2(x, 2), 4.0, Nivaria.C_METAL[2])
-		var px := -w / 2 + 10.0
-		while px < w / 2 - 6:
-			draw_line(Vector2(px, h), Vector2(px - 6, h + 8), Nivaria.C_METAL[0], 3.0)
-			px += 20.0
+		var b := 58.0
+		draw_colored_polygon(PackedVector2Array([Vector2(-w / 2, 0), Vector2(w / 2, 0), Vector2(w / 2 - 14, b * 0.6), Vector2(w * 0.2, b), Vector2(-w * 0.25, b * 0.85), Vector2(-w / 2 + 10, b * 0.5)]), Color("3F8FD0"))
+		draw_colored_polygon(PackedVector2Array([Vector2(-w / 2, 0), Vector2(-w * 0.1, 0), Vector2(-w * 0.25, b * 0.85), Vector2(-w / 2 + 10, b * 0.5)]), Color("7CC4EE"))
+		draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.1, 0), Vector2(w * 0.25, 0), Vector2(w * 0.2, b)]), Color("A9E2FF"))
+		draw_line(Vector2(-w / 2, 0), Vector2(w / 2, 0), Color("E9FAFF"), 4.0)
+		return
+	if kind == "lago":
+		_draw_lake(w, h)
 		return
 	if _draw_sprite(w):
 		return
@@ -219,3 +235,97 @@ func _player_near() -> bool:
 		return false
 	var d: Vector2 = p.global_position - global_position
 	return absf(d.x) < largura / 2.0 + 30.0 and d.y > -10.0 and d.y < 90.0
+
+
+## Gelo do lago: 0 inteiro · 3 partido · 4 congelando de novo.
+func _lake(dt: float) -> void:
+	st += dt
+	var p = level.player if level != null else null
+	var ok: bool = p != null and is_instance_valid(p)
+	match state:
+		0:
+			if ok:
+				if not p.is_on_floor():
+					fall_v = p.velocity.y
+				else:
+					if fall_v > QUEDA and _player_on():
+						_break_lake()
+					fall_v = 0.0
+		3:
+			if st >= VOLTA and ok:
+				var d: Vector2 = p.global_position - global_position
+				# nunca fecha com o Yeti embaixo nem em cima do buraco
+				if d.y < 6.0 and absf(d.x) > largura / 2.0 + 24.0:
+					state = 4
+					st = 0.0
+					cs.set_deferred("disabled", false)
+			queue_redraw()
+		4:
+			if st >= 0.5:
+				state = 0
+				fall_v = 0.0
+			queue_redraw()
+
+
+func _break_lake() -> void:
+	state = 3
+	st = 0.0
+	cs.set_deferred("disabled", true)
+	AudioMgr.sfx("caixa_quebra", global_position, 2.0, 0.05)
+	level.main.add_shake(9.0)
+	for i in 5:
+		Fx.burst(level.fx, global_position + Vector2((i - 2) * largura / 5.0, 8), Color(0.7, 0.92, 1.0, 0.95), 12, 300, 0.7, 0.08, 520)
+	queue_redraw()
+
+
+func _draw_lake(w: float, h: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	if state == 3:
+		# lascas que sobram presas às bordas e pedaços caindo
+		for s: float in [-1.0, 1.0]:
+			draw_colored_polygon(PackedVector2Array([Vector2(s * w / 2, 0), Vector2(s * (w / 2 - 16), 3), Vector2(s * w / 2, h + 6)]), Color("8FD8FF"))
+		if st < 0.8:
+			for i in 9:
+				var c := Vector2((i - 4) * w / 9.0, st * st * 900.0 + rng.randf_range(0, 30))
+				var r := rng.randf_range(12, 26)
+				draw_set_transform(c, st * rng.randf_range(-5, 5))
+				draw_colored_polygon(PackedVector2Array([Vector2(-r, -5), Vector2(r * 0.6, -8), Vector2(r, 4), Vector2(-r * 0.4, 9)]), Color("A9E2FF", 1.0 - st / 0.8))
+			draw_set_transform(Vector2.ZERO)
+		return
+	var a := clampf(st / 0.5, 0.0, 1.0) if state == 4 else 1.0
+	draw_rect(Rect2(-w / 2, 0, w, h), Color(0.62, 0.88, 1.0, 0.5 * a))
+	draw_rect(Rect2(-w / 2, h - 4, w, 4), Color(0.8, 0.95, 1.0, 0.35 * a))
+	draw_line(Vector2(-w / 2, 0), Vector2(w / 2, 0), Color(0.95, 1.0, 1.0, a), 3.0)
+	# rachaduras: é aqui que o gelo é fino
+	for i in 5:
+		var p := Vector2((i - 2) * w / 5.5 + rng.randf_range(-12, 12), 2)
+		for k in 3:
+			var q := Vector2(p.x + rng.randf_range(-22, 22), minf(p.y + rng.randf_range(4, 9), h))
+			draw_line(p, q, Color(1, 1, 1, 0.85 * a), 1.5, true)
+			p = q
+
+
+## Elevador: meia volta de "period" por viagem.
+func _lift(dt: float) -> void:
+	var p = level.player if level != null else null
+	if p == null or not is_instance_valid(p):
+		return
+	if curso == alvo:
+		if _player_on():
+			t += dt
+			if livre and t > 0.4:
+				alvo = 1.0 - alvo
+				livre = false
+				AudioMgr.sfx("caixa_quebra", global_position, -10.0, 0.2)
+		else:
+			t = 0.0
+			livre = true
+			# o Yeti está na outra ponta: vai buscá-lo
+			var outra := (start + travel * (1.0 - alvo)).y
+			var perto := absf(p.global_position.x - position.x) < 900.0
+			if perto and absf(p.global_position.y - outra) + 200.0 < absf(p.global_position.y - position.y):
+				alvo = 1.0 - alvo
+	else:
+		curso = move_toward(curso, alvo, dt / (period / 2.0))
+		position = start + travel * smoothstep(0.0, 1.0, curso)

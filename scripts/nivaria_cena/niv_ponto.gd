@@ -7,7 +7,7 @@ extends Node2D
 ##  Célula      – célula de energia (coletável)
 ##  Cura        – kit de reparo
 ##  Placa       – placa com fala da IRIS (o texto vai em "texto")
-##  Cristal     – cristais roxos de enfeite, apoiados no chão (tamanho em "escala")
+##  Cristal     – cristais de enfeite, que se apoiam sozinhos no chão (tamanho em "escala", desenho em "modelo")
 ##  Estação     – ruína de estação de observação (enfeite do Cume)
 ##  Nota        – recado para o Claude: escreva o pedido em "texto". Não aparece no jogo.
 
@@ -20,6 +20,8 @@ extends Node2D
 		texto = v
 		queue_redraw()
 @export var escala := 1.0
+## Só para Cristal: qual desenho usar (automático: azuis e claros).
+@export_enum("Automático", "Azul", "Azul grande", "Claro", "Azul pequeno", "Pedra com cristal azul", "Azul caído", "Roxo grande", "Roxo", "Pedra com cristal roxo", "Pedra com neve") var modelo := 0
 
 const CORES := [Color(0.4, 1.0, 0.5), Color(0.4, 0.95, 1.0), Color(0.35, 0.9, 1.0), Color(1.0, 0.45, 0.45),
 	Color(1.0, 0.9, 0.5), Color(0.7, 0.55, 1.0), Color(0.7, 0.75, 0.9), Color(1.0, 0.6, 0.1)]

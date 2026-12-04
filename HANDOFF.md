@@ -114,7 +114,7 @@ timeout ${TO:-60} xvfb-run -a -s "-screen 0 1280x720x24" ./Godot_v4.3-stable_lin
 |---|---|
 | `level=lab` / `level=verdamia` / `level=deserto` | Pula o menu e carrega a fase |
 | `pos=x,y` | Posição inicial |
-| `at=2.0` | Tempo até a captura e o fechamento |
+| `at=2.0` | Tempo até a captura e o fechamento (sem `at` nem `shot`, o jogo fica aberto) |
 | `shot=/tmp/x.png` | Salva uma captura de tela em `at` |
 | `act=acao@t0-t1;acao@t0-t1` | Aperta ações em janelas de tempo (right, left, jump, attack, special, dash, hook, interact, confirm, pause, up, down, map...) |
 | `god` | Invulnerável |

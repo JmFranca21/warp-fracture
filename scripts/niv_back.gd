@@ -2,11 +2,16 @@
 class_name NivBack
 extends Node2D
 ## Fundo próximo de Nivária, atrás do terreno: paredes de rocha da Caverna de Cristal e da Arena
-## (com cristais roxos apoiados no chão) e as ruínas da estação de observação no Cume (GL00).
+## (com cristais apoiados no chão, azuis na caverna) e as ruínas da estação de observação no Cume (GL00).
 ## Tudo vem dos nós da cena (Fundos e Decoracao), lidos pelo Nivaria.
 
+## Recortes da folha de cristais (tools/import_piso.py), na ordem de NivPonto.modelo.
+const CRISTAIS := preload("res://assets/nivaria/props/cristais.png")
+const CRISTAL := [Rect2(0, 0, 248, 234), Rect2(252, 0, 301, 242), Rect2(557, 0, 203, 209), Rect2(764, 0, 121, 148), Rect2(889, 0, 172, 124),
+	Rect2(1065, 0, 86, 100), Rect2(1155, 0, 233, 224), Rect2(1392, 0, 160, 173), Rect2(1556, 0, 108, 102), Rect2(1668, 0, 173, 101)]
+
 var niv: Nivaria
-## No jogo, com a arte de fundo da caverna atrás: a parede desenhada da caverna fica quase transparente.
+## No jogo, a arte de fundo da caverna faz a parede do fundo: a desenhada não aparece.
 var see_through := false
 
 
@@ -23,13 +28,21 @@ func _draw() -> void:
 		draw_rect(niv.limites, Color("0B0F1E"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1777
+	for f in g["far_rocks"]:
+		var m := NivRocha.fundo(f["poly"], f["cor"])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), m["idx"], m["pts"], m["cols"])
 	for st: Vector2 in g["stations"]:
 		_station(st)
+	var hollow: PackedVector2Array = g["hollow"]
+	if Engine.is_editor_hint() and hollow.size() > 2:
+		draw_colored_polygon(hollow, Color("10284A"))
 	for bk in g["backs"]:
+		if bk["mouth"] and hollow.size() > 2:
+			continue      # a caverna irregular não usa a parede retangular
 		_cave_wall(bk["r"], bk["mouth"], rng)
 	# cristais no chão da caverna e da arena, sempre apoiados no piso
 	for c in g["crystals"]:
-		_crystal(c[0], c[1], rng)
+		_crystal(c[0], c[1], c[2], hollow.size() > 2 and Geometry2D.is_point_in_polygon(c[0] - Vector2(0, 20), hollow))
 
 
 func _cave_wall(r: Rect2, mouth: bool, rng: RandomNumberGenerator) -> void:
@@ -65,19 +78,20 @@ func _cave_wall(r: Rect2, mouth: bool, rng: RandomNumberGenerator) -> void:
 		x += rng.randf_range(50, 120)
 
 
-func _crystal(base: Vector2, s: float, rng: RandomNumberGenerator) -> void:
-	if not Engine.is_editor_hint():
-		var g := Art.glow(Color(0.55, 0.45, 0.95, 0.25), 70 * s)
-		g.position = base + Vector2(0, -40 * s)
+func _crystal(base: Vector2, s: float, modelo: int, blue := false) -> void:
+	var m := modelo - 1
+	if m < 0:
+		var opts: Array = [0, 1, 2, 3] if blue else [2, 3, 0]
+		m = opts[absi(int(base.x / 37.0)) % opts.size()]
+	var r: Rect2 = CRISTAL[m]
+	var chao := niv.ground_at(base)
+	if not Engine.is_editor_hint() and m != 9:
+		var g := Art.glow(Color(0.65, 0.45, 0.98, 0.3) if m in [6, 7, 8] else Color(0.3, 0.7, 1.0, 0.4), r.size.y * 0.55 * s)
+		g.position = chao[0] + Vector2(0, -r.size.y * 0.22 * s)
 		add_child(g)
-	for i in 4:
-		var ox := (i - 1.5) * 12.0 * s
-		var h := rng.randf_range(40, 85) * s * (1.0 - absf(i - 1.5) * 0.2)
-		var lean := (i - 1.5) * 0.18
-		var tip := base + Vector2(ox + h * lean, -h)
-		var pts := PackedVector2Array([base + Vector2(ox - 7 * s, 0), tip + Vector2(-5 * s, 8 * s), tip, tip + Vector2(5 * s, 8 * s), base + Vector2(ox + 7 * s, 0)])
-		draw_colored_polygon(pts, Nivaria.C_CRISTAL[1])
-		draw_line(base + Vector2(ox, 0), tip, Nivaria.C_CRISTAL[2], 2.0)
+	draw_set_transform(chao[0], chao[1], Vector2(s, s) / 2.0)
+	draw_texture_rect_region(CRISTAIS, Rect2(Vector2(-r.size.x / 2.0, 10.0 - r.size.y), r.size), r)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Ruína de estação de observação: cúpula partida sobre colunas, apoiada no degrau de rocha.

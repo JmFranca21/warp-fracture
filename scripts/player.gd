@@ -65,6 +65,15 @@ var kick_t := 0.0
 var kick_cd := 0.0
 var turn_t := 0.0
 var vis_facing := 1
+const YETI_STRIDE := 135.0  # px percorridos por passada completa (12 quadros)
+var run_phase := 0.0
+var on_ice := false         # piso escorregadio de Nivária (o Nivaria atualiza)
+var wind := 0.0             # empurrão do vento de Nivária em px/s (o Nivaria atualiza)
+var frozen_t := 0.0         # preso num bloco de gelo (lasca do morcego de Nivária)
+var freeze_cd := 0.0        # folga depois de descongelar, para não ser preso em sequência
+var ice_block: Node2D
+const ICE_MAX := 460.0      # velocidade máxima deslizando ladeira abaixo
+var prev_pos := Vector2.ZERO    # posição no passo de física anterior (desenho suave em telas acima de 60 Hz)
 # rig de sprites (humano: corpo + braço; lince: corpo)
 const BODY_SCALE := 0.58
 const ARM_SCALE := 0.40
@@ -147,7 +156,7 @@ func _ready() -> void:
 		max_air_jumps = 0
 		grav = 1250.0
 		jump_v = 590.0
-		accel_ground = 1700.0      # demora a embalar e a parar
+		accel_ground = 1700.0      # demora um pouco a embalar e a parar; virar é mais rápido (_yeti_accel)
 		accel_air = 760.0          # carrega o embalo do pulo e do Arpão; corrige pouco no ar
 		glow_a = Art.glow(Color(0.8, 0.92, 1.0, 0.5), 22)
 		_build_yeti()
@@ -254,7 +263,7 @@ func _build_yeti() -> void:
 	var tex: Texture2D = load("res://assets/nivaria/yeti/yeti_sheet.png")
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
-	var anims := {"idle": [0, 1, 1.0, true], "turn": [1, 4, 1.0, false], "run": [2, 8, 10.0, true],
+	var anims := {"idle": [0, 1, 1.0, true], "turn": [1, 4, 1.0, false],
 		"jump": [3, 8, 1.0, false], "throw": [4, 8, 1.0, false], "kick": [5, 8, 18.0, false]}
 	for an in anims:
 		var row: int = anims[an][0]
@@ -266,6 +275,14 @@ func _build_yeti() -> void:
 			at.atlas = tex
 			at.region = Rect2(i * 380, row * 250, 380, 250)
 			sf.add_frame(an, at)
+	# corrida: passada completa de 12 quadros, em folha própria (6×2)
+	var run_tex: Texture2D = load("res://assets/nivaria/yeti/yeti_run.png")
+	sf.add_animation("run")
+	for i in 12:
+		var ra := AtlasTexture.new()
+		ra.atlas = run_tex
+		ra.region = Rect2((i % 6) * 380, floorf(i / 6.0) * 250, 380, 250)
+		sf.add_frame("run", ra)
 	body_spr = AnimatedSprite2D.new()
 	body_spr.sprite_frames = sf
 	body_spr.offset = Vector2(0, 125 - 240)
@@ -289,7 +306,7 @@ func _build_lynx() -> void:
 ## ponta do cano em coordenadas globais
 func gun_tip() -> Vector2:
 	if form == "yeti":
-		return shoulder_global() + aim * 26.0
+		return shoulder_global() + (aim if hook != null else _throw_dir()) * 26.0
 	if arm_pivot == null:
 		return global_position + Vector2(0, -32) + aim * 28.0
 	return arm_pivot.to_global(Vector2(arm_len, -3))
@@ -332,6 +349,7 @@ func _input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- física
 func _physics_process(dt: float) -> void:
 	t += dt
+	prev_pos = global_position
 	last_hook_t -= dt
 	dash_cd -= dt
 	atk_cd -= dt
@@ -350,6 +368,10 @@ func _physics_process(dt: float) -> void:
 		velocity.x *= 0.9
 		move_and_slide()
 		queue_redraw()
+		return
+	freeze_cd -= dt
+	if frozen_t > 0.0:
+		_frozen(dt)
 		return
 
 	var dir := 0.0
@@ -401,16 +423,23 @@ func _physics_process(dt: float) -> void:
 		velocity.y = minf(velocity.y + grav * dt, MAX_FALL)
 	else:
 		var target := dir * run_speed
+		if dir != 0.0 or not on_floor:
+			target += wind                # parado no chão, ele firma os pés e o vento não arrasta
 		if kick_t > 0.0 and on_floor:
 			target *= 0.35            # o chute giratório quase planta o Yeti no chão
 		var accel := 900.0 if wall_lock > 0.0 else (accel_ground if on_floor else accel_air)
 		wall_lock -= dt
+		if form == "yeti":
+			accel = _yeti_accel(dir, on_floor)
 		velocity.x = move_toward(velocity.x, target, accel * dt)
-		if dir != 0.0 and not (form != "lince" and use_mouse):
+		if on_ice and on_floor:
+			# a ladeira puxa: sem apertar nada, o Yeti desliza para baixo
+			velocity.x = clampf(velocity.x + get_floor_normal().x * 700.0 * dt, -ICE_MAX, ICE_MAX)
+		if dir != 0.0 and (form in ["lince", "yeti"] or not use_mouse):
 			facing = int(signf(dir))
 		var g := grav
 		if velocity.y < 0.0 and (controls_locked or not Input.is_action_pressed("jump")):
-			g *= 2.8
+			g *= 2.0 if form == "yeti" else 2.8
 		velocity.y = minf(velocity.y + g * dt, MAX_FALL)
 		if wall_dir != 0 and velocity.y > 0.0 and int(signf(dir)) == wall_dir:
 			velocity.y = minf(velocity.y, 120.0)
@@ -748,13 +777,42 @@ func _update_automato(dt: float) -> void:
 		arm_spr.play("braco")
 
 
+## Yeti: vira rápido no chão; no ar corrige melhor, mas conserva o embalo do Arpão acima da corrida.
+func _yeti_accel(dir: float, on_floor: bool) -> float:
+	var turning := dir != 0.0 and velocity.x * dir < 0.0
+	if on_ice and on_floor:
+		if dir == 0.0 or (not turning and absf(velocity.x) > run_speed):
+			return 110.0              # quase não freia
+		return 520.0                  # as patas patinam para embalar ou virar
+	if on_floor:
+		return accel_ground * (1.8 if turning else 1.0)
+	if dir != 0.0 and absf(velocity.x) < run_speed:
+		return accel_air * 1.6
+	return accel_air
+
+
+## Deslocamento do desenho em relação ao corpo físico, para andar liso entre dois passos de física.
+func _smooth_offset() -> Vector2:
+	var d := global_position - prev_pos
+	if is_on_floor():
+		d -= get_platform_velocity() * get_physics_process_delta_time()   # no elevador, acompanha o piso
+	if d.length() > 40.0 or dead or warping:
+		return Vector2.ZERO              # teleporte (checkpoint, porta)
+	return -d * (1.0 - Engine.get_physics_interpolation_fraction())
+
+
+## Yeti: a bola de neve sai sempre para o lado em que ele olha; com a mira atrás dele, vale só a altura.
+func _throw_dir() -> Vector2:
+	return Vector2(absf(aim.x) * facing, aim.y)
+
+
 ## Yeti: tempo do arremesso (a bola sai no quadro do braço esticado) e do chute giratório.
 func _yeti_actions(dt: float) -> void:
 	if throw_t > 0.0:
 		var before := throw_t
 		throw_t -= dt
 		if before > SNOW_SPAWN and throw_t <= SNOW_SPAWN and not dead:
-			throw_aim = aim
+			throw_aim = _throw_dir()
 			var b := Snowball.new()
 			b.dir = throw_aim
 			b.player = self
@@ -783,9 +841,13 @@ func _update_yeti(dt: float) -> void:
 	land_t -= dt
 	hurt_t -= dt
 	var on_floor := is_on_floor()
+	if frozen_t > 0.0:
+		rig.position = _smooth_offset()
+		ice_block.position = rig.position + Vector2(sin(t * 60.0) * (1.8 if frozen_t < 0.3 else 0.0), 0)   # treme antes de partir
+		return
 	if facing != vis_facing:
 		if on_floor and kick_t <= 0.0 and throw_t <= 0.0 and dash_t <= 0.0 and not dead:
-			turn_t = 0.21
+			turn_t = 0.15
 		vis_facing = facing
 	turn_t -= dt
 	var an := "idle"
@@ -804,47 +866,61 @@ func _update_yeti(dt: float) -> void:
 		pose = 4 if throw_t > SNOW_SPAWN + 0.04 else (5 if throw_t > SNOW_SPAWN - 0.06 else (6 if throw_t > 0.08 else 7))
 	elif dash_t > 0.0:
 		an = "run"
-		pose = 3
+		pose = 2
 	elif hook != null:
 		an = "jump"
 		pose = 4
 	elif not on_floor:
 		an = "jump"
-		if velocity.y < -200.0:
+		if velocity.y < -480.0:
+			pose = 2                  # impulso, pernas ainda dobradas
+		elif velocity.y < -200.0:
 			pose = 3
 		elif velocity.y < 250.0:
 			pose = 4
 		else:
 			pose = 5
-	elif land_t > 0.0:
-		an = "jump"
+	elif land_t > 0.0 and absf(velocity.x) < 120.0:
+		an = "jump"                   # pousou correndo: segue direto na passada
 		pose = 6
 	elif turn_t > 0.0:
 		# 3/4 do lado antigo → de frente → 3/4 do lado novo
 		an = "turn"
-		pose = 1 if turn_t > 0.14 or turn_t < 0.07 else 0
-	elif absf(velocity.x) > 30.0:
+		pose = 1 if turn_t > 0.1 or turn_t < 0.05 else 0
+	elif on_ice and absf(velocity.x) > 60.0 and (controls_locked or Input.get_axis("left", "right") == 0.0):
+		an = "jump"                   # deslizando no gelo, agachado para se equilibrar
+		pose = 1
+	elif absf(velocity.x) > 30.0 or (on_ice and not controls_locked and Input.get_axis("left", "right") != 0.0):
 		an = "run"
+		# o passo acompanha a distância andada: o pé não patina
+		run_phase = fposmod(run_phase + maxf(absf(velocity.x), 200.0 if on_ice else 0.0) * dt / YETI_STRIDE, 1.0)
+		pose = int(run_phase * 12.0) % 12
+	else:
+		run_phase = 0.3               # a próxima corrida começa com as pernas juntas
 	if body_spr.animation != an or (pose < 0 and held_pose):
 		body_spr.play(an)
 	held_pose = pose >= 0
 	if held_pose:
 		body_spr.pause()
 		body_spr.frame = pose
-	body_spr.speed_scale = clampf(absf(velocity.x) / run_speed, 0.6, 1.1) if an == "run" else 1.0
 	var vf := float(vis_facing)
-	if turn_t > 0.14:
+	if turn_t > 0.1:
 		vf = -vf                  # primeira parte da virada ainda olha para o lado antigo
 	var sx := 1.0 + squash * 0.07
 	var sy := 1.0 - squash * 0.06
 	if an == "idle":
 		sy += sin(t * 2.2) * 0.012   # respiração
 	rig.scale = Vector2(sx * vf, sy)
+	rig.position = _smooth_offset()
+	if an == "run" and dash_t <= 0.0:
+		rig.position.y -= 1.6 * (0.5 - 0.5 * cos(run_phase * TAU * 2.0))   # o corpo sobe a cada passo
+	if hook != null:
+		queue_redraw()
 	var a := 1.0
 	if inv > 0.0 and inv < 50.0 and not dead and int(t * 20.0) % 2 == 0:
 		a = 0.35
 	rig.modulate = Color(1, 1, 1, a)
-	rig.rotation = lerp_angle(rig.rotation, -vf * 1.2 if dead and on_floor else 0.0, minf(1.0, dt * 6.0))
+	rig.rotation = lerp_angle(rig.rotation, -vf * 1.2 if dead and on_floor else clampf(-wind * 0.0008, -0.1, 0.1), minf(1.0, dt * 6.0))
 
 
 ## Feixe do ímã sem âncora ao alcance: puxa o drone mais próximo até o chão à frente (D03).
@@ -965,13 +1041,13 @@ func _update_aim() -> void:
 		var m := get_global_mouse_position() - chest
 		if m.length() > 4.0:
 			aim = m.normalized()
-		if form != "lince" and absf(aim.x) > 0.15 and dash_t <= 0.0:
+		if form not in ["lince", "yeti"] and absf(aim.x) > 0.15 and dash_t <= 0.0:
 			facing = int(signf(aim.x))
 	else:
 		var rs := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 		if rs.length() > 0.35:
 			aim = rs.normalized()
-			if form != "lince" and absf(aim.x) > 0.15 and dash_t <= 0.0:
+			if form not in ["lince", "yeti"] and absf(aim.x) > 0.15 and dash_t <= 0.0:
 				facing = int(signf(aim.x))
 		elif Input.is_action_pressed("up"):
 			aim = Vector2(0, -1)
@@ -986,7 +1062,7 @@ func _attack() -> void:
 		# Bola de neve: mira livre como o Estabilizador; sai da mão no quadro do arremesso
 		atk_cd = 0.42
 		throw_t = 0.32
-		throw_aim = aim
+		throw_aim = _throw_dir()
 		AudioMgr.sfx("esquiva", Vector2.INF, -8.0, 0.1)
 		return
 	if form == "automato":
@@ -1119,6 +1195,10 @@ func _check_hurt() -> void:
 			if is_instance_valid(e) and not e.dead and e.stun <= 0.0:
 				hurt(e.global_position)
 				return
+		elif a is NivLasca:
+			a.pop()
+			freeze(NivLasca.CONGELA)
+			return
 		elif a.is_in_group("enemy_attack"):
 			if a.has_method("is_harmful") and not a.is_harmful():
 				continue
@@ -1126,6 +1206,60 @@ func _check_hurt() -> void:
 				a.on_hit_player()
 			hurt(a.global_position)
 			return
+
+
+## Congela no lugar por dur segundos. Não tira vida; um golpe de inimigo quebra o gelo antes.
+func freeze(dur: float) -> void:
+	if dead or warping or frozen_t > 0.0 or freeze_cd > 0.0:
+		return
+	frozen_t = dur
+	hook = null
+	dash_t = 0.0
+	throw_t = 0.0
+	kick_t = 0.0
+	jbuf = 0.0
+	body_spr.pause()
+	AudioMgr.sfx("rachadura", Vector2.INF, -2.0, 0.05)
+	Fx.burst(level.fx, global_position + Vector2(0, -44), Color(0.7, 0.93, 1.0, 0.9), 16, 180, 0.4, 0.06, 100)
+	if ice_block == null:
+		ice_block = Node2D.new()
+		ice_block.z_index = 1
+		ice_block.draw.connect(_draw_ice_block)
+		add_child(ice_block)
+	ice_block.visible = true
+
+
+func _frozen(dt: float) -> void:
+	frozen_t -= dt
+	velocity.x = move_toward(velocity.x, 0.0, (110.0 if on_ice else 900.0) * dt)
+	velocity.y = minf(velocity.y + grav * dt, MAX_FALL)
+	move_and_slide()
+	was_floor = is_on_floor()
+	_check_hurt()
+	if global_position.y > float(level.data["kill_y"]):
+		hurt(global_position, 1, true)
+	if frozen_t <= 0.0:
+		_thaw()
+	queue_redraw()
+
+
+func _thaw() -> void:
+	frozen_t = 0.0
+	freeze_cd = 1.5
+	if ice_block != null:
+		ice_block.visible = false
+	AudioMgr.sfx("caixa_quebra", Vector2.INF, -5.0, 0.1)
+	Fx.burst(level.fx, global_position + Vector2(0, -44), Color(0.8, 0.95, 1.0, 0.95), 24, 300, 0.5, 0.07, 480)
+
+
+func _draw_ice_block() -> void:
+	var p := [Vector2(-44, 2), Vector2(-50, -34), Vector2(-40, -82), Vector2(-14, -104), Vector2(22, -101), Vector2(44, -78), Vector2(51, -30), Vector2(43, 2)]
+	ice_block.draw_colored_polygon(PackedVector2Array(p), Color(0.5, 0.82, 1.0, 0.5))
+	ice_block.draw_colored_polygon(PackedVector2Array([p[1], p[2], p[3], Vector2(-18, -60)]), Color(0.9, 0.98, 1.0, 0.4))
+	ice_block.draw_colored_polygon(PackedVector2Array([p[5], p[6], p[7], Vector2(22, -26)]), Color(0.16, 0.42, 0.7, 0.35))
+	p.append(p[0])
+	ice_block.draw_polyline(PackedVector2Array(p), Color(0.92, 0.99, 1.0, 0.9), 2.5, true)
+	ice_block.draw_line(Vector2(-26, -70), Vector2(-10, -88), Color(1, 1, 1, 0.8), 3.0, true)
 
 
 func hurt(from: Vector2, dmg: int = 1, hazard: bool = false) -> void:
@@ -1145,6 +1279,8 @@ func hurt(from: Vector2, dmg: int = 1, hazard: bool = false) -> void:
 	if inv > 0.0:
 		return
 	hook = null
+	if frozen_t > 0.0:
+		_thaw()
 	hp -= dmg
 	inv = 1.2
 	hurt_t = 0.3
@@ -1202,7 +1338,7 @@ func _draw() -> void:
 			_draw_beam(to_local(gun_tip()), to_local(tgt), k)
 		return
 	if hook != null and is_instance_valid(hook):
-		var a := to_local(gun_tip())
+		var a := to_local(gun_tip()) + (rig.position if form == "yeti" else Vector2.ZERO)
 		var b := to_local(hook.global_position)
 		var e := a.lerp(b, hook_len)
 		draw_line(a, e, Color(0.35, 0.92, 1.0, 0.35), 6.0, true)
