@@ -82,6 +82,9 @@ func _run() -> void:
 		await _put(Vector2(2250, 0))
 		await _frames(50)
 		await _shot("cc_ato2_" + Camara.ORDEM[i])
+	c.trans_t = Camara.TRANSICAO * 0.45
+	await _frames(2)
+	await _shot("cc_ato2_transicao")
 	c.duplas = true
 	c.dobra_i = 0
 	await _frames(40)
@@ -101,12 +104,17 @@ func _run() -> void:
 	await _put(Vector2(2650, -3200))
 	c.vazio_y = 1e9
 	await _shot("cc_poco_umbra")
+	await _put(Vector2(2500, -3700))
+	await _frames(60)
+	await _shot("cc_colosso")
 	await _put(Vector2(2600, -4075))
 	await _frames(90)
 	await _shot("cc_golpe_final")
 	c._golpe_final_pronto()
 	c.inversao()
-	await create_timer(2.0).timeout
+	await create_timer(0.9).timeout
+	await _shot("cc_agarra")
+	await create_timer(1.1).timeout
 	var f: CcFinal = null
 	for n in game.get_children():
 		if n is CcFinal:
@@ -114,6 +122,10 @@ func _run() -> void:
 	f.barra = 0.7
 	f.fala = 2
 	await _shot("cc_inversao")
+	f._passa("mao")
+	f.et = 0.9
+	await _frames(4)
+	await _shot("cc_mao")
 	f._passa("toque")
 	f.et = 1.8
 	await _frames(20)

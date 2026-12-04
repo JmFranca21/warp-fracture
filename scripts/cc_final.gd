@@ -5,7 +5,8 @@ extends CanvasLayer
 ##   3. "Estender a mão" (E, a única opção) · 4. as mãos se tocam: o Eco vira fumaça e entra nas faixas do traje
 ##   (violeta por um segundo, depois ciano) · 5. montagem dos quatro universos se curando e os portais fechando
 ##   6. epílogo no Hélix de manhã, IRIS reinicia · 7. créditos com o tema completo · 8. "quinto sinal detectado".
-## Salva "jogo_completo" e libera o Modo Fratura. Desenho provisório até as cenas-chave CC70–CC72.
+## Salva "jogo_completo" e libera o Modo Fratura. Agarrar, espelho, mão e dissolução com as folhas EC107
+## (células de 768 × 512, pivô (384, 496), a 0,55× na tela); montagem, epílogo e créditos provisórios até CC70–CC72.
 
 const FALAS := ["Se você fechar, eu fico sozinho de novo.", "Eu lembro de tudo que você lembra.", "Eu sou o que ficou do lado de lá."]
 const BARRA_T := 12.0
@@ -29,10 +30,10 @@ var et := 0.0
 var barra := 0.0
 var fala := -1
 var segura := false
-var faixa := Color(0.4, 0.9, 1.0)
-var fumaca: Array = []       # partículas do Eco indo para o traje
 var cred_y := 0.0
 var rapido := false
+const DISSOLVER_MS := [150, 95, 200, 200, 200, 200, 200, 170, 130, 390]     # EC107: 1.935 ms ao todo
+const CENA := 0.55          # fator das folhas EC107 na tela (cinema), sobre o original
 
 
 func _ready() -> void:
@@ -82,13 +83,7 @@ func _physics_process(dt: float) -> void:
 				_passa("toque")
 				AudioMgr.sfx("cura", Vector2.INF, 0.0, 0.0)
 				AudioMgr.sfx("eco_dobra", Vector2.INF, -4.0, 0.0)
-				for i in 80:
-					fumaca.append([Vector2(randf_range(0.55, 0.75), randf_range(0.3, 0.7)), randf_range(0.0, 1.2)])
 		"toque":
-			if et < 2.6:
-				faixa = Color(0.62, 0.42, 1.0)
-			else:
-				faixa = faixa.lerp(Color(0.4, 0.9, 1.0), 1.0 - exp(-dt * 3.0))
 			if et > 4.2:
 				_passa("montagem")
 				AudioMgr.sfx("portal", Vector2.INF, -4.0, 0.0)
@@ -141,9 +136,10 @@ func _draw_tela() -> void:
 	match est:
 		"agarra":
 			var a := clampf(et / 1.4, 0.0, 1.0)
-			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.6 * a))
+			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, 0.6 + 0.3 * a))
 			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(EcoFinal.MAGENTA, 0.25 * (1.0 - a)))
-			_texto(sz, sz.y * 0.5, "O Eco agarra Daymon pelas costas.", 22, Color(1, 0.85, 0.95, a))
+			_ec107(sz, "EC107_agarrar", mini(5, int(et / 1.4 * 6.0)), 6, Vector2(sz.x * 0.5, sz.y * 0.8), false)
+			_texto(sz, sz.y * 0.14, "O Eco agarra Daymon pelas costas.", 22, Color(1, 0.85, 0.95, a))
 		"dividida", "mao":
 			_dividida(sz)
 		"toque":
@@ -162,27 +158,20 @@ func _texto(sz: Vector2, y: float, s: String, tam: int, c: Color) -> void:
 	Art.text(tela, Vector2(0, y), s, tam, c, HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
 
 
-## Silhueta de Daymon (faixas do Traje Âncora na cor dada) ou do Eco (escuro, rachadura magenta).
-func _figura(c: Vector2, esc: float, eco: bool, flip: float, mao := 0.0) -> void:
-	var corpo := Color("e8eef6") if not eco else Color("1a0f24")
-	var sombra := Color("9fb2c8") if not eco else Color("2e1a46")
-	tela.draw_set_transform(c, 0.0, Vector2(esc * flip, esc))
-	tela.draw_colored_polygon(PackedVector2Array([Vector2(-30, -150), Vector2(30, -150), Vector2(38, -60), Vector2(24, 0),
-		Vector2(-24, 0), Vector2(-38, -60)]), corpo)
-	tela.draw_circle(Vector2(0, -178), 26.0, sombra)
-	tela.draw_line(Vector2(-30, -140), Vector2(-46, -70), sombra, 12.0)
-	# o braço da frente se estende para o centro
-	var ombro := Vector2(30, -140)
-	tela.draw_line(ombro, ombro + Vector2(30 + 120 * mao, 50 - 30 * mao), sombra, 12.0)
-	if not eco:
-		for k in 3:
-			tela.draw_line(Vector2(-26, -130 + k * 40), Vector2(26, -120 + k * 40), faixa, 4.0)
-		tela.draw_circle(Vector2(10, -180), 5.0, Color(0.4, 0.9, 1.0))
-	else:
-		tela.draw_polyline(PackedVector2Array([Vector2(-6, -200), Vector2(4, -170), Vector2(-6, -130), Vector2(8, -80), Vector2(0, -30)]),
-			Color(EcoFinal.MAGENTA, 0.85 + 0.15 * sin(t * 5.0)), 4.0, true)
-		tela.draw_circle(Vector2(10, -180), 5.0, Color(1.0, 0.8, 1.0))
+## Célula q de uma folha EC107 com o pivô (384, 496) em pos, a CENA × altura da tela / 720; espelhada se flip.
+func _ec107(sz: Vector2, nome: String, q: int, cols: int, pos: Vector2, flip: bool) -> void:
+	var e := CENA * sz.y / 720.0
+	tela.draw_set_transform(pos, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+	UmArt.draw_cell(tela, nome, q, 768, 512, cols, Rect2(-Vector2(384, 496) * e, Vector2(768, 512) * e))
 	tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Pivôs de Daymon e do Eco espelhado para as mãos se encontrarem no eixo da tela (EC107: X − 134 s e X + 114 s).
+func _pares(sz: Vector2, afasta: float) -> Array:
+	var e := CENA * sz.y / 720.0
+	var x := sz.x / 2.0
+	var y := sz.y * 0.8
+	return [Vector2(x - 134.0 * e - afasta, y), Vector2(x + 114.0 * e + afasta, y)]
 
 
 func _dividida(sz: Vector2) -> void:
@@ -192,9 +181,16 @@ func _dividida(sz: Vector2) -> void:
 	tela.draw_circle(Vector2(meio * 0.35, sz.y * 0.3), sz.y * 0.5, Color(0.45, 0.85, 1.0, 0.12))
 	tela.draw_rect(Rect2(meio, 0, meio, sz.y), Color("07040c"))
 	tela.draw_line(Vector2(meio, 0), Vector2(meio, sz.y), Color(1, 1, 1, 0.5), 2.0)
-	var mao := barra if est == "dividida" else 1.0
-	_figura(Vector2(meio * 0.55, sz.y * 0.78), 1.4, false, 1.0, mao * 0.6)
-	_figura(Vector2(meio * 1.45, sz.y * 0.78), 1.4, true, -1.0, mao * 0.6)
+	if est == "dividida":
+		var par := _pares(sz, 150.0 * (1.0 - barra) + 30.0)
+		_ec107(sz, "EC107_mao", 0 if barra < 0.5 else 1, 6, par[0], false)
+		_ec107(sz, "EC107_espelho", int(t * 8.0) % 6, 6, par[1], true)
+	else:
+		# "Estender a mão": elevar e estender (quadros 1–5) e parar perto do contato
+		var q := mini(4, 1 + int(et / 0.18))
+		var par := _pares(sz, 30.0 * (1.0 - clampf(et / 0.7, 0.0, 1.0)))
+		_ec107(sz, "EC107_mao", q, 6, par[0], false)
+		_ec107(sz, "EC107_mao", 6 + q, 6, par[1], true)
 	if fala >= 0:
 		_texto(sz, sz.y * 0.16, "ECO: \"" + FALAS[fala] + "\"", 22, Color(1.0, 0.8, 0.95, 0.95))
 	var w := 420.0
@@ -209,26 +205,26 @@ func _dividida(sz: Vector2) -> void:
 		_texto(sz, sz.y - 82.0, "[E] Estender a mão", 22, Color(1, 1, 1, 0.75 + 0.25 * sin(t * 5.0)))
 
 
+## O toque: contato (quadro 6 das duas fileiras da mão) e a dissolução da EC107 — a fumaça do Eco entra no
+## Traje Âncora, as faixas ficam violetas (quadros 3–7) e voltam ao ciano (8–10).
 func _toque(sz: Vector2) -> void:
 	var meio := sz.x / 2.0
 	var k := clampf(et / 1.2, 0.0, 1.0)
 	tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("120c1e").lerp(Color("1b2a3e"), k))
-	_figura(Vector2(meio * 0.55 + 120.0 * k, sz.y * 0.78), 1.4, false, 1.0, 0.6 + 0.4 * k)
 	var ea := clampf(1.0 - (et - 1.2) / 1.2, 0.0, 1.0)
 	if ea > 0.0:
-		_figura(Vector2(meio * 1.45 - 120.0 * k, sz.y * 0.78), 1.4, true, -1.0, 0.6 + 0.4 * k)
-		tela.draw_rect(Rect2(meio, 0, meio, sz.y), Color("120c1e", 1.0 - ea))
-	if et > 1.0 and et < 1.4:
-		tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, 1.0 - (et - 1.0) / 0.4))
-	# fumaça do Eco entrando nas faixas do traje
-	var alvo := Vector2(meio * 0.55 + 120.0, sz.y * 0.78 - 1.4 * 110.0)
-	for f in fumaca:
-		var u: float = clampf((et - 1.2 - f[1] * 0.5) / 1.3, 0.0, 1.0)
-		if u <= 0.0 or u >= 1.0:
-			continue
-		var p0: Vector2 = f[0] * sz
-		var q := p0.lerp(alvo, u * u) + Vector2(sin(u * 9.0 + f[1] * 7.0), cos(u * 7.0)) * 30.0 * (1.0 - u)
-		tela.draw_circle(q, 5.0 * (1.0 - u) + 2.0, Color(0.62, 0.42, 1.0, 0.7 * (1.0 - u)))
+		tela.draw_rect(Rect2(meio, 0, meio, sz.y), Color("07040c", ea))
+	var par := _pares(sz, 0.0)
+	if et < 0.12:
+		_ec107(sz, "EC107_mao", 5, 6, par[0], false)
+		_ec107(sz, "EC107_mao", 11, 6, par[1], true)
+	else:
+		var ms := (et - 0.12) * 1000.0
+		var q := 0
+		while q < DISSOLVER_MS.size() - 1 and ms > DISSOLVER_MS[q]:
+			ms -= DISSOLVER_MS[q]
+			q += 1
+		_ec107(sz, "EC107_dissolver", q, 10, par[0], false)
 	if et > 2.8:
 		_texto(sz, sz.y * 0.18, "A máquina inverte.", 22, Color(0.85, 0.95, 1.0, clampf(et - 2.8, 0.0, 1.0)))
 
@@ -289,7 +285,8 @@ func _epilogo(sz: Vector2) -> void:
 	tela.draw_colored_polygon(PackedVector2Array([topo + Vector2(-20, 0), topo + Vector2(20, 0), Vector2(sz.x * 0.75, sz.y), Vector2(sz.x * 0.42, sz.y)]),
 		Color(1.0, 0.85, 0.55, 0.22 * a))
 	tela.draw_rect(Rect2(0, sz.y * 0.82, sz.x, sz.y * 0.18), Color("141c28"))
-	_figura(Vector2(sz.x * 0.55, sz.y * 0.82), 0.8, false, 1.0, 0.0)
+	# Daymon com o ciano de volta: o último quadro da dissolução (o Eco já está no traje)
+	_ec107(sz, "EC107_dissolver", 9, 10, Vector2(sz.x * 0.55, sz.y * 0.82), false)
 	var linhas := ["IRIS: \"Sistemas estáveis.\"", "IRIS: \"Daymon... o traje registra uma assinatura a mais.\"", "IRIS: \"Ela é sua.\""]
 	for i in linhas.size():
 		var la := clampf((et - 1.5 - i * 2.2) / 0.6, 0.0, 1.0)

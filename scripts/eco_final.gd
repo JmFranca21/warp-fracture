@@ -49,6 +49,11 @@ var face := -1
 var halo: Sprite2D
 var _est_ant := ""
 var _anim_t := 0.0                # tempo no estado atual (para as animações que tocam uma vez)
+var _arremesso_t := -1.0          # Ato III: arremessando um destroço (EC105, fileira 2)
+var _tiro_t := 0.0                # Ato III: reação a um tiro carregado (EC105, fileira 5)
+var _tiro_q := 0
+const COLOSSO := 0.284375         # EC105: fator sobre o original (redução de 0,8 da autoria × 0,2275)
+const COLOSSO_APOIO := Vector2(640, 1024)
 static var _auto: Dictionary = {}    # EC102_ancoras.json: ombro, braço e encaixe da placa por quadro
 
 
@@ -73,10 +78,20 @@ func _process(dt: float) -> void:
 		_est_ant = estado
 		_anim_t = 0.0
 	_anim_t += dt
+	if _arremesso_t >= 0.0:
+		_arremesso_t += dt
+		if _arremesso_t > 0.4:
+			_arremesso_t = -1.0
+	_tiro_t = maxf(0.0, _tiro_t - dt)
 
 
 func center() -> Vector2:
-	return global_position + Vector2(0, -46)
+	return global_position + (Vector2(0, -71) if ato == 3 else Vector2(0, -46))
+
+
+## Ato III: o colosso arremessa um destroço (a Câmara chama ao criar o projétil).
+func arremessar() -> void:
+	_arremesso_t = 0.0
 
 
 ## Começa um ato (a Camara chama). A barra recomeça cheia.
@@ -101,6 +116,11 @@ func comecar_ato(n: int) -> void:
 			estado = "topo"
 			est_t = 2.0
 			_virar("eco")
+			# o colosso do topo do Poço (EC105): o núcleo fica 71 px acima da linha do torso
+			var cs: CollisionShape2D = hurt_area.get_child(0)
+			(cs.shape as RectangleShape2D).size = Vector2(200, 190)
+			cs.position = Vector2(0, -95)
+			halo.position = Vector2(0, -71)
 
 
 func _virar(f: String) -> void:
@@ -109,6 +129,10 @@ func _virar(f: String) -> void:
 	forma_ant = forma
 	forma = f
 	dobra_k = 0.0
+	# flash de troca (EC106): a fileira da forma nova; a volta para o Eco base não tem flash
+	var linha: int = {"lince": 1, "automato": 2, "yeti": 3, "espectro": 4}.get(f, -1)
+	if linha >= 0 and level != null and is_inside_tree():
+		UmArt.efeito(level.fx, "EC106_troca", linha, 6, 512, 512, 6, Vector2(256, 256), 0.284375, 1000.0 / 60.0, center())
 	placa = true
 	AudioMgr.sfx("eco_dobra", global_position, -8.0, 0.1)
 
@@ -203,6 +227,11 @@ func _reflexo(_p0: Player) -> void:
 			eb.radius = 9.0 if b.big else 6.0
 			eb.life = 1.8
 			eb.position = center() + Vector2(-d.x, d.y) * 30.0
+			# EC106 Reflexo: atlas para a direita, girado pelo vetor do projétil
+			var rf := UmArt.efeito(eb, "EC106_reflexo", 0, 4, 512, 512, 4, Vector2(256, 256), UmArt.K, 1000.0 / 65.0,
+				Vector2.ZERO, eb.vel.angle(), 0, true)
+			rf.z_as_relative = true
+			eb.arte = rf
 			level.add_fx(eb)
 
 
@@ -503,6 +532,8 @@ func _dano(d: int, _bola: bool) -> void:
 	camara.main.hitstop(0.04)
 	if ato == 3:
 		camara.tiro_final(max_hp - hp)
+		_tiro_t = 0.3
+		_tiro_q = (max_hp - hp - 1) % 4          # lima, âmbar, rosa, violeta; o 5.º e o 6.º repetem 1 e 2
 	if hp <= 0:
 		hp = 0
 		estado = "grito"
@@ -531,31 +562,67 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
 		_quadro("EC100_copiar", mini(7, int(dobra_k * 8.0)), 512, 512, 8, Vector2(256, 496), UmArt.K, mod)
 		nucleo = Vector2(4, -60)
+	elif ato == 3 and forma == "eco":
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)       # o colosso é frontal: não espelha
+		nucleo = _colosso_arte(mod)
 	elif forma == "espectro":
-		var esc := 1.0
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face * esc, esc))
-		var bc := CORPO.lerp(Color.WHITE, 0.6) if flash > 0.0 else CORPO
-		var b2 := CORPO2.lerp(Color.WHITE, 0.6) if flash > 0.0 else CORPO2
-		bc.a = a
-		b2.a = a
-		var rach := Color(MAGENTA, a * (0.75 + 0.25 * sin(t * 5.0)))
-		# Eco-Espectro: desenho do código até a EC104
-		var w := sin(t * 3.0) * 4.0
-		_poly(PackedVector2Array([Vector2(-6, -88), Vector2(14, -80), Vector2(20, -40), Vector2(24 + w, 0),
-			Vector2(6, -10), Vector2(-6, 2 - w), Vector2(-20, -8), Vector2(-24, -44)]), bc)
-		draw_circle(Vector2(2, -70), 3.0, Color(Color("f2e9ff"), a))
-		draw_circle(Vector2(10, -70), 3.0, Color(Color("f2e9ff"), a))
-		draw_line(Vector2(-14, -30), Vector2(8, -76), rach, 2.0)
-		draw_line(Vector2(-24, -44), Vector2(-6, -88), b2, 1.5)
-		nucleo = Vector2(0, -44)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+		nucleo = _espectro_arte(mod)
 	else:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
 		nucleo = _arte(mod)
-	if exposto > 0.0:
-		var k := 0.6 + 0.4 * sin(t * 14.0)
-		draw_circle(nucleo, 14.0, Color(MAGENTA, 0.22 * a * k))     # a folha já pinta o núcleo pulsando
+	if exposto > 0.0 or (ato == 3 and estado == "caido"):
+		# anel do núcleo exposto (EC106): seis quadros de 115 ms em volta do ponto
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var nx := Vector2(nucleo.x * (face if not (ato == 3 and forma == "eco") else 1), nucleo.y)
+		_quadro("EC106_nucleo", int(t * 1000.0 / 115.0) % 6, 512, 512, 6, Vector2(256, 256) - nx / UmArt.K, UmArt.K, Color(1, 1, 1, a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_avisos()
+
+
+## Eco-Espectro (EC104): repouso, sumir na sombra, bote, revelado pelo clarão e núcleo exposto.
+func _espectro_arte(mod: Color) -> Vector2:
+	var linha := 0
+	var q := _ciclo(8, 10.0)
+	if exposto > 0.0:
+		if exposto > EXPOSTO_T - 0.3:
+			linha = 3
+			q = mini(3, int((EXPOSTO_T - exposto) / 0.075))
+		else:
+			linha = 4
+			q = _ciclo(4, 8.0)
+	elif estado == "sumir":
+		linha = 1
+		q = clampi(int((1.0 - visivel) * 6.0), 0, 5)
+	elif estado == "bote":
+		linha = 2
+		q = _uma_vez(4, 0.3)
+	_quadro("EC104_espectro", linha * 8 + q, 512, 512, 8, Vector2(256, 480), UmArt.K, mod)
+	return (Vector2(286, 269) - Vector2(256, 480)) * UmArt.K
+
+
+## O colosso do topo do Poço (EC105): flutuar, arremessar, cair sobre a máquina, núcleo exposto e tiro recebido.
+func _colosso_arte(mod: Color) -> Vector2:
+	var linha := 0
+	var q := _ciclo(6, 10.0)
+	var nuc := Vector2(642, 775)
+	if _tiro_t > 0.0:
+		linha = 4
+		q = _tiro_q
+		nuc = Vector2(642, 798)
+	elif estado == "cai":
+		linha = 2
+		q = _uma_vez(6, 0.5)
+		nuc = Vector2(642, 790)
+	elif estado in ["caido", "grito", "fim"]:
+		linha = 3
+		q = _ciclo(6, 10.0)
+		nuc = Vector2(642, 798)
+	elif _arremesso_t >= 0.0:
+		linha = 1
+		q = mini(5, int(_arremesso_t * 15.0))
+	_quadro("EC105_colosso", linha * 6 + q, 1280, 1280, 6, COLOSSO_APOIO, COLOSSO, mod)
+	return (nuc - COLOSSO_APOIO) * COLOSSO
 
 
 ## Célula de uma folha do Eco com o apoio (px do original) na origem, a esc (fator sobre o original).
@@ -707,8 +774,9 @@ func _draw_avisos() -> void:
 		# a janela de 0,8 s: o anel fecha até o Eco copiar a forma nova
 		var pf: String = main.player.form
 		if pf != "human" and pf != forma and main.seletor_t < ATRASO:
-			var k: float = clampf(1.0 - main.seletor_t / ATRASO, 0.0, 1.0)
-			draw_arc(c, 24.0 + 60.0 * k, 0.0, TAU, 40, Color(main.FORMA_COR[pf], 0.85), 3.0, true)
+			# EC106 Janela: oito quadros de 100 ms que fecham junto com os 0,8 s da cópia
+			var q := clampi(int(main.seletor_t / ATRASO * 8.0), 0, 7)
+			UmArt.draw_cell(self, "EC106_janela", q, 512, 512, 8, Rect2(c - Vector2(256, 256) * 0.284375, Vector2(512, 512) * 0.284375))
 	if estado == "abraco_aviso":
 		var p := _p()
 		draw_circle(c, 40.0, Color(1.0, 0.2, 0.3, 0.25 + 0.2 * sin(t * 40.0)))

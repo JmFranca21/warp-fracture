@@ -1,4 +1,5 @@
-"""Importa a arte aprovada de Umbra (lote 2: UM10–UM90) e do Eco final (lote 3: EC100–EC103) para o jogo,
+"""Importa a arte aprovada de Umbra (lote 2: UM10–UM90), do Eco final (lote 3: EC100–EC107) e da Câmara
+(CC50 em diante) para o jogo,
 sem tocar nos originais em colaboracao/entregas/.
 
 uso: python3 tools/import_umbra.py
@@ -28,17 +29,22 @@ def sha(p: Path) -> str:
 
 
 def main() -> int:
-    ids = sorted([d.name for d in SRC.iterdir() if d.is_dir() and re.fullmatch(r"UM[1-9]\d|EC10[0-9]", d.name)])
+    ids = sorted([d.name for d in SRC.iterdir() if d.is_dir() and re.fullmatch(r"UM[1-9]\d|EC10[0-9]|CC5\d", d.name)])
     total = 0
     for i in ids:
         pasta = SRC / i
         doc = (pasta / "ENTREGA.md").read_text(encoding="utf-8")
         hashes = set(re.findall(r"[0-9a-f]{64}", doc))
-        out = ROOT / ("assets/camara" if i.startswith("EC") else "assets/umbra")
+        out = ROOT / ("assets/camara" if i[:2] in ("EC", "CC") else "assets/umbra")
         out.mkdir(parents=True, exist_ok=True)
+        for js in pasta.glob("*_ancoras.json"):     # âncoras dos quadros, lidas pelo jogo
+            (out / js.name).write_bytes(js.read_bytes())
         for png in sorted(pasta.glob("*.png")):
             if any(png.stem.endswith(s) for s in REVISAO):
                 continue
+            dest = out / (png.stem + ".webp")
+            if dest.exists() and dest.stat().st_mtime > png.stat().st_mtime:
+                continue                       # já importada
             h = sha(png)
             if h not in hashes:
                 print(f"SHA-256 de {png.relative_to(ROOT)} não confere com o ENTREGA.md")

@@ -1,0 +1,1800 @@
+{
+  "janela": {
+    "arquivo": "EC106_janela.png",
+    "celula": [
+      512,
+      512
+    ],
+    "pivo": [
+      256,
+      256
+    ],
+    "fator_de_jogo": 0.284375,
+    "fileiras": [
+      {
+        "nome": "janela",
+        "fileira": 1,
+        "loop": false,
+        "ms_por_quadro": 100,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              32,
+              114,
+              480,
+              397
+            ],
+            "caixa_alfa_128": [
+              34,
+              118,
+              478,
+              392
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              0
+            ],
+            "caixa_alpha": [
+              33,
+              119,
+              479,
+              393
+            ],
+            "caixa_alfa_128": [
+              36,
+              123,
+              476,
+              388
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              0
+            ],
+            "caixa_alpha": [
+              38,
+              123,
+              474,
+              388
+            ],
+            "caixa_alfa_128": [
+              41,
+              127,
+              471,
+              383
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "caixa_alpha": [
+              47,
+              128,
+              465,
+              383
+            ],
+            "caixa_alfa_128": [
+              50,
+              132,
+              462,
+              379
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              2048,
+              0
+            ],
+            "caixa_alpha": [
+              60,
+              132,
+              452,
+              379
+            ],
+            "caixa_alfa_128": [
+              62,
+              136,
+              450,
+              374
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              2560,
+              0
+            ],
+            "caixa_alpha": [
+              77,
+              137,
+              437,
+              375
+            ],
+            "caixa_alfa_128": [
+              78,
+              141,
+              436,
+              370
+            ]
+          },
+          {
+            "quadro": 7,
+            "origem_atlas": [
+              3072,
+              0
+            ],
+            "caixa_alpha": [
+              94,
+              141,
+              423,
+              370
+            ],
+            "caixa_alfa_128": [
+              95,
+              145,
+              420,
+              365
+            ]
+          },
+          {
+            "quadro": 8,
+            "origem_atlas": [
+              3584,
+              0
+            ],
+            "caixa_alpha": [
+              113,
+              146,
+              402,
+              365
+            ],
+            "caixa_alfa_128": [
+              116,
+              150,
+              399,
+              361
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "reflexo": {
+    "arquivo": "EC106_reflexo.png",
+    "celula": [
+      512,
+      512
+    ],
+    "pivo": [
+      256,
+      256
+    ],
+    "fator_de_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "reflexo",
+        "fileira": 1,
+        "loop": false,
+        "ms_por_quadro": 65,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              71,
+              222,
+              296,
+              289
+            ],
+            "caixa_alfa_128": [
+              94,
+              224,
+              294,
+              287
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              0
+            ],
+            "caixa_alpha": [
+              46,
+              221,
+              296,
+              290
+            ],
+            "caixa_alfa_128": [
+              61,
+              223,
+              294,
+              288
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              0
+            ],
+            "caixa_alpha": [
+              20,
+              220,
+              296,
+              291
+            ],
+            "caixa_alfa_128": [
+              37,
+              222,
+              294,
+              289
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "caixa_alpha": [
+              32,
+              219,
+              297,
+              292
+            ],
+            "caixa_alfa_128": [
+              47,
+              222,
+              295,
+              290
+            ]
+          }
+        ]
+      }
+    ],
+    "orientacao": "direita"
+  },
+  "nucleo": {
+    "arquivo": "EC106_nucleo.png",
+    "celula": [
+      512,
+      512
+    ],
+    "pivo": [
+      256,
+      256
+    ],
+    "fator_de_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "nucleo",
+        "fileira": 1,
+        "loop": true,
+        "ms_por_quadro": 115,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              161,
+              161,
+              329,
+              323
+            ],
+            "caixa_alfa_128": [
+              164,
+              162,
+              328,
+              321
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              0
+            ],
+            "caixa_alpha": [
+              153,
+              158,
+              329,
+              338
+            ],
+            "caixa_alfa_128": [
+              154,
+              159,
+              326,
+              335
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              0
+            ],
+            "caixa_alpha": [
+              151,
+              155,
+              330,
+              339
+            ],
+            "caixa_alfa_128": [
+              153,
+              157,
+              328,
+              337
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "caixa_alpha": [
+              161,
+              156,
+              332,
+              326
+            ],
+            "caixa_alfa_128": [
+              162,
+              158,
+              331,
+              323
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              2048,
+              0
+            ],
+            "caixa_alpha": [
+              171,
+              162,
+              334,
+              310
+            ],
+            "caixa_alfa_128": [
+              172,
+              163,
+              333,
+              309
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              2560,
+              0
+            ],
+            "caixa_alpha": [
+              172,
+              164,
+              333,
+              309
+            ],
+            "caixa_alfa_128": [
+              173,
+              165,
+              332,
+              308
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "dobra": {
+    "arquivo": "EC106_dobra.png",
+    "celula": [
+      1800,
+      1440
+    ],
+    "pivo": [
+      0,
+      720
+    ],
+    "fator_de_jogo": 0.5,
+    "fileiras": [
+      {
+        "nome": "dobra",
+        "fileira": 1,
+        "loop": false,
+        "ms_por_quadro": 100,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              27,
+              19,
+              471,
+              1418
+            ],
+            "caixa_alfa_128": [
+              28,
+              296,
+              358,
+              1129
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              1800,
+              0
+            ],
+            "caixa_alpha": [
+              27,
+              19,
+              787,
+              1418
+            ],
+            "caixa_alfa_128": [
+              27,
+              19,
+              700,
+              1418
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              3600,
+              0
+            ],
+            "caixa_alpha": [
+              27,
+              19,
+              1207,
+              1418
+            ],
+            "caixa_alfa_128": [
+              27,
+              19,
+              1129,
+              1418
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              5400,
+              0
+            ],
+            "caixa_alpha": [
+              27,
+              19,
+              1539,
+              1422
+            ],
+            "caixa_alfa_128": [
+              27,
+              19,
+              1467,
+              1422
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              7200,
+              0
+            ],
+            "caixa_alpha": [
+              27,
+              19,
+              1774,
+              1422
+            ],
+            "caixa_alfa_128": [
+              27,
+              19,
+              1767,
+              1422
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              9000,
+              0
+            ],
+            "caixa_alpha": [
+              27,
+              19,
+              1773,
+              1422
+            ],
+            "caixa_alfa_128": [
+              27,
+              19,
+              1758,
+              1422
+            ]
+          },
+          {
+            "quadro": 7,
+            "origem_atlas": [
+              10800,
+              0
+            ],
+            "caixa_alpha": [
+              27,
+              19,
+              1772,
+              1422
+            ],
+            "caixa_alfa_128": [
+              28,
+              19,
+              1728,
+              1421
+            ]
+          },
+          {
+            "quadro": 8,
+            "origem_atlas": [
+              12600,
+              0
+            ],
+            "caixa_alpha": [
+              28,
+              19,
+              1772,
+              1421
+            ],
+            "caixa_alfa_128": null
+          }
+        ]
+      }
+    ]
+  },
+  "troca": {
+    "arquivo": "EC106_troca.png",
+    "celula": [
+      512,
+      512
+    ],
+    "pivo": [
+      256,
+      256
+    ],
+    "fator_de_jogo": 0.284375,
+    "fileiras": [
+      {
+        "nome": "humano",
+        "fileira": 1,
+        "loop": false,
+        "ms_por_quadro": 60,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              168,
+              176,
+              348,
+              350
+            ],
+            "caixa_alfa_128": [
+              171,
+              177,
+              346,
+              349
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              0
+            ],
+            "caixa_alpha": [
+              133,
+              147,
+              372,
+              381
+            ],
+            "caixa_alfa_128": [
+              135,
+              149,
+              370,
+              380
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              0
+            ],
+            "caixa_alpha": [
+              94,
+              104,
+              393,
+              412
+            ],
+            "caixa_alfa_128": [
+              96,
+              106,
+              391,
+              411
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "caixa_alpha": [
+              73,
+              76,
+              417,
+              424
+            ],
+            "caixa_alfa_128": [
+              75,
+              77,
+              415,
+              423
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              2048,
+              0
+            ],
+            "caixa_alpha": [
+              71,
+              63,
+              436,
+              416
+            ],
+            "caixa_alfa_128": [
+              73,
+              66,
+              435,
+              415
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              2560,
+              0
+            ],
+            "caixa_alpha": [
+              72,
+              54,
+              456,
+              434
+            ],
+            "caixa_alfa_128": [
+              73,
+              56,
+              454,
+              432
+            ]
+          }
+        ],
+        "cor": "#39E6FF"
+      },
+      {
+        "nome": "lince",
+        "fileira": 2,
+        "loop": false,
+        "ms_por_quadro": 60,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              512
+            ],
+            "caixa_alpha": [
+              168,
+              176,
+              348,
+              350
+            ],
+            "caixa_alfa_128": [
+              171,
+              177,
+              346,
+              349
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              512
+            ],
+            "caixa_alpha": [
+              133,
+              147,
+              372,
+              381
+            ],
+            "caixa_alfa_128": [
+              135,
+              149,
+              370,
+              380
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              512
+            ],
+            "caixa_alpha": [
+              94,
+              104,
+              393,
+              412
+            ],
+            "caixa_alfa_128": [
+              96,
+              106,
+              391,
+              411
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              512
+            ],
+            "caixa_alpha": [
+              73,
+              76,
+              417,
+              424
+            ],
+            "caixa_alfa_128": [
+              75,
+              77,
+              415,
+              423
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              2048,
+              512
+            ],
+            "caixa_alpha": [
+              71,
+              63,
+              436,
+              416
+            ],
+            "caixa_alfa_128": [
+              73,
+              66,
+              435,
+              415
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              2560,
+              512
+            ],
+            "caixa_alpha": [
+              72,
+              54,
+              456,
+              434
+            ],
+            "caixa_alfa_128": [
+              73,
+              56,
+              454,
+              432
+            ]
+          }
+        ],
+        "cor": "#A6E05A"
+      },
+      {
+        "nome": "automato",
+        "fileira": 3,
+        "loop": false,
+        "ms_por_quadro": 60,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              1024
+            ],
+            "caixa_alpha": [
+              168,
+              176,
+              348,
+              350
+            ],
+            "caixa_alfa_128": [
+              171,
+              177,
+              346,
+              349
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              1024
+            ],
+            "caixa_alpha": [
+              133,
+              147,
+              372,
+              381
+            ],
+            "caixa_alfa_128": [
+              135,
+              149,
+              370,
+              380
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              1024
+            ],
+            "caixa_alpha": [
+              94,
+              104,
+              393,
+              412
+            ],
+            "caixa_alfa_128": [
+              96,
+              106,
+              391,
+              411
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              1024
+            ],
+            "caixa_alpha": [
+              73,
+              76,
+              417,
+              424
+            ],
+            "caixa_alfa_128": [
+              75,
+              77,
+              415,
+              423
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              2048,
+              1024
+            ],
+            "caixa_alpha": [
+              71,
+              63,
+              436,
+              416
+            ],
+            "caixa_alfa_128": [
+              73,
+              66,
+              435,
+              415
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              2560,
+              1024
+            ],
+            "caixa_alpha": [
+              72,
+              54,
+              456,
+              434
+            ],
+            "caixa_alfa_128": [
+              73,
+              56,
+              454,
+              432
+            ]
+          }
+        ],
+        "cor": "#F2B24C"
+      },
+      {
+        "nome": "yeti",
+        "fileira": 4,
+        "loop": false,
+        "ms_por_quadro": 60,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              1536
+            ],
+            "caixa_alpha": [
+              168,
+              176,
+              348,
+              350
+            ],
+            "caixa_alfa_128": [
+              171,
+              177,
+              346,
+              349
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              1536
+            ],
+            "caixa_alpha": [
+              133,
+              147,
+              372,
+              381
+            ],
+            "caixa_alfa_128": [
+              135,
+              149,
+              370,
+              380
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              1536
+            ],
+            "caixa_alpha": [
+              94,
+              104,
+              393,
+              412
+            ],
+            "caixa_alfa_128": [
+              96,
+              106,
+              391,
+              411
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              1536
+            ],
+            "caixa_alpha": [
+              73,
+              76,
+              417,
+              424
+            ],
+            "caixa_alfa_128": [
+              75,
+              77,
+              415,
+              423
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              2048,
+              1536
+            ],
+            "caixa_alpha": [
+              71,
+              63,
+              436,
+              416
+            ],
+            "caixa_alfa_128": [
+              73,
+              66,
+              435,
+              415
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              2560,
+              1536
+            ],
+            "caixa_alpha": [
+              72,
+              54,
+              456,
+              434
+            ],
+            "caixa_alfa_128": [
+              73,
+              56,
+              454,
+              432
+            ]
+          }
+        ],
+        "cor": "#FF8FD0"
+      },
+      {
+        "nome": "espectro",
+        "fileira": 5,
+        "loop": false,
+        "ms_por_quadro": 60,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              2048
+            ],
+            "caixa_alpha": [
+              168,
+              176,
+              348,
+              350
+            ],
+            "caixa_alfa_128": [
+              171,
+              177,
+              346,
+              349
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              2048
+            ],
+            "caixa_alpha": [
+              133,
+              147,
+              372,
+              381
+            ],
+            "caixa_alfa_128": [
+              135,
+              149,
+              370,
+              380
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              2048
+            ],
+            "caixa_alpha": [
+              94,
+              104,
+              393,
+              412
+            ],
+            "caixa_alfa_128": [
+              96,
+              106,
+              391,
+              411
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              2048
+            ],
+            "caixa_alpha": [
+              73,
+              76,
+              417,
+              424
+            ],
+            "caixa_alfa_128": [
+              75,
+              77,
+              415,
+              423
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              2048,
+              2048
+            ],
+            "caixa_alpha": [
+              71,
+              63,
+              436,
+              416
+            ],
+            "caixa_alfa_128": [
+              73,
+              66,
+              435,
+              415
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              2560,
+              2048
+            ],
+            "caixa_alpha": [
+              72,
+              54,
+              456,
+              434
+            ],
+            "caixa_alfa_128": [
+              73,
+              56,
+              454,
+              432
+            ]
+          }
+        ],
+        "cor": "#9D6BFF"
+      }
+    ]
+  },
+  "tiro": {
+    "arquivo": "EC106_tiro.png",
+    "celula": [
+      512,
+      512
+    ],
+    "pivo": [
+      256,
+      256
+    ],
+    "fator_de_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "verdamia",
+        "fileira": 1,
+        "loop": false,
+        "ms_por_quadro": 65,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              111,
+              207,
+              315,
+              307
+            ],
+            "caixa_alfa_128": [
+              118,
+              209,
+              314,
+              304
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              0
+            ],
+            "caixa_alpha": [
+              88,
+              207,
+              315,
+              308
+            ],
+            "caixa_alfa_128": [
+              96,
+              209,
+              314,
+              306
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              0
+            ],
+            "caixa_alpha": [
+              73,
+              207,
+              317,
+              309
+            ],
+            "caixa_alfa_128": [
+              82,
+              209,
+              314,
+              307
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "caixa_alpha": [
+              96,
+              204,
+              320,
+              309
+            ],
+            "caixa_alfa_128": [
+              104,
+              207,
+              317,
+              307
+            ]
+          }
+        ],
+        "cor": "#A6E05A"
+      },
+      {
+        "nome": "ferrumgrado",
+        "fileira": 2,
+        "loop": false,
+        "ms_por_quadro": 65,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              512
+            ],
+            "caixa_alpha": [
+              111,
+              207,
+              315,
+              307
+            ],
+            "caixa_alfa_128": [
+              118,
+              209,
+              314,
+              304
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              512
+            ],
+            "caixa_alpha": [
+              88,
+              207,
+              315,
+              308
+            ],
+            "caixa_alfa_128": [
+              96,
+              209,
+              314,
+              306
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              512
+            ],
+            "caixa_alpha": [
+              73,
+              207,
+              317,
+              309
+            ],
+            "caixa_alfa_128": [
+              82,
+              209,
+              314,
+              307
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              512
+            ],
+            "caixa_alpha": [
+              96,
+              204,
+              320,
+              309
+            ],
+            "caixa_alfa_128": [
+              104,
+              207,
+              317,
+              307
+            ]
+          }
+        ],
+        "cor": "#F2B24C"
+      },
+      {
+        "nome": "nivaria",
+        "fileira": 3,
+        "loop": false,
+        "ms_por_quadro": 65,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              1024
+            ],
+            "caixa_alpha": [
+              111,
+              207,
+              315,
+              307
+            ],
+            "caixa_alfa_128": [
+              118,
+              209,
+              314,
+              304
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              1024
+            ],
+            "caixa_alpha": [
+              88,
+              207,
+              315,
+              308
+            ],
+            "caixa_alfa_128": [
+              96,
+              209,
+              314,
+              306
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              1024
+            ],
+            "caixa_alpha": [
+              73,
+              207,
+              317,
+              309
+            ],
+            "caixa_alfa_128": [
+              82,
+              209,
+              314,
+              307
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              1024
+            ],
+            "caixa_alpha": [
+              96,
+              204,
+              320,
+              309
+            ],
+            "caixa_alfa_128": [
+              104,
+              207,
+              317,
+              307
+            ]
+          }
+        ],
+        "cor": "#FF8FD0"
+      },
+      {
+        "nome": "umbra",
+        "fileira": 4,
+        "loop": false,
+        "ms_por_quadro": 65,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              1536
+            ],
+            "caixa_alpha": [
+              111,
+              207,
+              315,
+              307
+            ],
+            "caixa_alfa_128": [
+              118,
+              209,
+              314,
+              304
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              1536
+            ],
+            "caixa_alpha": [
+              88,
+              207,
+              315,
+              308
+            ],
+            "caixa_alfa_128": [
+              96,
+              209,
+              314,
+              306
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              1536
+            ],
+            "caixa_alpha": [
+              73,
+              207,
+              317,
+              309
+            ],
+            "caixa_alfa_128": [
+              82,
+              209,
+              314,
+              307
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              1536
+            ],
+            "caixa_alpha": [
+              96,
+              204,
+              320,
+              309
+            ],
+            "caixa_alfa_128": [
+              104,
+              207,
+              317,
+              307
+            ]
+          }
+        ],
+        "cor": "#9D6BFF"
+      }
+    ],
+    "orientacao": "direita"
+  },
+  "vazio": {
+    "arquivo": "EC106_vazio.png",
+    "celula": [
+      1800,
+      1440
+    ],
+    "pivo": [
+      0,
+      0
+    ],
+    "fator_de_jogo": 0.5,
+    "fileiras": [
+      {
+        "nome": "vazio",
+        "fileira": 1,
+        "loop": true,
+        "ms_por_quadro": 150,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              0,
+              9,
+              1800,
+              1440
+            ],
+            "caixa_alfa_128": [
+              0,
+              9,
+              1800,
+              1440
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              1800,
+              0
+            ],
+            "caixa_alpha": [
+              0,
+              24,
+              1800,
+              1440
+            ],
+            "caixa_alfa_128": [
+              0,
+              24,
+              1800,
+              1440
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              3600,
+              0
+            ],
+            "caixa_alpha": [
+              0,
+              17,
+              1800,
+              1440
+            ],
+            "caixa_alfa_128": [
+              0,
+              17,
+              1800,
+              1440
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              5400,
+              0
+            ],
+            "caixa_alpha": [
+              0,
+              19,
+              1800,
+              1440
+            ],
+            "caixa_alfa_128": [
+              0,
+              19,
+              1800,
+              1440
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              7200,
+              0
+            ],
+            "caixa_alpha": [
+              0,
+              19,
+              1800,
+              1440
+            ],
+            "caixa_alfa_128": [
+              0,
+              19,
+              1800,
+              1440
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              9000,
+              0
+            ],
+            "caixa_alpha": [
+              0,
+              24,
+              1800,
+              1440
+            ],
+            "caixa_alfa_128": [
+              0,
+              34,
+              1800,
+              1440
+            ]
+          }
+        ]
+      }
+    ],
+    "repeticao_jogo_px": 900,
+    "linha_de_referencia_dentro_do_tile": 72
+  },
+  "aviso": {
+    "arquivo": "EC106_aviso.png",
+    "celula": [
+      512,
+      512
+    ],
+    "pivo": [
+      256,
+      256
+    ],
+    "fator_de_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "aviso",
+        "fileira": 1,
+        "loop": true,
+        "ms_por_quadro": 150,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "caixa_alpha": [
+              105,
+              215,
+              408,
+              297
+            ],
+            "caixa_alfa_128": [
+              107,
+              218,
+              406,
+              295
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              512,
+              0
+            ],
+            "caixa_alpha": [
+              105,
+              216,
+              408,
+              296
+            ],
+            "caixa_alfa_128": [
+              107,
+              219,
+              405,
+              294
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1024,
+              0
+            ],
+            "caixa_alpha": [
+              105,
+              216,
+              408,
+              296
+            ],
+            "caixa_alfa_128": [
+              107,
+              219,
+              405,
+              294
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "caixa_alpha": [
+              105,
+              216,
+              408,
+              297
+            ],
+            "caixa_alfa_128": [
+              107,
+              218,
+              405,
+              294
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

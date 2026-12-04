@@ -695,3 +695,13 @@ Relatório completo, com tabela de achados, decisões e testes: `docs/revisao_ge
 - Cone do Olho mais transparente; primeiro plano UM58 mais baixo, mais raro e translúcido; Jardim UM52 um pouco mais escuro.
 - Câmara: Ato II e as faixas do Poço usam a arte de fundo das próprias fases (Verdâmia, DF202 de Ferrumgrado, Nivária, UM50/UM51); paredes do Poço com a rocha do mundo; rasgo do anel em zigue-zague com brilho.
 - Seletor de destino com quatro mundos mais largo (o nome do Deserto não corta mais).
+
+## 23. EC104–EC107 e CC50 no jogo (04/12/2026)
+
+- `tools/import_umbra.py` agora também importa as entregas `CC5x` e copia os `*_ancoras.json` para `assets/camara/`; pula o que já foi importado. `UmArt.tex` procura `EC*` e `CC*` em `assets/camara/`.
+- **EC104 (Eco-Espectro):** `EcoFinal._espectro_arte` — repouso, sumir (pela visibilidade), bote, revelado e núcleo exposto, apoio (256, 480) a 0,2275.
+- **EC105 (colosso do Ato III):** `EcoFinal._colosso_arte` — flutuar no topo do Poço, arremessar (a Câmara chama `eco.arremessar()` em `destroco`), cair sobre a máquina, núcleo exposto e tiro recebido (cor do tiro, 1–4, 1–2). Origem (640, 1024) a 0,284375; frontal, não espelha. No Ato III o hurtbox cresce (200 × 190) e o centro sobe para 71 px.
+- **EC106 (efeitos):** janela da cópia (Ato I), reflexo dos projéteis espelhados, anel do núcleo exposto, dobra (transição do Ato II, das duas paredes), troca (Seletor do jogador e troca de forma do Eco), tiro carregado com a cor do próximo universo, vazio do Poço (faixas de 900 px, crista 36 px abaixo do topo) e aviso de impacto do destroço. Helper `UmArt.efeito`.
+- **EC107 (A Inversão):** `CcFinal` usa agarrar, espelho, mão (Daymon em X − 134 s, Eco espelhado em X + 114 s) e a dissolução com os tempos do roteiro de arte (1.935 ms); o epílogo usa o último quadro da dissolução.
+- **CC50:** fundo da arena (`_draw_arena`) sobre `ARENA` a 0,5; a variante `CC50_ato_iii` entra do Ato III em diante. O anel e os soquetes continuam desenhados por cima.
+- `tools/captura_camara.gd` ganhou a transição da dobra, o colosso, o agarrar e a mão.

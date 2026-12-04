@@ -1,0 +1,322 @@
+{
+  "celula": [
+    512,
+    512
+  ],
+  "apoio": [
+    256,
+    496
+  ],
+  "orientacao": "direita",
+  "unidades": "px locais à célula, origem no canto superior esquerdo",
+  "folhas": {
+    "EC100_idle.png": [
+      {
+        "quadro": 1,
+        "nucleo": [
+          273,
+          232
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 2,
+        "nucleo": [
+          274,
+          234
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 3,
+        "nucleo": [
+          274,
+          234
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 4,
+        "nucleo": [
+          273,
+          232
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 5,
+        "nucleo": [
+          272,
+          230
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 6,
+        "nucleo": [
+          272,
+          230
+        ],
+        "nucleo_dissolvido": false
+      }
+    ],
+    "EC100_flutuar.png": [
+      {
+        "quadro": 1,
+        "nucleo": [
+          271,
+          213
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 2,
+        "nucleo": [
+          270,
+          210
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 3,
+        "nucleo": [
+          271,
+          207
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 4,
+        "nucleo": [
+          272,
+          210
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 5,
+        "nucleo": [
+          273,
+          213
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 6,
+        "nucleo": [
+          272,
+          216
+        ],
+        "nucleo_dissolvido": false
+      }
+    ],
+    "EC100_copiar.png": [
+      {
+        "quadro": 1,
+        "nucleo": [
+          273,
+          232
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 2,
+        "nucleo": [
+          275,
+          220
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 3,
+        "nucleo": [
+          280,
+          211
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 4,
+        "nucleo": [
+          280,
+          211
+        ],
+        "nucleo_dissolvido": true
+      },
+      {
+        "quadro": 5,
+        "nucleo": [
+          280,
+          211
+        ],
+        "nucleo_dissolvido": true
+      },
+      {
+        "quadro": 6,
+        "nucleo": [
+          272,
+          216
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 7,
+        "nucleo": [
+          266,
+          225
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 8,
+        "nucleo": [
+          273,
+          232
+        ],
+        "nucleo_dissolvido": false
+      }
+    ],
+    "EC100_abraco.png": [
+      {
+        "quadro": 1,
+        "nucleo": [
+          266,
+          259
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 2,
+        "nucleo": [
+          274,
+          255
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 3,
+        "nucleo": [
+          282,
+          250
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 4,
+        "nucleo": [
+          279,
+          265
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 5,
+        "nucleo": [
+          287,
+          269
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 6,
+        "nucleo": [
+          280,
+          251
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 7,
+        "nucleo": [
+          281,
+          267
+        ],
+        "nucleo_dissolvido": false
+      }
+    ],
+    "EC100_dano.png": [
+      {
+        "quadro": 1,
+        "nucleo": [
+          272,
+          239
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 2,
+        "nucleo": [
+          273,
+          237
+        ],
+        "nucleo_dissolvido": false
+      }
+    ],
+    "EC100_grito.png": [
+      {
+        "quadro": 1,
+        "nucleo": [
+          274,
+          245
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 2,
+        "nucleo": [
+          275,
+          257
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 3,
+        "nucleo": [
+          276,
+          262
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 4,
+        "nucleo": [
+          290,
+          233
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 5,
+        "nucleo": [
+          296,
+          216
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 6,
+        "nucleo": [
+          296,
+          219
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 7,
+        "nucleo": [
+          286,
+          226
+        ],
+        "nucleo_dissolvido": false
+      },
+      {
+        "quadro": 8,
+        "nucleo": [
+          275,
+          230
+        ],
+        "nucleo_dissolvido": false
+      }
+    ]
+  }
+}

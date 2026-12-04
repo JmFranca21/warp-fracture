@@ -952,8 +952,9 @@ func trocar_forma(nova: String, forcar := false) -> void:
 	seletor_t = 0.0
 	var col: Color = FORMA_COR[nova]
 	AudioMgr.sfx("forma_" + nova, Vector2.INF, -2.0, 0.0)
-	Fx.ring(level.fx, c, Color(col, 0.9), 70, 0.3, 5)
-	Fx.burst(level.fx, c, Color(col, 0.8), 14, 240, 0.35, 0.05, 0)
+	# flash de troca (EC106): uma fileira por forma, centrada no corpo antigo
+	UmArt.efeito(level.fx, "EC106_troca", FORMAS.find(nova), 6, 512, 512, 6, Vector2(256, 256), 0.284375, 1000.0 / 60.0, c)
+	Fx.burst(level.fx, c, Color(col, 0.8), 10, 240, 0.35, 0.05, 0)
 	if nova == "espectro":
 		np.spec.transform_t = 0.0
 	if level.camara != null:

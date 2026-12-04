@@ -32,7 +32,7 @@ static var _tex := {}
 ## Textura importada pelo nome do PNG original ("UM10_idle", "EC100_idle").
 static func tex(nome: String) -> Texture2D:
 	if not _tex.has(nome):
-		var dir := "res://assets/camara/" if nome.begins_with("EC") else "res://assets/umbra/"
+		var dir := "res://assets/camara/" if nome.begins_with("EC") or nome.begins_with("CC") else "res://assets/umbra/"
 		_tex[nome] = load(dir + nome + ".webp")
 	return _tex[nome]
 
@@ -71,6 +71,23 @@ static func anim_sprite(sf: SpriteFrames, ancora: Vector2, esc := NODE) -> Anima
 	s.centered = false
 	s.offset = -ancora * IMPORT
 	s.scale = Vector2.ONE * esc
+	return s
+
+
+## Efeito de uma vez só (folhas EC106 e afins): toca a fileira e some. esc é o fator sobre o original.
+static func efeito(pai: Node, nome: String, linha: int, n: int, cw: float, ch: float, cols: int, pivo: Vector2,
+		esc: float, fps: float, pos: Vector2, rot := 0.0, z := 20, laco := false) -> AnimatedSprite2D:
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	add_anim(sf, "fx", nome, n, cw, ch, cols, fps, laco, linha)
+	var s := anim_sprite(sf, pivo, esc / IMPORT)
+	s.position = pos
+	s.rotation = rot
+	s.z_index = z
+	pai.add_child(s)
+	s.play("fx")
+	if not laco:
+		s.animation_finished.connect(s.queue_free)
 	return s
 
 

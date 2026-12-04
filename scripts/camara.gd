@@ -557,6 +557,18 @@ func _chegou_topo() -> void:
 	main.hud.show_tip("Tiro carregado: K ou clique direito  ·  a máquina recarrega a energia")
 
 
+## Tiros carregados do golpe final: cada um com a arte da cor do próximo universo (EC106 Tiro, 1, 2, 3, 4, 1, 2).
+func _veste_tiros() -> void:
+	for b in level.fx.get_children():
+		if b is Bullet and b.big and not b.has_meta("cc_tiro"):
+			b.set_meta("cc_tiro", true)
+			var linha := final_n % 4
+			UmArt.efeito(b, "EC106_tiro", linha, 4, 512, 512, 4, Vector2(256, 256), UmArt.K, 1000.0 / 65.0, Vector2.ZERO,
+				b.dir.angle(), 0, true)
+			if b.g != null:
+				b.g.modulate = Color(COR[ORDEM[linha]], 0.7)
+
+
 ## Cada tiro carregado no núcleo ganha a cor de um universo.
 func tiro_final(n: int) -> void:
 	final_n = n
@@ -757,7 +769,11 @@ func destroco(p: Player) -> void:
 	eb.color = EcoFinal.MAGENTA
 	eb.life = 3.0
 	level.add_fx(eb)
-	Fx.ring(level.fx, Vector2(eb.position.x, p.global_position.y), Color(EcoFinal.MAGENTA, 0.6), 34, 0.9, 3)
+	eco.arremessar()
+	# aviso no ponto de impacto (EC106 Aviso): pulsa enquanto o destroço espera os 0,7 s para cair
+	var av := UmArt.efeito(level.fx, "EC106_aviso", 0, 4, 512, 512, 4, Vector2(256, 256), UmArt.K, 1000.0 / 150.0,
+		Vector2(eb.position.x, p.global_position.y), 0.0, 3, true)
+	get_tree().create_timer(1.1).timeout.connect(av.queue_free)
 
 
 # ------------------------------------------------------------------ luz (dobra de Umbra)
@@ -808,6 +824,8 @@ func _physics_process(dt: float) -> void:
 		return
 	if p.form == "human" and p.energy < 99.0 and fase in ["golpe", "fim_luta"]:
 		p.energy = minf(99.0, p.energy + 40.0 * dt)          # a máquina recarrega o Estabilizador
+	if fase == "golpe":
+		_veste_tiros()
 	match fase:
 		"corredor":
 			if p.global_position.x > ARENA.position.x + 30.0 and p.global_position.y > -920.0:
@@ -958,7 +976,9 @@ func _draw_corredor() -> void:
 
 func _draw_arena() -> void:
 	var r := ARENA
-	draw_rect(r, Color("0a0d16"))
+	# fundo da Câmara (CC50): pintado sobre o retângulo da arena a 0,5; no Ato III, a mesma sala escurecida
+	var cc := "CC50_ato_iii" if fase in ["ato3", "golpe", "fim_luta", "inversao", "creditos", "fim"] else "CC50_camara"
+	draw_texture_rect(UmArt.tex(cc), r, false)
 	var u_bg := ""
 	if fase == "ato2" and trans_t <= 0.0:
 		u_bg = ORDEM[dobra_i]
@@ -988,12 +1008,13 @@ func _draw_arena() -> void:
 	if rasgo_k > 0.05:
 		_draw_rasgo()
 	if trans_t > 0.0 and fase == "ato2":
-		# fendas atravessando a arena: a dobra trocando de mundo
-		var k := trans_t / TRANSICAO
-		for i in 5:
-			var y0 := r.position.y + r.size.y * (0.15 + 0.17 * i)
-			draw_line(Vector2(r.position.x, y0 + sin(i * 3.0) * 60.0), Vector2(r.end.x, y0 - cos(i * 2.0) * 60.0),
-				Color(1, 1, 1, 0.7 * k), 3.0 + 6.0 * k)
+		# a dobra trocando de mundo (EC106 Dobra): as fendas nascem nas duas paredes e se encontram no meio
+		var q := clampi(int((1.0 - trans_t / TRANSICAO) * 8.0), 0, 7)
+		var meio_y := r.position.y + r.size.y * 0.5
+		UmArt.draw_cell(self, "EC106_dobra", q, 1800, 1440, 8, Rect2(r.position.x, meio_y - 360.0, 900, 720))
+		draw_set_transform(Vector2(r.end.x, 0), 0.0, Vector2(-1, 1))
+		UmArt.draw_cell(self, "EC106_dobra", q, 1800, 1440, 8, Rect2(0, meio_y - 360.0, 900, 720))
+		draw_set_transform(Vector2.ZERO)
 
 
 static func _fundo_tex(caminho: String) -> Texture2D:
@@ -1123,18 +1144,16 @@ func _draw_poco() -> void:
 	draw_arc(Vector2(2400, -4070), 120.0, PI, TAU, 40, Color(0.45, 0.85, 1.0, 0.5), 6.0, true)
 
 
+## O vazio subindo pelo Poço (EC106 Vazio): faixas de 900 × 720 que repetem na horizontal, com a crista
+## 36 px abaixo do topo da faixa; abaixo dela, o corpo escuro até o fundo.
 func _draw_vazio() -> void:
 	if vazio_y == INF:
 		return
-	var top := vazio_y
-	var pts := PackedVector2Array()
-	for i in 31:
-		var x := 2050.0 + i * 34.0
-		pts.append(Vector2(x, top + sin(t * 3.0 + i * 0.8) * 10.0))
-	pts.append(Vector2(3070, top + 900.0))
-	pts.append(Vector2(2050, top + 900.0))
-	frente.draw_colored_polygon(pts, Color(0.05, 0.02, 0.1, 0.95))
-	var crista := PackedVector2Array()
-	for i in 31:
-		crista.append(pts[i])
-	frente.draw_polyline(crista, Color(EcoFinal.MAGENTA, 0.6), 3.0, true)
+	var q := int(t * 1000.0 / 150.0) % 6
+	var topo := vazio_y - 36.0
+	var x := 2050.0
+	while x < 3070.0:
+		UmArt.draw_cell(frente, "EC106_vazio", q, 1800, 1440, 6, Rect2(x, topo, 900, 720))
+		x += 900.0
+	frente.draw_rect(Rect2(2050, topo + 718.0, 1020, 1600), Color("07060f"))
+
