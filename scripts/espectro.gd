@@ -310,6 +310,12 @@ func physics(dt: float) -> void:
 			if not on_floor:
 				p.air_dash = false
 			AudioMgr.sfx("atravessar", Vector2.INF, -3.0, 0.05)
+	if p.dash_t <= 0.0 and not locked:
+		var ajuste := _perdao_de_quina(dt, sd, vs, vy, on_floor)
+		if ajuste != Vector2.ZERO:
+			p.global_position += ajuste
+			if ajuste.dot(down) < 0.0:
+				vy = minf(vy, 0.0)
 	p.velocity = sd * vs + down * vy
 	if not locked:
 		if Input.is_action_just_pressed("special"):
@@ -343,6 +349,28 @@ func physics(dt: float) -> void:
 
 ## Correntes laterais (M6): ao entrar numa zona, a gravidade passa a ser a dela (sem inversão); ao sair, volta
 ## para baixo. O corpo fica no mesmo lugar; a câmera gira em main._process.
+## Perdão de quina e de beira, no referencial do Espectro (vale invertido também): subindo e raspando a beira de
+## um teto até 10 px, escorrega para o lado; no ar, batendo na beira de um degrau até 12 px abaixo do topo, sobe nele.
+func _perdao_de_quina(dt: float, sd: Vector2, vs: float, vy: float, on_floor: bool) -> Vector2:
+	var xf := p.global_transform
+	if vy < 0.0:
+		var sobe := down * vy * dt
+		if p.test_move(xf, sobe):
+			for d in range(1, 11):
+				for sx in [1.0 if vs >= 0.0 else -1.0, -1.0 if vs >= 0.0 else 1.0]:
+					var lado: Vector2 = sd * sx * d
+					if not p.test_move(xf, lado) and not p.test_move(xf.translated(lado), sobe):
+						return lado
+	if not on_floor and vy > -120.0 and absf(vs) > 20.0:
+		var anda := sd * (vs * dt + signf(vs))
+		if p.test_move(xf, anda):
+			for up in range(1, 13):
+				var cima := -down * up
+				if not p.test_move(xf, cima) and not p.test_move(xf.translated(cima), anda):
+					return cima
+	return Vector2.ZERO
+
+
 func _check_corrente() -> void:
 	var um = umbra()
 	if um == null:

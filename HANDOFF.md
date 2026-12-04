@@ -719,3 +719,10 @@ Pedido do João: as mecânicas de Umbra e da Câmara estavam confusas e pouco ex
 - **Luta final:** Ato I "Reflexo" (humano; o agarrão que erra deixa o Eco exposto); Ato II um mundo por vez, só a forma do mundo fere, o Eco não copia, 3 acertos por mundo; Ato III com objetivo por trecho; tiros finais com câmera lenta curta.
 - **Lince:** pulo na parede mais fácil de controlar (ver o documento).
 - **Testes:** `test_umbra` e `test_camara` reescritos para o novo fluxo (pular cena com `_pular_cena`). Regenerar a cena de Umbra depois de mexer em `layout()`: `godot --headless --path . --script res://tools/gerar_cenas_finais.gd -- fase=umbra` (APAGA edições feitas no Godot).
+
+## 25. Varredura das mecânicas e revisão visual (04/12/2026, tarde)
+
+- **Perdão de quina e de beira em todas as formas** (`Player._perdao_de_quina`, `Espectro._perdao_de_quina`, este no referencial do Espectro, invertido também): subindo, raspar a beira de um teto até 10 px escorrega o corpo para o lado; no ar, bater na beira de um degrau até 12 px abaixo do topo sobe o corpo para cima dele.
+- **`tools/test_mecanicas.gd`** (entrou na suíte): bancada montada no corredor da Câmara que mede, por forma, pulo inteiro e curto, tempo até a corrida, tempo para virar no ar, quina e beira; no Lince, pulo duplo, pulo na parede com o pulo apertado antes e a chaminé. Medidas atuais: Humano 151 px, Autômato 136, Yeti 144, Lince 143, Espectro 176; viram no ar em 0,10–0,23 s, menos o Yeti (0,50 s, pesado de propósito).
+- **Umbra:** rochas flutuantes finas (teto da Inversão, rochas das Membranas e do Rasga-Vão, rochas dos Faróis, teto do Olho) ficaram mais grossas; a fala nova da IRIS substitui o que sobrou da anterior na fila; saíram as falas antigas de luz e Sombra (agora explicadas nas salas seguras). `tools/varredura.gd` ganhou `linha=Y x0= x1=` para fotografar a fase na altura de quem joga.
+- **Cenas:** as falas quebram em até três linhas (antes eram cortadas) e o cartão de título tem faixa escura atrás. `_chegou_topo` não roda duas vezes. `tools/captura_camara.gd` refeito para o fluxo novo (despertar, agarrão, cartões dos mundos, colapso, Poço, queda).

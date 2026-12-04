@@ -22,6 +22,12 @@ func _frames(n: int) -> void:
 		await physics_frame
 
 
+func _pular() -> void:
+	if game.cena != null:
+		game.cena._pular()
+	await _frames(3)
+
+
 func _put(pos: Vector2) -> void:
 	var p: Player = game.player
 	if p.spec != null and p.spec.gs < 0.0:
@@ -61,37 +67,54 @@ func _run() -> void:
 	await _shot("cc_instalacao")
 	c.soquetes[1].encaixar("nivaria", false)
 	c.soquetes[3].encaixar("umbra", false)
-	game.events["cc_instalado"] = true
-	game.events["seletor"] = true
-	c.anel_k = 1.0
-	c.rasgo_k = 1.0
-	c._fecha_portao()
-	c._ato(1)
+	# Cena do despertar: o anel abre, a IRIS fala, o Eco sai e a câmera fecha nele
+	c._maquina_liga()
+	await create_timer(3.4).timeout
+	await _shot("cc_cena_despertar")
+	await create_timer(4.0).timeout
+	await _shot("cc_cena_eco")
+	await _pular()
+	await _frames(20)
+	await _shot("cc_ato1_titulo")
+	await create_timer(2.5).timeout
 	await _put(Vector2(2300, 0))
-	game.trocar_forma("lince", true)
-	await _frames(60)
+	await _frames(40)
 	await _shot("cc_ato1")
+	c.eco.estado = "espelho"
+	c.eco.abraco_t = 0.05
+	await _frames(20)
+	await _shot("cc_ato1_agarrao")
+	game.auto["god"] = "1"
+	await create_timer(1.2).timeout
+	await _shot("cc_ato1_exposto")
 	c.eco.hp = 0
 	c.fim_ato(1)
-	await create_timer(2.6).timeout
+	await create_timer(4.6).timeout
+	await _shot("cc_cena_mundos")
+	await _pular()
+	await _frames(70)
+	await _shot("cc_cartao_verdamia")
 	for i in 4:
-		c.dobra_i = i
-		c.dobra_t = 30.0
+		if i > 0:
+			c._cena_mundo(i)
+			await _frames(70)
+			await _shot("cc_cartao_" + Camara.ORDEM[i])
+		await _pular()
 		c.trans_t = 0.0
 		game.trocar_forma(["lince", "automato", "yeti", "espectro"][i], true)
 		await _put(Vector2(2250, 0))
-		await _frames(50)
+		await _frames(80)
 		await _shot("cc_ato2_" + Camara.ORDEM[i])
 	c.trans_t = Camara.TRANSICAO * 0.45
 	await _frames(2)
 	await _shot("cc_ato2_transicao")
-	c.duplas = true
-	c.dobra_i = 0
-	await _frames(40)
-	await _shot("cc_ato2_dupla")
-	c.duplas = false
 	c.fim_ato(2)
-	await create_timer(3.2).timeout
+	await create_timer(1.6).timeout
+	await _shot("cc_cena_colapso")
+	await create_timer(3.5).timeout
+	await _shot("cc_cena_poco")
+	await _pular()
+	await _frames(20)
 	game.trocar_forma("lince", true)
 	await _put(Vector2(2560, -1300))
 	c.vazio_y = -900.0
@@ -108,7 +131,11 @@ func _run() -> void:
 	await _frames(60)
 	await _shot("cc_colosso")
 	await _put(Vector2(2600, -4075))
-	await _frames(90)
+	c._chegou_topo()
+	await create_timer(2.2).timeout
+	await _shot("cc_cena_queda")
+	await _pular()
+	await _frames(60)
 	await _shot("cc_golpe_final")
 	c._golpe_final_pronto()
 	c.inversao()

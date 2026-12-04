@@ -2,11 +2,15 @@ extends SceneTree
 ## Varredura visual de uma fase: fotografa a fase inteira em grade (só as células com algum sólido), com o
 ## jogador escondido e parado. Também grava cada foto com as coordenadas do mundo no nome.
 ## uso: xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path . \
-##        --script res://tools/varredura.gd -- level=umbra dir=/pasta [passo=1100x620]
+##        --script res://tools/varredura.gd -- level=umbra dir=/pasta [passo=1100x620] [linha=520] [x0=-300] [x1=18600]
+## linha=Y fotografa só uma faixa na altura Y (a vista de quem joga), de x0 a x1.
 var game
 var dir := "/tmp"
 var lid := "umbra"
 var passo := Vector2(1100, 620)
+var linha := INF
+var x0 := -INF
+var x1 := INF
 
 
 func _initialize() -> void:
@@ -22,6 +26,12 @@ func _run() -> void:
 		elif a.begins_with("passo="):
 			var p := a.substr(6).split("x")
 			passo = Vector2(float(p[0]), float(p[1]))
+		elif a.begins_with("linha="):
+			linha = float(a.substr(6))
+		elif a.begins_with("x0="):
+			x0 = float(a.substr(3))
+		elif a.begins_with("x1="):
+			x1 = float(a.substr(3))
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	for i in 20:
@@ -39,11 +49,11 @@ func _run() -> void:
 	var p: Player = game.player
 	p.process_mode = Node.PROCESS_MODE_DISABLED
 	p.visible = false
-	var y := b.position.y + passo.y / 2.0
+	var y := b.position.y + passo.y / 2.0 if linha == INF else linha
 	var n := 0
-	while y < b.end.y:
-		var x := b.position.x + passo.x / 2.0
-		while x < b.end.x:
+	while y < (b.end.y if linha == INF else linha + 1.0):
+		var x := maxf(b.position.x, x0) + passo.x / 2.0
+		while x < minf(b.end.x, x1):
 			var cel := Rect2(Vector2(x, y) - passo / 2.0, passo)
 			var tem := false
 			for r: Rect2 in solidos:

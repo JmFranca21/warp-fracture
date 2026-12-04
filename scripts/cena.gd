@@ -191,10 +191,18 @@ func _draw_tela() -> void:
 		var cor := Color(0.88, 0.96, 1.0, a)
 		if fala.begins_with("ECO"):
 			cor = Color(1.0, 0.78, 0.95, a)
-		Art.text(tela, Vector2(sz.x * 0.12, sz.y - h * 0.62), fala, 20, cor, HORIZONTAL_ALIGNMENT_CENTER, sz.x * 0.76, 4,
-			Color(0, 0, 0, 0.8))
+		# quebra em linhas dentro da faixa de baixo (falas longas não são cortadas)
+		var f := Art.font()
+		var larg := sz.x * 0.76
+		var alt := f.get_multiline_string_size(fala, HORIZONTAL_ALIGNMENT_CENTER, larg, 20).y
+		var y0 := sz.y - h + maxf(4.0, (h - alt) * 0.5) + f.get_ascent(20)
+		tela.draw_multiline_string_outline(f, Vector2(sz.x * 0.12, y0), fala, HORIZONTAL_ALIGNMENT_CENTER, larg, 20, 3, 4,
+			Color(0, 0, 0, 0.8 * a))
+		tela.draw_multiline_string(f, Vector2(sz.x * 0.12, y0), fala, HORIZONTAL_ALIGNMENT_CENTER, larg, 20, 3, cor)
 	if titulo_t >= 0.0 and titulo.size() > 0:
 		var ta := clampf(minf(titulo_t / 0.4, (3.2 - titulo_t) / 0.5), 0.0, 1.0)
+		# faixa escura atrás do cartão: o título se lê por cima de qualquer cenário
+		tela.draw_rect(Rect2(0, sz.y * 0.4 - 50, sz.x, 116), Color(0.01, 0.01, 0.03, 0.6 * ta))
 		Art.text(tela, Vector2(0, sz.y * 0.4), titulo[0], 44, Color(1, 1, 1, ta), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 6)
 		if titulo.size() > 1:
 			Art.text(tela, Vector2(0, sz.y * 0.4 + 48), titulo[1], 20, Color(0.85, 0.9, 1.0, ta * 0.9), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)

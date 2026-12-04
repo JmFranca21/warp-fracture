@@ -550,6 +550,8 @@ func _physics_process(dt: float) -> void:
 
 	if form == "yeti":
 		_yeti_actions(dt)
+	if hook == null and not controls_locked:
+		_perdao_de_quina(dt)
 	move_and_slide()
 	if hook != null and hook_pull_t > 0.06 and get_real_velocity().length() < HOOK_SPEED * 0.25:
 		# preso numa quina ou parede: perto do ponto de chegada, sai como se tivesse chegado; longe, solta
@@ -1127,6 +1129,33 @@ func _update_rig(_dt: float) -> void:
 	arm_pivot.rotation = la.angle()
 	# recuo do tiro
 	arm_spr.position.x = -4.0 if atk_anim > 0.0 else 0.0
+
+
+const QUINA_TETO := 10.0     # subindo, raspar a beira de um teto até isto empurra o corpo para o lado
+const QUINA_BEIRA := 12.0    # no ar, bater na beira de um degrau até isto abaixo do topo sobe o corpo para cima dele
+
+
+## Perdão de quina (todas as formas menos o Espectro): o pulo que pega a beira de um teto por poucos pixels
+## escorrega para o lado em vez de parar, e quem chega na beira de um degrau quase na altura certa sobe nele.
+func _perdao_de_quina(dt: float) -> void:
+	if velocity.y < 0.0:
+		var sobe := Vector2(0, velocity.y * dt)
+		if test_move(global_transform, sobe):
+			for d in range(1, int(QUINA_TETO) + 1):
+				for sx in [signf(velocity.x) if velocity.x != 0.0 else 1.0, -signf(velocity.x) if velocity.x != 0.0 else -1.0]:
+					var lado := Vector2(sx * d, 0)
+					if not test_move(global_transform, lado) and not test_move(global_transform.translated(lado), sobe):
+						global_position.x += sx * d
+						return
+	if not is_on_floor() and velocity.y > -120.0 and absf(velocity.x) > 20.0:
+		var anda := Vector2(velocity.x * dt + signf(velocity.x), 0)
+		if test_move(global_transform, anda):
+			for up in range(1, int(QUINA_BEIRA) + 1):
+				var cima := Vector2(0, -up)
+				if not test_move(global_transform, cima) and not test_move(global_transform.translated(cima), anda):
+					global_position.y -= up
+					velocity.y = minf(velocity.y, 0.0)
+					return
 
 
 func _jump(m: float) -> void:

@@ -48,7 +48,7 @@ static func layout() -> Dictionary:
 		Rect2(1450, 590, 240, 270),
 		Rect2(2050, G, 1400, 160),         # depois do vão de planar (360 px: sem planar não dá); Lanterna e sala da Inversão
 		# 2 · Inversão: sala com teto, abismo que só se cruza pelo teto
-		Rect2(2700, 330, 2200, 50),        # o teto do capítulo (embaixo em y 380)
+		Rect2(2700, 250, 2200, 130),       # o teto do capítulo (embaixo em y 380)
 		Rect2(4150, G, 400, 160),          # ilha no meio do abismo
 		Rect2(5000, G, 1600, 160),         # do outro lado: Lanterna e a sala da luz
 		# 3 · A luz
@@ -59,22 +59,22 @@ static func layout() -> Dictionary:
 		Rect2(9950, G, 750, 160),          # as duas Sombras
 		Rect2(10850, G, 1250, 160),        # a Lâmpada alta; Lanterna; a sala da Membrana
 		# 5 · Atravessar
-		Rect2(11740, 330, 140, 70),        # rocha sobre a Membrana da sala segura
+		Rect2(11730, 280, 160, 120),        # rocha sobre a Membrana da sala segura
 		Rect2(12250, G, 1700, 160),        # Rasga-Vãos e a segunda Membrana
-		Rect2(13090, 330, 140, 70),        # rocha sobre a segunda Membrana
-		Rect2(13450, 360, 300, 50),        # rocha do Rasga-Vão de cima (Núcleo 2 embaixo dela, invertido)
+		Rect2(13080, 280, 160, 120),        # rocha sobre a segunda Membrana
+		Rect2(13450, 300, 300, 110),        # rocha do Rasga-Vão de cima (Núcleo 2 embaixo dela, invertido)
 		# 6 · Os Faróis
 		Rect2(14100, G, 900, 160),         # sala segura: Lâmpada para a energia
 		Rect2(15000, 900, 500, 60),        # fundo da sala (cair na Ponte não mata: volta pelo degrau)
 		Rect2(15000, 780, 90, 120),        # degrau de volta
-		Rect2(15210, 400, 80, 50),         # rocha do Farol da sala segura
+		Rect2(15190, 340, 120, 110),         # rocha do Farol da sala segura
 		Rect2(15500, G, 400, 160),
 		Rect2(16255, 380, 90, 60),         # torre do Farol que gira
 		Rect2(16080, 560, 80, 40),         # rochas que fazem sombra na Ponte
 		Rect2(16480, 560, 90, 40),
 		Rect2(16800, G, 600, 160),         # ilha do Olho Farol
-		Rect2(16900, 330, 400, 40),        # teto sobre o Olho (chega-se por ele)
-		Rect2(17710, 200, 80, 50),         # rocha de onde o Farol pendular pende
+		Rect2(16900, 260, 400, 110),        # teto sobre o Olho (chega-se por ele)
+		Rect2(17690, 140, 120, 110),         # rocha de onde o Farol pendular pende
 		Rect2(18100, G, 250, 160),         # Lanterna antes do Instante
 		Rect2(18350, 570, 130, 290),       # degraus até a entrada do Instante
 		Rect2(18480, 440, 120, 420),

@@ -575,6 +575,8 @@ func _aviso_secao(i: int) -> void:
 	main.hud.set_objetivo("Suba o Poço  ·  %s: %s (tecla %d)" % [NOME[s[1]], FORMA_TXT[forma], main.FORMAS.find(forma) + 1])
 ## Topo do Poço: o Eco cai sobre a máquina, o Seletor volta para a forma humana e a máquina carrega a energia.
 func _chegou_topo() -> void:
+	if fase == "golpe":
+		return
 	fase = "golpe"
 	vazio_y = INF
 	seletor_travado = false
