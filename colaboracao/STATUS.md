@@ -252,3 +252,4 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | EC100–CC72 | Eco final e Câmara Central (18 pedidos) | ABERTO (EC104 depois da UM10) | [EC lote 3](pedidos/EC_lote3_final.md) | — | — |
 | EC100 | Eco base: folhas da luta final | ENTREGUE | [EC100](pedidos/EC_lote3_final.md#ec100-eco-base-folhas-da-luta-final) | [Folhas, âncoras e aferição](entregas/EC100/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
 | EC101 | Eco-Lince: folha de animação | ENTREGUE | [EC101](pedidos/EC_lote3_final.md#ec101-eco-lince-folha-de-animação) | [Folha, âncoras e aferição](entregas/EC101/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
+| EC102 | Eco-Autômato: folha de animação | ENTREGUE | [EC102](pedidos/EC_lote3_final.md#ec102-eco-autômato-folha-de-animação) | [Folhas, âncoras e aferição](entregas/EC102/ENTREGA.md) | Aprovada no fluxo combinado em 03/12/2026 |
