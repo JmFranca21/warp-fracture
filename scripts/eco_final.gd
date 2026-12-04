@@ -2,21 +2,22 @@ class_name EcoFinal
 extends Enemy
 ## O Eco, chefe final (roteiro 7.4). A cópia do espelho neural de Daymon, com a rachadura magenta (D13).
 ## Três atos, cada um com a própria barra e o próprio ponto de retorno; quem manda nos atos é a Camara.
-##   Ato I · Espelho: fica na posição espelhada do jogador (em relação ao centro da arena) e repete tudo com 0,8 s
-##     de atraso, inclusive a forma. Só a forma que vence a dele causa dano (Lince > Espectro > Autômato > Yeti >
-##     Lince); a forma humana ele não copia, e só o tiro carregado o fere. Reflexo (os tiros voltam espelhados) e,
-##     a cada 10 s, o Abraço (aviso de 0,4 s; a esquiva e o Atravessar passam).
-##   Ato II · Quatro Mundos: assume a forma nativa da dobra e usa o golpe-assinatura do chefe daquele mundo; depois
-##     do golpe, o núcleo fica exposto 2,5 s. A forma que encaixa na dobra tira o dobro e tem um jeito próprio de abrir
-##     a guarda (Lince no poleiro, ímã na placa, chute na bola de neve, Eclipse na sombra).
+##   Ato I · Reflexo (reformulação de 04/12/2026): só humano. Fica na posição espelhada do jogador e devolve os
+##     tiros (Reflexo); atirar no espelho não fere. A cada ~4,5 s avança com o Abraço (aviso de 0,6 s): se o
+##     jogador escapa (esquiva, pulo), o Eco fica tonto no chão com o núcleo exposto, e aí os tiros ferem.
+##   Ato II · Quatro Mundos: um mundo de cada vez (a Camara troca com uma cena). O Eco assume a forma nativa e usa
+##     o golpe-assinatura do chefe daquele mundo; depois do golpe, o núcleo fica exposto. Só a forma do mundo fere
+##     (o Eco não copia mais a forma do jogador). Três acertos por mundo.
 ##   Ato III · Colapso: no topo do Poço joga destroços; caído sobre a máquina, só os tiros carregados o ferem.
 ## Desenho provisório por código até as folhas EC100–EC107.
 
 const VENCE := {"lince": "espectro", "espectro": "automato", "automato": "yeti", "yeti": "lince"}
 const ENCAIXE := {"verdamia": "lince", "deserto": "automato", "nivaria": "yeti", "umbra": "espectro"}
 const ATRASO := 0.8
-const HP_ATO := {1: 10, 2: 24, 3: 6}
-const NOMES := {1: "O ECO  ·  ATO I: ESPELHO", 2: "O ECO  ·  ATO II: QUATRO MUNDOS", 3: "O ECO  ·  ATO III: COLAPSO"}
+const HP_ATO := {1: 8, 2: 12, 3: 6}
+const HP_MUNDO := 3                          # Ato II: acertos por mundo
+const ABRACO_CADA := 4.5
+const NOMES := {1: "O ECO  ·  ATO I: REFLEXO", 2: "O ECO  ·  ATO II: QUATRO MUNDOS", 3: "O ECO  ·  ATO III: COLAPSO"}
 const MAGENTA := Color("c04bff")            # rachadura do Eco na luta final (D13; hex da UM00)
 const CORPO := Color("2e1f4a")              # roxo-grafite da ficha A0 (#1E1430, #2E1F4A, #4A3270)
 const CORPO2 := Color("4a3270")
@@ -48,6 +49,8 @@ var golpes := 0
 var face := -1
 var halo: Sprite2D
 var _est_ant := ""
+var _hp_abraco := 0               # vida do jogador quando o Abraço começou (pegou ou não?)
+var _dica := {}
 var _anim_t := 0.0                # tempo no estado atual (para as animações que tocam uma vez)
 var _arremesso_t := -1.0          # Ato III: arremessando um destroço (EC105, fileira 2)
 var _tiro_t := 0.0                # Ato III: reação a um tiro carregado (EC105, fileira 5)
@@ -104,7 +107,7 @@ func comecar_ato(n: int) -> void:
 	placa = true
 	visivel = 1.0
 	hist.clear()
-	abraco_t = 10.0
+	abraco_t = 3.0
 	dead = false
 	match n:
 		1:
@@ -170,37 +173,56 @@ func _ato1(dt: float) -> void:
 	var p := _p()
 	if p == null:
 		return
-	hist.append([camara.t, p.global_position, p.form])
+	hist.append([camara.t, p.global_position])
 	while hist.size() > 2 and hist[1][0] <= camara.t - ATRASO:
 		hist.pop_front()
-	var h: Array = hist[0]
-	var hp_pos: Vector2 = h[1]
+	var hp_pos: Vector2 = hist[0][1]
 	var esp := Vector2(2.0 * Camara.CX - hp_pos.x, hp_pos.y)
-	if h[2] != "human" and estado in ["espelho", "volta"]:
-		_virar(h[2])          # a forma humana ele não copia (nunca teve corpo)
-	face = -1 if esp.x > Camara.CX else 1
+	if estado not in ["abraco", "exposto"]:
+		face = 1 if p.global_position.x > global_position.x else -1
 	match estado:
 		"espelho":
 			global_position = global_position.lerp(esp, 1.0 - exp(-dt * 12.0))
 			abraco_t -= dt
 			if abraco_t <= 0.0:
 				estado = "abraco_aviso"
-				est_t = 0.4
+				est_t = 0.6
 				AudioMgr.sfx("eco_agarra", global_position, -2.0, 0.0)
 		"abraco_aviso":
 			est_t -= dt
 			if est_t <= 0.0:
 				estado = "abraco"
 				est_t = 0.5
+				_hp_abraco = p.hp
 				vel = (_pc(p) - center()).normalized() * 1150.0
 		"abraco":
 			stun = 0.0
 			global_position += vel * dt
+			global_position.x = clampf(global_position.x, Camara.ARENA.position.x + 30.0, Camara.ARENA.end.x - 30.0)
+			global_position.y = minf(global_position.y, 0.0)
+			est_t -= dt
+			if est_t <= 0.0:
+				abraco_t = ABRACO_CADA
+				if p.hp < _hp_abraco:
+					estado = "volta"
+					est_t = 0.7
+					if not _dica.has("abraco"):
+						_dica["abraco"] = true
+						camara.main.hud.say(["IRIS: \"Escape do agarrão: Shift esquiva, ou pule por cima dele.\""])
+				else:
+					# errou o agarrão: cai tonto, com o núcleo aberto
+					_expor(2.8)
+					AudioMgr.sfx("desaba", global_position, -8.0, 0.05)
+					if not _dica.has("tonto"):
+						_dica["tonto"] = true
+						camara.main.hud.say(["IRIS: \"Agora! O núcleo está aberto. Atire!\""])
+		"exposto":
+			vel.y += 2400.0 * dt
+			global_position.y = minf(global_position.y + vel.y * dt, 0.0)
 			est_t -= dt
 			if est_t <= 0.0:
 				estado = "volta"
 				est_t = 0.7
-				abraco_t = 10.0
 		"volta":
 			global_position = global_position.lerp(esp, 1.0 - exp(-dt * 5.0))
 			est_t -= dt
@@ -298,6 +320,7 @@ func _expor(d := EXPOSTO_T) -> void:
 	estado = "exposto"
 	est_t = d
 	exposto = d
+	vel = Vector2.ZERO
 	placa = false
 	AudioMgr.sfx("rachadura", global_position, -2.0, 0.05)
 	Fx.ring(level.fx, center(), MAGENTA, 70, 0.35, 4)
@@ -488,25 +511,35 @@ func take_hit(dmg: int, from: Vector2) -> void:
 	var d := 1
 	match ato:
 		1:
-			ok = dmg >= 3 if f == "human" else VENCE.get(f, "") == forma
+			ok = exposto > 0.0
+			if dmg >= 3:
+				d = 2
+			if not ok and not _dica.has("espelho"):
+				_dica["espelho"] = true
+				camara.main.hud.say(["IRIS: \"Atirar no espelho não adianta. Espere o agarrão, escape e atire quando ele cair.\""])
 		2:
-			if mundo == "deserto" and f == "automato" and placa and exposto <= 0.0 and estado != "ciclo":
+			var certa: String = ENCAIXE.get(mundo, "")
+			if f != certa:
+				if not _dica.has("forma_" + mundo):
+					_dica["forma_" + mundo] = true
+					camara.main.hud.say(["IRIS: \"Aqui só o %s fere o Eco. Tecla %d.\"" % [camara.main.FORMA_NOME[certa].capitalize(),
+						camara.main.FORMAS.find(certa) + 1]])
+				_imune(from)
+				return
+			if mundo == "deserto" and placa and exposto <= 0.0 and estado != "ciclo":
 				# o ímã e os rebites arrancam a placa do peito: o núcleo fica exposto
 				placa = false
 				AudioMgr.sfx("placas", global_position, 0.0, 0.05)
 				Fx.burst(level.fx, center(), Camara.COR["deserto"], 16, 300, 0.5, 0.06, 300)
 				_expor()
 				return
-			if estado == "poleiro" and f == "lince":
+			if estado == "poleiro":
 				ok = true          # quem alcança o poleiro derruba o Eco-Lince
-				d = 2
 				_expor()
 			elif mundo == "umbra" and visivel > 0.6 and camara.na_luz(center()):
 				ok = true
 			else:
 				ok = exposto > 0.0
-			if ok and f == ENCAIXE.get(mundo, ""):
-				d = 2
 		3:
 			ok = estado == "caido" and f == "human" and dmg >= 3
 	if not ok:
@@ -530,6 +563,8 @@ func _dano(d: int, _bola: bool) -> void:
 	AudioMgr.sfx("acerto", global_position, -1.0, 0.1)
 	Fx.burst(level.fx, center(), MAGENTA, 12, 280, 0.35, 0.06)
 	camara.main.hitstop(0.04)
+	if ato == 2 and hp > 0:
+		camara.acerto_mundo(hp)
 	if ato == 3:
 		camara.tiro_final(max_hp - hp)
 		_tiro_t = 0.3

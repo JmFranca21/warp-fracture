@@ -34,6 +34,7 @@ var evitar: Array = []                  # pontos (objetos da fase) onde a decora
 var tex: Texture2D
 var deco: Texture2D
 var _espera := 0.0
+var _tom := Color.WHITE                 # tom do capítulo do bloco em desenho (UmArt.CAPITULOS)
 
 
 func _ready() -> void:
@@ -86,7 +87,7 @@ func _tile(src: Rect2, dest: Rect2, origin: Vector2) -> void:
 			var cel := Rect2(origin + Vector2(i * w, j * h), src.size)
 			var r := cel.intersection(dest)
 			if r.size.x > 0.0 and r.size.y > 0.0:
-				draw_texture_rect_region(tex, r, Rect2(src.position + (r.position - cel.position), r.size))
+				draw_texture_rect_region(tex, r, Rect2(src.position + (r.position - cel.position), r.size), _tom)
 			j += 1
 		i += 1
 
@@ -137,17 +138,26 @@ func _draw() -> void:
 	for r: Rect2 in blocos:
 		ex.append(_expostos(r))
 	# 1) rocha  2) paredes  3) borda de baixo  4) borda de cima  5) cantos  6) decoração
+	var tons := []
 	for r: Rect2 in blocos:
-		_tile(FACE, r, r.position)
+		tons.append(UmArt.ambiente(r.get_center().x, "terreno"))
 	for k in blocos.size():
+		_tom = tons[k]
+		_tile(FACE, blocos[k], blocos[k].position)
+	for k in blocos.size():
+		_tom = tons[k]
 		_paredes(blocos[k], ex[k])
 	for k in blocos.size():
+		_tom = tons[k]
 		_baixo(blocos[k], ex[k])
 	for k in blocos.size():
+		_tom = tons[k]
 		_cima(blocos[k], ex[k])
 	if decorar:
 		for k in blocos.size():
+			_tom = tons[k]
 			_deco(blocos[k], ex[k])
+	_tom = Color.WHITE
 
 
 func _paredes(r: Rect2, e: Dictionary) -> void:
@@ -223,4 +233,4 @@ func _deco(r: Rect2, e: Dictionary) -> void:
 				continue
 			var src := Rect2(Vector2((q % 4) * 256, floori(q / 4.0) * 256), Vector2(256, 256))
 			var dest := Rect2(Vector2(x, r.position.y) - DECO_BASE * UmArt.K, Vector2(lado, lado))
-			draw_texture_rect_region(deco, dest, src, Color(0.85, 0.85, 0.92, 0.9))
+			draw_texture_rect_region(deco, dest, src, Color(0.85, 0.85, 0.92, 0.9) * _tom)

@@ -263,3 +263,5 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 **Integração no jogo (03/12/2026):** UM10–UM14, UM30–UM32, UM50–UM61, UM63, UM70–UM72, UM90 e EC100–EC103 estão no jogo (detalhes no HANDOFF, seção 21). Umbra e a Câmara Central viraram cenas editáveis no Godot (`scenes/fases/umbra.tscn` e `camara.tscn`). Faltam UM62 (Farol), EC104 em diante e a arte da Câmara (CC50–CC55), que seguem desenhados no código.
 
 **Integração no jogo (04/12/2026):** EC104–EC107 e CC50 também estão no jogo (HANDOFF, seção 23). Seguem desenhados no código o Farol (UM62) e a Câmara fora da arena (CC51 em diante).
+
+**Reformulação (04/12/2026):** Umbra foi refeita em oito capítulos com salas seguras e falas da IRIS, e a luta final ganhou cenas e regras novas (`docs/fases/umbra_final/reformulacao.md`, HANDOFF seção 24). **Arte que deixou de ser usada:** Espelho de Fase (UM71_espelho) e as Correntes laterais saíram da fase; a arte fica no repositório. Nenhuma ficha nova foi aberta: os capítulos reaproveitam UM50–UM59 com tons diferentes.

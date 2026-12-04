@@ -45,12 +45,16 @@ func _run() -> void:
 	await _shot("umbra_calibracao")
 	game.calib.active = false
 	game.calib.visible = false
-	for spot in [["umbra_lampada", Vector2(700, 690), 1.0], ["umbra_teto", Vector2(1300, 690), -1.0],
-			["umbra_olho", Vector2(3560, 690), -1.0], ["umbra_ponte", Vector2(4560, 690), 1.0],
-			["umbra_espelho", Vector2(5700, 690), 1.0], ["umbra_rasgos", Vector2(6560, 690), 1.0],
-			["umbra_salao", Vector2(7700, 690), -1.0], ["umbra_instante", Vector2(9250, 300), 1.0],
-			["umbra_ponteiro", Vector2(11250, -130), 1.0], ["umbra_contagem", Vector2(13900, -130), 1.0],
-			["umbra_coracao", Vector2(14560, -130), 1.0], ["umbra_corredor", Vector2(15400, -130), 1.0]]:
+	# Umbra 2.0: um quadro por capítulo (e um da sala segura de cada lição)
+	for spot in [["umbra_c1_chegada", Vector2(400, 690), 1.0], ["umbra_c1_vao", Vector2(1550, 580), 1.0],
+			["umbra_c2_sala", Vector2(3000, 690), -1.0], ["umbra_c2_abismo", Vector2(3900, 690), -1.0],
+			["umbra_c3_sala", Vector2(6100, 690), 1.0], ["umbra_c3_lampadas", Vector2(7600, 630), 1.0],
+			["umbra_c4_sala", Vector2(9200, 690), 1.0], ["umbra_c4_sombras", Vector2(10900, 690), 1.0],
+			["umbra_c5_membrana", Vector2(11700, 690), 1.0], ["umbra_c5_rasgos", Vector2(13300, 690), 1.0],
+			["umbra_c6_sala", Vector2(14800, 690), 1.0], ["umbra_c6_farol", Vector2(16300, 690), 1.0],
+			["umbra_c6_olho", Vector2(17100, 690), -1.0], ["umbra_instante", Vector2(18950, 300), 1.0],
+			["umbra_ponteiro", Vector2(20950, -130), 1.0], ["umbra_contagem", Vector2(23600, -130), 1.0],
+			["umbra_coracao", Vector2(24260, -130), 1.0], ["umbra_corredor", Vector2(25100, -130), 1.0]]:
 		var p: Player = game.player
 		if p.spec.gs < 0.0:
 			p.spec.reset_gravity()
@@ -61,7 +65,7 @@ func _run() -> void:
 			for i in 10:
 				await physics_frame
 			p.spec.invert()
-		for i in (120 if spot[0] == "umbra_salao" else 70):
+		for i in 70:
 			await physics_frame
 		game.cam.position = game._cam_target()
 		game.cam.rotation = p.spec.cam_angle()

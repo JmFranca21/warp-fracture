@@ -1,10 +1,12 @@
 extends SceneTree
-## Umbra (Fase 4), Zona A e começo da Zona B, jogada por input real (ações de teclado).
+## Umbra 2.0 (Fase 4 refeita), jogada por input real (ações de teclado), capítulo por capítulo.
 ## uso: godot --headless --audio-driver Dummy --path . --script res://tools/test_umbra.gd -- level=umbra at=999
-## Cobre: física do Espectro (pulo ≈170 px, planar), Exposição sob a Lâmpada e o dano, Toque Drenante apagando a
-## Lâmpada, Inversão atravessando o vão A2 pelo teto, Membrana (bloqueia andando, passa com o Atravessar), rota do
-## Núcleo 1 pelo beiral, Sombras Imitadoras desfeitas pela luz, Olho Farol drenado pelo teto, Ponte de Sombra
-## (buraco do Farol e Eclipse), queda no vazio, Lanterna Negra, destino Umbra no Arco e a Prévia do menu.
+## Cobre: física do Espectro (pulo ≈170 px, planar), o vão que só se cruza planando, Lanterna Negra, Inversão pelo
+## teto e no ar, falas da IRIS, títulos dos capítulos e a linha de objetivo, salas seguras (a luz não fere) e a luz
+## que fere fora delas, Toque Drenante, Sombra de ensaio e Sombras que se levantam atrás e se desfazem na luz,
+## Membrana e Atravessar, Rasga-Vão, Eclipse e Ponte de Sombra, Farol, Olho Farol pelo teto, os três Núcleos,
+## as três salas do Instante (com a barra do tempo e o Relógio sem reabrir no mesmo toque), o Coração, a queda no
+## vazio, o destino Umbra no Arco e a Prévia do menu.
 
 var game
 var fails := 0
@@ -65,16 +67,62 @@ func _walk_to(x: float, limit := 6.0) -> void:
 	Input.action_release(dir)
 
 
+const I := 9700.0       # Umbra.DX: o Instante e o Coração vêm depois dos seis capítulos
+
+
+## Anda para a direita pulando (e planando) quando chega perto de cada beirada da lista.
+func _correr_pulando(ate: float, beiradas: Array, limite := 12.0) -> void:
+	Input.action_press("right")
+	var t := 0.0
+	var k := 0
+	var segura := 0
+	while t < limite and is_instance_valid(_p()) and _p().global_position.x < ate:
+		var x := _p().global_position.x
+		if k < beiradas.size() and x > float(beiradas[k]) - 40.0 and _p().is_on_floor():
+			Input.action_press("jump")
+			k += 1
+			segura = 30           # segura o pulo meio segundo (pulo inteiro e um pouco de planar)
+		elif segura > 0:
+			segura -= 1
+			if segura == 0:
+				Input.action_release("jump")
+		await physics_frame
+		t += 1.0 / 60.0
+	_release_all()
+
+
+func _usar_lanterna(x: float) -> void:
+	await _place(Vector2(x, 690))
+	await _wait(0.2)
+	if game.interact_target != null:
+		await _tap("interact")
+	await _wait(0.3)
+
+
+func _sombras_entre(x0: float, x1: float) -> int:
+	var n := 0
+	for e in get_nodes_in_group("enemies"):
+		if e is UmSombra and not e.dead and e.global_position.x > x0 and e.global_position.x < x1:
+			n += 1
+	return n
+
+
 func _run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await _wait(0.6)
 	_check(game.level != null and game.level.id == "umbra", "Umbra carrega")
 	_check(_p().form == "espectro" and _p().spec != null, "Daymon é o Espectro")
-	_check(game.level.umbra != null and game.level.umbra.luzes.size() >= 5, "luzes de Umbra montadas (%d)" % game.level.umbra.luzes.size())
+	_check(game.level.umbra != null and game.level.umbra.luzes.size() >= 10, "luzes de Umbra montadas (%d)" % game.level.umbra.luzes.size())
+	# os Registros abrem um painel e pausam o jogo: fora do caminho do teste
+	for pk in game.level.objects.get_children():
+		if pk is Pickup and String(pk.pid).begins_with("log_"):
+			pk.queue_free()
+	await _wait(0.1)
 
-	# --- física: pulo e planar
+	# ================= 1 · Chegada
 	await _place(Vector2(200, 690))
+	_check(game.events.has("um_f_chegada") and game.hud.objetivo.contains("planar"), "IRIS fala na chegada e o objetivo aparece (%s)" % game.hud.objetivo)
 	var y0 := _p().global_position.y
 	Input.action_press("jump")
 	var top := y0
@@ -89,204 +137,212 @@ func _run() -> void:
 	Input.action_release("jump")
 	_check(absf((y0 - top) - 170.0) < 20.0, "pulo do Espectro ≈170 px (%.0f)" % (y0 - top))
 	_check(vmax <= 215.0, "segurando o pulo, plana (queda máx. %.0f px/s)" % vmax)
-	await _wait(0.6)
+	await _wait(0.4)
+	# o vão de 360 px depois dos degraus: sem planar, cai; planando, passa
+	await _place(Vector2(1600, 580))
+	var hpv := _p().hp
+	Input.action_press("right")
+	await _wait(0.25)
+	await _tap("jump", 0.05)
+	await _wait(0.5)
+	_release_all()
+	await _wait(2.5)
+	_check(_p().hp == hpv - 1, "sem planar, o vão de 360 px derruba no vazio (hp %d → %d)" % [hpv, _p().hp])
+	await _place(Vector2(1600, 580))
+	Input.action_press("right")
+	await _wait(0.25)
+	Input.action_press("jump")
+	var tg := 0.0
+	while tg < 3.0 and not (_p().is_on_floor() and _p().global_position.x > 1700.0):
+		await physics_frame
+		tg += 1.0 / 60.0
+	_release_all()
+	_check(_p().global_position.x > 2050.0 and absf(_p().global_position.y - 700.0) < 4.0, "planando, cruza o vão (%s)" % _p().global_position.round())
+	await _usar_lanterna(2300.0)
+	_check(game.checkpoint_level == "umbra" and absf(game.checkpoint_pos.x - 2300.0) < 2.0, "a Lanterna Negra salva o ponto de retorno")
 
-	# --- Exposição: parado sob a Lâmpada de A1 leva dano em ~1,2 s
-	await _place(Vector2(760, 690))
-	var hp0 := _p().hp
-	await _wait(1.6)
-	_check(_p().hp == hp0 - 1, "a luz da Lâmpada tira 1 de Integridade (hp %d → %d)" % [hp0, _p().hp])
-	# --- Toque Drenante apaga a Lâmpada e dá energia
-	await _place(Vector2(780, 690))
+	# ================= 2 · Inversão
+	await _place(Vector2(2900, 690))
+	await _wait(0.2)
+	_check(game.events.has("um_cap_1") and game.hud.title.contains("2"), "título do Capítulo 2 (%s)" % game.hud.title)
+	_check(game.events.has("um_f_inversao") and game.hud.objetivo.contains("Inverta"), "IRIS ensina a Inversão (%s)" % game.hud.objetivo)
+	await _tap("special")
+	await _wait(0.9)
+	_check(_p().spec.gs < 0.0 and _p().is_on_floor() and absf(_p().global_position.y - 380.0) < 4.0,
+		"Inversão: pousa no teto (pés em y %.0f)" % _p().global_position.y)
+	await _walk_to(4250.0, 6.0)
+	await _tap("special")
+	await _wait(1.0)
+	_check(_p().spec.gs > 0.0 and _p().is_on_floor() and absf(_p().global_position.y - 700.0) < 4.0 and _p().global_position.x > 4150.0,
+		"pelo teto, cruza o abismo e desce na ilha (%s)" % _p().global_position.round())
+	await _tap("special")
+	await _wait(0.9)
+	Input.action_press("right")
+	var ti := 0.0
+	while ti < 3.0 and _p().global_position.x < 4905.0:
+		await physics_frame
+		ti += 1.0 / 60.0
+	await _wait(0.08)
+	await _tap("special")
+	ti = 0.0
+	while ti < 2.0 and not (_p().is_on_floor() and _p().spec.gs > 0.0):
+		await physics_frame
+		ti += 1.0 / 60.0
+	_release_all()
+	_check(game.collected.has("um_nucleo1"), "Núcleo 1 no fim do teto")
+	_check(_p().spec.gs > 0.0 and absf(_p().global_position.y - 700.0) < 4.0 and _p().global_position.x > 5000.0,
+		"sai do fim do teto e inverte no ar: cai do outro lado (%s)" % _p().global_position.round())
+	await _usar_lanterna(5450.0)
+
+	# ================= 3 · A luz
+	await _place(Vector2(6150, 690))
+	var hp3 := _p().hp
+	await _wait(2.5)
+	_check(_p().hp == hp3 and _p().exposure > 0.8, "sala segura: a luz enche a Exposição mas não fere (%.2f, hp %d)" % [_p().exposure, _p().hp])
+	_check(game.hud.objetivo.contains("Toque"), "objetivo da sala da luz (%s)" % game.hud.objetivo)
+	await _place(Vector2(6185, 690))
 	_p().energy = 0.0
-	var lamp: UmLampada = game.level.umbra.luzes[0]
+	var lamp: UmLampada = null
+	for l in game.level.umbra.luzes:
+		if l is UmLampada and l.global_position.distance_to(Vector2(6250, 625)) < 5.0:
+			lamp = l
 	await _tap("attack")
 	await _wait(0.2)
-	_check(lamp.off_t > 5.0, "o Toque Drenante apaga a Lâmpada (off_t %.1f)" % lamp.off_t)
+	_check(lamp != null and lamp.off_t > 5.0, "o Toque Drenante apaga a Lâmpada")
 	_check(_p().energy > 10.0, "drenar a Lâmpada dá energia (%.0f)" % _p().energy)
 	await _wait(0.8)
 	_check(_p().exposure < 0.05, "com a Lâmpada apagada, a Exposição esvazia")
+	await _place(Vector2(6950, 690))
+	hp3 = _p().hp
+	await _wait(1.6)
+	_check(_p().hp == hp3 - 1, "fora da sala segura, a luz fere (hp %d → %d)" % [hp3, _p().hp])
+	await _usar_lanterna(8650.0)
 
-	# --- Inversão: atravessa o vão A2 pelo teto e desce na I2
-	await _place(Vector2(1010, 690))
-	await _tap("special")
-	await _wait(0.9)
-	_check(_p().spec.gs < 0.0 and _p().is_on_floor() and absf(_p().global_position.y - 240.0) < 4.0,
-		"Inversão: pousa no teto do vão (pés em y %.0f)" % _p().global_position.y)
-	await _walk_to(1790.0)
-	await _wait(0.1)
-	await _tap("special")
-	await _wait(1.0)
-	_check(_p().spec.gs > 0.0 and _p().is_on_floor() and absf(_p().global_position.y - 700.0) < 4.0 and _p().global_position.x > 1780.0,
-		"Inversão de volta: desce na I2 depois do vão (%s)" % _p().global_position.round())
+	# ================= 4 · A Sombra
+	_p().hp = _p().max_hp
+	await _place(Vector2(8850, 690))
+	var hp4 := _p().hp
+	_check(game.hud.objetivo.contains("Sombra"), "objetivo da Sombra (%s)" % game.hud.objetivo)
+	await _walk_to(9780.0, 6.0)
+	await _wait(1.5)
+	_check(_sombras_entre(8800.0, 9900.0) == 0 and _p().hp == hp4, "a Sombra de ensaio veio atrás, não feriu e se desfez na luz (hp %d)" % _p().hp)
+	await _place(Vector2(9990, 690))
+	hp4 = _p().hp
+	await _correr_pulando(11420.0, [10700.0])
+	await _wait(2.0)
+	_check(_sombras_entre(9900.0, 11500.0) == 0, "as duas Sombras se levantaram atrás e se desfizeram na Lâmpada (%d restam)" % _sombras_entre(9900.0, 11500.0))
+	_check(_p().hp == hp4, "sem parar, as Sombras não alcançam e a luz alta não chega a ferir (hp %d → %d)" % [hp4, _p().hp])
+	await _usar_lanterna(11420.0)
 
-	# --- Membrana: bloqueia andando e passa com o Atravessar
-	await _place(Vector2(1880, 690))
-	await _walk_to(2100.0, 1.2)
-	_check(_p().global_position.x < 1960.0, "a Membrana bloqueia andando (x %.0f)" % _p().global_position.x)
+	# ================= 5 · Atravessar
+	await _place(Vector2(11650, 690))
+	await _walk_to(12000.0, 1.2)
+	_check(_p().global_position.x < 11800.0, "a Membrana bloqueia andando (x %.0f)" % _p().global_position.x)
 	await _tap("dash")
 	await _wait(0.5)
-	_check(_p().global_position.x > 1990.0, "o Atravessar passa pela Membrana (x %.0f)" % _p().global_position.x)
-
-	# --- Núcleo 1: por baixo do beiral, pelo teto de cima e de volta ao beiral; Atravessar até o Núcleo
-	await _place(Vector2(2420, 690))
-	await _tap("special")
-	await _wait(0.8)
-	_check(absf(_p().global_position.y - 436.0) < 4.0, "Núcleo: invertido, pousa embaixo do beiral (y %.0f)" % _p().global_position.y)
-	await _walk_to(2540.0)
-	await _wait(0.9)
-	_check(absf(_p().global_position.y - 110.0) < 4.0, "passando do beiral, cai para cima até o teto (y %.0f)" % _p().global_position.y)
-	await _walk_to(2330.0)
-	await _tap("special")
-	await _wait(0.9)
-	_check(_p().spec.gs > 0.0 and absf(_p().global_position.y - 400.0) < 4.0, "desce em cima do beiral (y %.0f)" % _p().global_position.y)
-	_p().facing = -1
-	Input.action_press("left")
-	await _wait(0.05)
-	Input.action_release("left")
-	await _tap("dash")
-	await _wait(0.6)
-	_check(game.collected.has("um_nucleo1"), "Núcleo 1 recolhido do outro lado da Membrana")
-
-	# --- Sombras Imitadoras: seguem o jogador e se desfazem na luz da Lâmpada de A4
-	var sombras := func() -> int:
-		var n := 0
-		for e in get_nodes_in_group("enemies"):
-			if e is UmSombra and e.global_position.x < 4000.0:
-				n += 1
-		return n
-	_check(sombras.call() == 2, "duas Sombras Imitadoras na Margem")
-	await _place(Vector2(2300, 690))
-	_p().inv = 60.0
-	await _walk_to(3230.0, 8.0)     # para antes do Registro (ler abre o painel e pausa o jogo)
-	await _wait(2.2)
-	_check(sombras.call() == 0, "as Sombras vieram atrás e se desfizeram na luz (%d restam)" % sombras.call())
-
-	# --- Lanterna Negra
-	await _place(Vector2(3390, 690))
-	await _wait(0.2)
-	if game.interact_target != null:
-		await _tap("interact")
-	await _wait(0.3)
-	_check(game.checkpoint_level == "umbra" and absf(game.checkpoint_pos.x - 3390.0) < 2.0, "a Lanterna Negra salva o ponto de retorno")
-
-	# --- Olho Farol: drenado pelo teto (fora do cone)
-	var olho: UmOlho = null
-	for e in get_nodes_in_group("enemies"):
-		if e is UmOlho and e.home.x < 4000.0:
-			olho = e
-	await _place(Vector2(3530, 690))
-	_p().inv = 60.0
-	await _tap("special")
-	await _wait(0.8)
-	await _walk_to(3600.0)
-	await _wait(0.2)
-	await _tap("attack")
-	await _wait(0.4)
-	await _tap("attack")
-	await _wait(0.4)
-	_check(not is_instance_valid(olho) or olho.dead, "Olho Farol drenado pelo teto em 2 toques")
-
-	# --- Ponte de Sombra: o feixe abre buracos; o Eclipse fecha
-	var ponte: UmPonte = null
-	for c in game.level.get_children():
-		if c is UmPonte:
-			ponte = c
-	var abriu := false
-	for i in 480:
-		await physics_frame
-		if ponte.solid.has(false):
-			abriu = true
-			break
-	_check(abriu, "o feixe do Farol abre um buraco na Ponte de Sombra")
-	await _place(Vector2(4830, 690))
-	_p().energy = 99.0
-	await _tap("hook")
-	await _wait(0.2)
-	var fechada := true
-	for i in 120:
-		await physics_frame
-		for k in ponte.shapes.size():
-			if ponte.cell_top(k).distance_to(game.level.umbra.eclipse_c) < 330.0 and not ponte.solid[k]:
-				fechada = false
-	_check(fechada and _p().energy < 70.0, "Eclipse: a Ponte fica inteira em volta dele por 4 s")
-
-	# --- Espelho de Fase: a Porta não abre sozinha; a gravação segura a Placa e o Espectro passa
-	for e in get_nodes_in_group("enemies"):
-		if e is UmSombra:
-			e.queue_free()         # a Sombra do corredor não entra nesta parte do teste
-	_p().hp = _p().max_hp
-	await _place(Vector2(6150, 690))
-	await _walk_to(6400.0, 1.2)
-	_check(_p().global_position.x < 6290.0, "a Porta fechada bloqueia (x %.0f)" % _p().global_position.x)
-	await _place(Vector2(5560, 690))
-	await _wait(0.2)
-	_check(game.interact_target is UmEspelho, "o Espelho de Fase oferece gravar")
-	await _tap("interact")
-	_p().inv = 60.0
-	await _walk_to(5822.0, 3.0)
-	await _wait(5.0)
-	var eco_ok := false
-	for e in get_nodes_in_group("um_corpo"):
-		eco_ok = true
-	_check(eco_ok, "depois de 5 s, a Sombra Gravada repete o percurso")
-	await _walk_to(6420.0, 6.0)
-	_check(_p().global_position.x > 6345.0, "com a gravação na Placa, a Porta abre e o Espectro passa (x %.0f)" % _p().global_position.x)
-
-	# --- Rasga-Vão: desvia do bote e drena o corpo preso (3 toques)
+	_check(_p().global_position.x > 11824.0, "o Atravessar passa pela Membrana (x %.0f)" % _p().global_position.x)
 	var rasga: UmRasga = null
 	for e in get_nodes_in_group("enemies"):
-		if e is UmRasga and e.dir == Vector2.UP and e.global_position.x < 7000.0:
+		if e is UmRasga and e.dir == Vector2.UP and e.global_position.x < 13000.0:
 			rasga = e
-	await _place(Vector2(6560, 690))
-	_p().inv = 0.0
-	var hp2 := _p().hp
-	_p().global_position = Vector2(6700, 690)
+	await _place(Vector2(12510, 690))
+	var hp5a := _p().hp
+	_p().global_position = Vector2(12650, 690)
 	await _wait(0.1)
-	await _walk_to(6645.0, 1.0)
+	await _walk_to(12595.0, 1.0)
 	await _wait(0.7)
-	_check(rasga.estado == "presa" and _p().hp == hp2, "o Rasgo avisa, o bote erra quem saiu da linha (estado %s)" % rasga.estado)
+	_check(rasga != null and rasga.estado == "presa" and _p().hp == hp5a, "o Rasgo avisa, o bote erra quem saiu da linha")
 	_p().facing = 1
 	for k in 3:
 		await _tap("attack")
 		await _wait(0.32)
 	_check(not is_instance_valid(rasga) or rasga.dead, "Rasga-Vão drenado enquanto preso")
-
-	# --- Salão Torto: Correntes laterais, câmera girando, Núcleo 2 e a saída no alto
-	await _place(Vector2(7700, 690))
+	await _place(Vector2(13080, 690))
+	await _tap("dash")
+	await _wait(0.5)
+	_check(_p().global_position.x > 13174.0, "a segunda Membrana também cede ao Atravessar")
+	await _place(Vector2(13660, 690))
 	_p().inv = 60.0
 	await _tap("special")
-	await _wait(1.6)
-	_check(_p().spec.z == Vector2.LEFT and _p().is_on_floor() and absf(_p().global_position.x - 7300.0) < 4.0,
-		"Corrente: invertendo, sobe até a zona e cai na parede esquerda (%s)" % _p().global_position.round())
-	_check(absf(wrapf(game.cam.rotation - PI / 2.0, -PI, PI)) < 0.2, "a câmera gira 90° com a Corrente (%.2f)" % game.cam.rotation)
-	Input.action_press("left")
-	var tt := 0.0
-	while tt < 3.0 and _p().global_position.y > 160.0:
-		await physics_frame
-		tt += 1.0 / 60.0
-	Input.action_release("left")
-	await _tap("special")
-	await _wait(1.6)
-	_check(game.collected.has("um_nucleo2") and absf(_p().global_position.x - 8200.0) < 4.0, "invertendo na Corrente, cruza o salão e pega o Núcleo 2 (%s)" % _p().global_position.round())
-	Input.action_press("left")
-	tt = 0.0
-	while tt < 4.0 and _p().spec.z != Vector2.DOWN:
-		await physics_frame
-		tt += 1.0 / 60.0
-	Input.action_release("left")
-	await _wait(1.0)
-	_check(_p().spec.z == Vector2.DOWN and _p().is_on_floor() and absf(_p().global_position.y + 80.0) < 4.0 and _p().global_position.x > 8200.0,
-		"sobe pela parede, passa a Corrente de cima (tela meia volta, mesma direção) e sai no alto (%s)" % _p().global_position.round())
+	await _wait(0.9)
+	await _walk_to(13700.0, 1.0)
+	await _wait(0.2)
+	_check(game.collected.has("um_nucleo2"), "Núcleo 2 embaixo da rocha, invertido")
+	await _usar_lanterna(13850.0)
 
-	# --- O Instante, C1: o Relógio monta a escada de destroços
+	# ================= 6 · Os Faróis
+	await _place(Vector2(14290, 690))
+	_p().energy = 0.0
+	_check(game.hud.objetivo.contains("Eclipse"), "objetivo do Eclipse (%s)" % game.hud.objetivo)
+	await _tap("attack")
+	await _wait(0.3)
+	_check(_p().energy > 10.0, "a Lâmpada da sala dá energia para o Eclipse")
+	var pontes := []
+	for c in game.level.get_children():
+		if c is UmPonte:
+			pontes.append(c)
+	pontes.sort_custom(func(a, b): return a.rect.position.x < b.rect.position.x)
+	_check(pontes.size() == 3, "três Pontes de Sombra")
+	var abriu := false
+	for i in 360:
+		await physics_frame
+		if pontes[0].solid.has(false):
+			abriu = true
+			break
+	_check(abriu, "o Farol da sala abre buracos na primeira Ponte")
+	await _place(Vector2(14960, 690))
+	_p().energy = 99.0
+	await _tap("hook")
+	await _walk_to(15560.0, 3.0)
+	await _wait(0.2)
+	_check(_p().global_position.x > 15500.0 and absf(_p().global_position.y - 700.0) < 4.0 and _p().energy < 70.0,
+		"com o Eclipse, a Ponte fica inteira e o Espectro cruza (%s)" % _p().global_position.round())
+	# Ponte sob o Farol que gira: espera a ponte inteira, sai andando e lança o Eclipse no meio
+	await _place(Vector2(15860, 690))
+	_p().energy = 99.0
+	var tf := 0.0
+	while tf < 9.0 and pontes[1].solid.has(false):
+		await physics_frame
+		tf += 1.0 / 60.0
+	Input.action_press("right")
+	tf = 0.0
+	while tf < 5.0 and _p().global_position.x < 16860.0:
+		if _p().global_position.x > 16250.0 and game.level.umbra.eclipse_t <= 0.0 and _p().energy > 50.0:
+			Input.action_press("hook")
+		elif Input.is_action_pressed("hook"):
+			Input.action_release("hook")
+		await physics_frame
+		tf += 1.0 / 60.0
+	_release_all()
+	_check(_p().global_position.x > 16800.0 and absf(_p().global_position.y - 700.0) < 4.0, "cruza a Ponte sob o Farol que gira (%s)" % _p().global_position.round())
+	var olho: UmOlho = null
+	for e in get_nodes_in_group("enemies"):
+		if e is UmOlho:
+			olho = e
+	await _place(Vector2(16960, 690))
+	_p().inv = 60.0
+	await _tap("special")
+	await _wait(0.8)
+	await _walk_to(17060.0)
+	await _wait(0.2)
+	for k in 3:
+		if olho != null and is_instance_valid(olho) and not olho.dead:
+			await _tap("attack")
+			await _wait(0.4)
+	_check(olho == null or not is_instance_valid(olho) or olho.dead, "Olho Farol drenado pelo teto")
+	await _walk_to(17260.0, 1.5)
+	await _wait(0.2)
+	_check(game.collected.has("um_nucleo3"), "Núcleo 3 no teto do Olho Farol")
+	await _usar_lanterna(18200.0)
+
+	# ================= 7 · O Instante, sala 1: o Relógio monta a escada de destroços
 	var salas := {}
 	for c in game.level.get_children():
 		if c is UmInstante:
 			salas[c.rid] = c
-	_check(salas.size() == 4, "quatro salas do Instante")
+	_check(salas.size() == 3, "três salas do Instante (Relógio, Ponteiro e Contagem)")
 	_p().hp = _p().max_hp
-	await _place(Vector2(9150, 290))
+	await _place(Vector2(9150 + I, 290))
 	await _wait(0.2)
 	_check(game.interact_target is UmRelogio, "o Relógio do Instante oferece o tempo")
 	await _tap("interact")
@@ -296,13 +352,15 @@ func _run() -> void:
 		await physics_frame
 		tt2 += 1.0 / 60.0
 	Input.action_release("left")
-	await _tap("jump")
+	_check(game.hud.medidor_vida > 0.0 and absf(float(game.hud.medidor[1]) - salas["c1"].t) < 0.02, "a barra do tempo da sala aparece no alto")
+	await _tap("interact")
 	await _wait(0.3)
-	_check(absf(salas["c1"].t - 0.4) < 0.03 and not _p().controls_locked, "A / D voltam o tempo da sala (t %.2f) e o pulo sai do Relógio" % salas["c1"].t)
-	# sobe a escada pulando de degrau em degrau (solta a direção sobre o centro de cada um)
-	await _place(Vector2(9300, 290))
+	var rel: UmRelogio = game.interact_target if game.interact_target is UmRelogio else null
+	_check(rel != null and not rel.ativo and not _p().controls_locked, "E solta o Relógio e não reabre no mesmo toque")
+	_check(absf(salas["c1"].t - 0.4) < 0.03, "A / D voltam o tempo da sala (t %.2f)" % salas["c1"].t)
+	await _place(Vector2(9300 + I, 290))
 	_p().inv = 60.0
-	for alvo in [9435.0, 9565.0, 9695.0, 9850.0]:
+	for alvo in [9435.0 + I, 9565.0 + I, 9695.0 + I, 9850.0 + I]:
 		Input.action_press("right")
 		Input.action_press("jump")
 		var tt3 := 0.0
@@ -319,29 +377,24 @@ func _run() -> void:
 			tt3 += 1.0 / 60.0
 		await _wait(0.1)
 	_release_all()
-	_check(_p().global_position.x > 9770.0 and absf(_p().global_position.y + 120.0) < 4.0, "sobe a escada de destroços até o beiral (%s)" % _p().global_position.round())
+	_check(_p().global_position.x > 9770.0 + I and absf(_p().global_position.y + 120.0) < 4.0, "sobe a escada de destroços até o beiral (%s)" % _p().global_position.round())
 
-	# --- C2: o Ponteiro; a bancada leva o Espectro pelo vão voltando o tempo
-	await _place(Vector2(9900, -130))
+	# --- sala 2: o Ponteiro; a bancada leva o Espectro pelo vão voltando o tempo
+	await _place(Vector2(9900 + I, -130))
 	await _wait(0.2)
 	if game.interact_target is UmPonteiro:
 		await _tap("interact")
 	await _wait(0.3)
 	_check(game.events.has("um_ponteiro"), "pega o Ponteiro do Relógio")
-	await _place(Vector2(10040, -130))
+	await _place(Vector2(10040 + I, -130))
 	Input.action_press("interact")
 	await _wait(2.0)
-	await _walk_to(10760.0, 1.5)      # ainda segurando E: soltar antes faz a bancada voltar e abrir o vão
+	await _walk_to(10760.0 + I, 1.5)
 	Input.action_release("interact")
 	await _wait(0.3)
-	_check(_p().global_position.x > 10700.0 and absf(_p().global_position.y + 120.0) < 4.0, "segurando E, a bancada volta no tempo e atravessa o vão (%s)" % _p().global_position.round())
-
-	# --- C3: a laje sobe voltando o tempo até o Registro (as memórias aparecem)
-	for pk in game.level.objects.get_children():
-		if pk is Pickup and pk.pid == "log_15":
-			pk.queue_free()            # ler o Registro abre o painel e pausa o jogo
+	_check(_p().global_position.x > 10700.0 + I and absf(_p().global_position.y + 120.0) < 4.0, "segurando E, a bancada volta no tempo e atravessa o vão (%s)" % _p().global_position.round())
 	await _wait(2.5)
-	await _place(Vector2(11300, -180))
+	await _place(Vector2(11300 + I, -180))
 	await _wait(0.2)
 	Input.action_press("interact")
 	await _wait(1.6)
@@ -349,42 +402,12 @@ func _run() -> void:
 	_check(y_alto < -380.0 and salas["c2"].t < 0.45, "a laje leva o Espectro até a altura do Registro (y %.0f)" % y_alto)
 	Input.action_release("interact")
 
-	# --- C4: a lâmpada do passado desfaz as Sombras; o monitor sobe até o Núcleo 3
-	var sombras_c4 := func() -> int:
-		var n := 0
-		for e in get_nodes_in_group("enemies"):
-			if e is UmSombra and e.global_position.x > 11500.0:
-				n += 1
-		return n
+	# --- sala segura e a Contagem: a laje vem, o Espectro sobe nela e volta o tempo até a máquina
 	_p().hp = _p().max_hp
-	await _place(Vector2(11640, -130))
-	_p().inv = 60.0
-	Input.action_press("interact")
-	Input.action_press("right")
-	await _wait(0.3)
-	Input.action_release("right")
-	tt2 = 0.0
-	while tt2 < 3.0:
-		Input.action_press("right")
-		await _wait(0.1)
-		Input.action_release("right")
-		await _wait(0.12)
-		tt2 += 0.22
-	await _walk_to(12150.0, 2.0)
-	await _wait(1.2)
-	_check(sombras_c4.call() == 0, "voltando o tempo, a lâmpada do passado acende e desfaz as Sombras (%d)" % sombras_c4.call())
-	_check(salas["c4"].t < 0.05, "o monitor desceu (t %.2f)" % salas["c4"].t)
-	await _place(Vector2(12236, -240))
-	Input.action_release("interact")
-	await _wait(2.4)
-	_check(game.collected.has("um_nucleo3"), "soltando o E, o monitor sobe e o Espectro pega o Núcleo 3")
-
-	# --- C5: a Contagem; a laje vem, o Espectro sobe nela e volta o tempo até a máquina
-	for pk in game.level.objects.get_children():
-		if pk is Pickup and pk.pid == "log_16":
-			pk.queue_free()
-	_p().hp = _p().max_hp
-	await _place(Vector2(12385, -130))
+	await _place(Vector2(12000 + I, -130))
+	await _wait(0.2)
+	_check(game.events.has("um_f_contagem") and game.hud.objetivo.contains("Contagem"), "IRIS explica a Contagem na sala segura")
+	await _place(Vector2(12385 + I, -130))
 	_p().inv = 0.0
 	var laje: UmDestroco = salas["c5"].destrocos[0]
 	tt2 = 0.0
@@ -405,21 +428,22 @@ func _run() -> void:
 	Input.action_press("interact")
 	await _wait(1.2)
 	Input.action_release("interact")
-	await _walk_to(13700.0, 1.5)
+	await _walk_to(13700.0 + I, 1.5)
 	await _wait(0.4)
-	_check(subiu and _p().global_position.x > 13620.0 and _p().hp == hp5,
+	_check(subiu and _p().global_position.x > 13620.0 + I and _p().hp == hp5,
 		"pula na laje e volta o tempo: chega à máquina sem levar o clarão (%s, hp %d)" % [_p().global_position.round(), _p().hp])
 
-	# --- Coração: a sombra se solta, o Eco foge com o fragmento; três alcances e o fragmento é do Daymon
+	# ================= 8 · O Coração
 	var eco: UmEcoFuga = game.level.umbra.eco
 	_p().hp = _p().max_hp
-	await _place(Vector2(14650, -130))
+	await _place(Vector2(14650 + I, -130))
 	_p().inv = 99.0
-	await _walk_to(14760.0, 1.0)
+	await _walk_to(14760.0 + I, 1.0)
 	await _wait(0.3)
 	_check(eco.estado == "cena" and _p().controls_locked, "tocando o fragmento, a sombra se solta e vira o Eco")
 	await _wait(2.8)
 	_check(eco.estado == "foge" and game.level.umbra.frag_roubado and not _p().controls_locked, "o Eco foge com o fragmento")
+	_check(game.hud.objetivo.contains("Eco"), "objetivo da perseguição (%s)" % game.hud.objetivo)
 	var tc := 0.0
 	var membranas_ok := 0
 	Input.action_press("right")
@@ -453,13 +477,13 @@ func _run() -> void:
 	await _wait(3.5)
 	_check(game.level.return_rift != null, "a fenda de volta ao Hélix se abre")
 
-	# --- vazio: cair do fim da I1 volta ao ponto seguro com 1 de dano
-	await _place(Vector2(980, 690))
+	# --- vazio: cair do fim da chegada volta ao ponto seguro com 1 de dano
+	await _place(Vector2(760, 690))
 	await _wait(0.3)
 	var hp1 := _p().hp
-	await _walk_to(1100.0, 1.0)
+	await _walk_to(900.0, 1.0)
 	await _wait(2.2)
-	_check(_p().hp == hp1 - 1 and _p().global_position.y < 705.0 and _p().global_position.x < 1045.0,
+	_check(_p().hp == hp1 - 1 and _p().global_position.y < 705.0 and _p().global_position.x < 805.0,
 		"cair no vazio: 1 de dano e volta ao chão (%s)" % _p().global_position.round())
 
 	# --- Arco de Dobra: com Nivária instalada, o destino seguinte é Umbra

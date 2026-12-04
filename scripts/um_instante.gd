@@ -67,7 +67,24 @@ func _physics_process(dt: float) -> void:
 				_contou = -1
 	for d in destrocos:
 		d.set_t(t)
+	_mostrar_tempo()
 	queue_redraw()
+
+
+## A barra do tempo no alto da tela enquanto o Espectro está na sala (0 = antes da explosão; 1 = depois).
+func _mostrar_tempo() -> void:
+	if not player_dentro():
+		return
+	match modo:
+		"relogio":
+			umbra.main.hud.set_medidor("TEMPO DA SALA  ·  a marca é a escada", t, 0.4)
+		"ponteiro":
+			if umbra.main.events.has("um_ponteiro"):
+				umbra.main.hud.set_medidor("TEMPO DA SALA  ·  segure E para voltar", t)
+		"contagem":
+			var perto := t >= 0.7
+			umbra.main.hud.set_medidor("POTÊNCIA %d%%  ·  o clarão vem na marca" % int(90.0 + t * 10.0), t, CLARAO,
+				Color(1.0, 0.35, 0.3) if perto else Color(1.0, 0.8, 0.5))
 
 
 # ---------------------------------------------------------------- luz do clarão

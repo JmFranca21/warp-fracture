@@ -23,6 +23,44 @@ const SOMBRA := [Color("0c0814"), Color("1a1226"), Color("2e2140")]
 # Arte do lote UM e do EC (tools/import_umbra.py): webp em meia resolução. As folhas foram desenhadas com
 # D = 400 px e projetam a K = 0,2275 (Daymon com 91 px); com a textura em 0,5, o nó usa NODE = 0,455.
 # Os fundos e o terreno (UM50–UM59) foram pintados a 2×: em 0,5 já estão na escala do jogo.
+## Umbra 2.0: os capítulos da fase (até que x vai cada um) e o tom de cada ambiente, para que um não se pareça
+## com o outro: terreno (modula a rocha), fundo (modula o vazio e as ilhas), névoa (véu sobre o fundo), "vira"
+## (ilhas do fundo de cabeça para baixo, no capítulo da Inversão) e "jardim" (a pintura UM52 no fundo).
+const CAPITULOS := [
+	{"fim": 2550.0, "nome": "Chegada", "terreno": Color(1, 1, 1), "fundo": Color(1, 1, 1), "nevoa": Color(0.3, 0.3, 0.6, 0.0), "vira": 0.0, "jardim": 0.0},
+	{"fim": 5700.0, "nome": "Inversão", "terreno": Color(0.84, 0.86, 1.12), "fundo": Color(0.72, 0.8, 1.2), "nevoa": Color(0.25, 0.35, 0.9, 0.16), "vira": 1.0, "jardim": 0.0},
+	{"fim": 8800.0, "nome": "A luz", "terreno": Color(1.14, 1.0, 0.84), "fundo": Color(1.25, 1.0, 0.72), "nevoa": Color(1.0, 0.72, 0.35, 0.16), "vira": 0.0, "jardim": 0.0},
+	{"fim": 11450.0, "nome": "A Sombra", "terreno": Color(0.6, 0.62, 0.72), "fundo": Color(0.38, 0.4, 0.52), "nevoa": Color(0.0, 0.0, 0.02, 0.42), "vira": 0.0, "jardim": 0.0},
+	{"fim": 14050.0, "nome": "Atravessar", "terreno": Color(1.04, 0.82, 1.1), "fundo": Color(1.1, 0.66, 1.15), "nevoa": Color(0.75, 0.2, 0.75, 0.16), "vira": 0.0, "jardim": 0.0},
+	{"fim": 18600.0, "nome": "Os Faróis", "terreno": Color(0.92, 1.0, 1.0), "fundo": Color(0.85, 1.0, 1.0), "nevoa": Color(0.2, 0.5, 0.5, 0.06), "vira": 0.0, "jardim": 1.0},
+	{"fim": 24000.0, "nome": "O Instante", "terreno": Color(1.1, 0.94, 0.86), "fundo": Color(1.1, 0.82, 0.66), "nevoa": Color(0.9, 0.45, 0.15, 0.1), "vira": 0.0, "jardim": 0.0},
+	{"fim": 1.0e9, "nome": "O Coração", "terreno": Color(1.06, 0.84, 0.9), "fundo": Color(1.0, 0.62, 0.7), "nevoa": Color(0.6, 0.05, 0.15, 0.14), "vira": 0.0, "jardim": 0.0},
+]
+const CAP_MISTURA := 350.0      # px de cada lado da divisa em que um ambiente se mistura com o seguinte
+
+
+static func capitulo(x: float) -> int:
+	for i in CAPITULOS.size():
+		if x < float(CAPITULOS[i]["fim"]):
+			return i
+	return CAPITULOS.size() - 1
+
+
+## Valor de uma chave do ambiente no x dado, misturado perto das divisas (Color ou float).
+static func ambiente(x: float, chave: String) -> Variant:
+	var i := capitulo(x)
+	var a: Variant = CAPITULOS[i][chave]
+	var fim := float(CAPITULOS[i]["fim"])
+	var ini := float(CAPITULOS[i - 1]["fim"]) if i > 0 else -1.0e9
+	if i + 1 < CAPITULOS.size() and x > fim - CAP_MISTURA:
+		var k := smoothstep(fim - CAP_MISTURA, fim + CAP_MISTURA, x)
+		return lerp(a, CAPITULOS[i + 1][chave], k)
+	if i > 0 and x < ini + CAP_MISTURA:
+		var k2 := smoothstep(ini - CAP_MISTURA, ini + CAP_MISTURA, x)
+		return lerp(CAPITULOS[i - 1][chave], a, k2)
+	return a
+
+
 const K := 0.2275
 const IMPORT := 0.5
 const NODE := K / IMPORT

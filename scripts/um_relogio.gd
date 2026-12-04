@@ -10,6 +10,7 @@ var umbra: Umbra
 var sala: UmInstante
 var ativo := false
 var entrou := 0.0
+var _saiu_quadro := -100      # o mesmo toque de E que sai não pode entrar de novo (o bug do Relógio)
 @export var sala_id := ""
 var spr: AnimatedSprite2D
 static var _sf: SpriteFrames
@@ -41,18 +42,19 @@ func _process(dt: float) -> void:
 
 
 func interact() -> void:
-	if ativo:
+	if ativo or Engine.get_physics_frames() - _saiu_quadro < 6:
 		return
 	ativo = true
 	entrou = 0.0
 	main.player.controls_locked = true
 	main.player.velocity = Vector2.ZERO
-	main.hud.set_prompt("A / D  voltar e avançar o tempo      E ou pulo  sair")
+	main.hud.set_prompt("A / D  voltar e avançar o tempo      E ou pulo  soltar")
 	AudioMgr.sfx("espelho_grava", global_position, -6.0, 0.0)
 
 
 func _sair() -> void:
 	ativo = false
+	_saiu_quadro = Engine.get_physics_frames()
 	main.player.controls_locked = false
 	refresh_prompt()
 

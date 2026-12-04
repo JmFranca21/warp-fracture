@@ -9,6 +9,7 @@ const ACORDA := 460.0
 
 var umbra: Umbra
 @export var atraso := 1.0             # quanto tempo atrás do jogador (1 s no roteiro; a segunda Sombra de uma sala vem mais atrás)
+@export var ensaio := false           # Sombra de ensaio (sala segura de Umbra 2.0): não machuca, só ensina
 var ativa := false
 var surgir := 0.0             # 0→1 ao acordar (sai do chão)
 var buf: Array = []           # [tempo, posição, gs, facing]
@@ -60,13 +61,15 @@ func _physics_process(dt: float) -> void:
 	_imune_t -= dt
 	var p := player()
 	if not ativa:
-		if p != null and absf(p.global_position.x - global_position.x) < ACORDA and absf(p.global_position.y - global_position.y) < 300.0:
+		# Umbra 2.0: ela se levanta do chão depois que o Espectro passa (nunca na frente dele)
+		var dx := p.global_position.x - global_position.x if p != null else -1.0
+		if p != null and dx > 60.0 and dx < ACORDA and absf(p.global_position.y - global_position.y) < 300.0:
 			ativa = true
 			AudioMgr.sfx("sombra_surge", global_position, -4.0, 0.1)
 			umbra.on_sombra_vista()
 		return
 	surgir = minf(1.0, surgir + dt * 2.0)
-	hurt_area.monitorable = surgir >= 1.0 and luz_t < DESFAZ * 0.5
+	hurt_area.monitorable = surgir >= 1.0 and luz_t < DESFAZ * 0.5 and not ensaio
 	if p != null:
 		buf.append([t, p.global_position, p.spec.gs if p.spec != null else 1.0, p.facing])
 	# alcança o ponto onde o jogador estava há 1 s
@@ -135,6 +138,8 @@ func _process(dt: float) -> void:
 	spr.scale = Vector2(face * UmArt.NODE, (-gs if vira else gs) * UmArt.NODE)
 	spr.offset = -Vector2(256, 256 if vira else 480) * UmArt.IMPORT
 	spr.position = Vector2(0, -28.0 * gs) if vira else Vector2.ZERO
+	if ensaio:
+		a *= 0.55              # eco fraco: translúcido
 	spr.modulate = Color(1, 1, 1, a) if flash <= 0.0 else Color(2, 2, 2, a)
 	queue_redraw()
 

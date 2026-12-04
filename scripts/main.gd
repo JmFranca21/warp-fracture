@@ -54,6 +54,7 @@ var transitioning := false
 var calib_portal: Node = null
 var _hitstop := false
 var seletor_cd := 0.0     # recarga do Seletor de Dobra
+var cena: Cena = null      # cutscene em andamento (Cena): a câmera segue ela, não o jogador
 var seletor_t := 0.0      # tempo desde a última troca (flash e roda do HUD)
 
 # Automação de testes (argumentos depois de "--")
@@ -501,6 +502,11 @@ func start_preview(lid := "umbra") -> void:
 
 
 func _clear_world() -> void:
+	if cena != null and is_instance_valid(cena):
+		cena.queue_free()          # uma cena não atravessa a troca de fase
+		cena = null
+		Engine.time_scale = 1.0
+		hud.visible = true
 	for c in world.get_children():
 		world.remove_child(c)
 		c.queue_free()
@@ -513,8 +519,8 @@ func _clear_world() -> void:
 func load_level(id: String, pos: Vector2, show_title: bool) -> void:
 	_clear_world()
 	var d: Dictionary = LevelData.get_level(id)
-	var cena := LevelData.scene_path(id)
-	level = load(cena).instantiate() if cena != "" else Level.new()   # Laboratório e Verdâmia: cenas prontas
+	var arq := LevelData.scene_path(id)
+	level = load(arq).instantiate() if arq != "" else Level.new()   # Laboratório e Verdâmia: cenas prontas
 	level.main = self
 	level.id = id
 	level.data = d
@@ -548,6 +554,8 @@ func load_level(id: String, pos: Vector2, show_title: bool) -> void:
 
 
 func _cam_target() -> Vector2:
+	if cena != null and is_instance_valid(cena) and cena.cam_pos != Vector2.INF:
+		return cena.cam_pos
 	if player == null:
 		return Vector2.ZERO
 	var look := 0.0

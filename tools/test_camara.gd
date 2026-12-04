@@ -1,10 +1,11 @@
 extends SceneTree
 ## Câmara Central (fase final), jogada por input real (ações de teclado) com alguns atalhos de estado.
 ## uso: godot --headless --audio-driver Dummy --path . --script res://tools/test_camara.gd -- level=camara arpao at=999
-## Cobre: chegada pelo corredor, instalação dos quatro soquetes (camadas do tema), o Eco saindo do anel, o Seletor de
-## Dobra (teclas, recarga, Integridade e energia mantidas, troca no ar, Espectro invertido), Ato I (espelho com atraso,
-## cópia da forma, ciclo de quem vence quem, tiro carregado na forma humana, Reflexo, Abraço), Ato II (dobras na
-## ordem, esteira e gelo, núcleo exposto, forma que encaixa tira o dobro, Dobras Duplas), Ato III (o Poço subido com
+## Cobre (Câmara 2.0): chegada pelo corredor, instalação dos quatro soquetes (camadas do tema), a cena do despertar
+## (e pular cena segurando E), Ato I "Reflexo" (Seletor travado no humano, espelho, Reflexo devolvendo o tiro, o
+## agarrão que erra e deixa o núcleo exposto), a cena dos mundos, o Seletor de Dobra (teclas, recarga, Integridade e
+## energia mantidas, troca no ar, Espectro invertido), Ato II (um mundo por vez com cartão de título, só a forma do
+## mundo fere, o Eco não copia, três acertos trocam o mundo; esteira, placa, gelo, bola, escuro e Eclipse), Ato III (o Poço subido com
 ## a forma de cada trecho: Lince na chaminé, Autômato nos trilhos, ganchos de Nivária, Espectro caindo para cima;
 ## o vazio subindo), o golpe final humano, a alavanca, a Inversão até os créditos e o save "jogo_completo".
 
@@ -75,6 +76,20 @@ func _walk_to(x: float, limit := 6.0) -> void:
 	Input.action_release(dir)
 
 
+## Segura E para pular a cena em curso (se houver) e espera ela acabar.
+func _pular_cena() -> void:
+	if game.cena == null:
+		return
+	var esta = game.cena
+	Input.action_press("interact")
+	var t := 0.0
+	while t < 3.0 and game.cena == esta:
+		await physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("interact")
+	await _frames(3)
+
+
 func _forma(n: int) -> void:
 	game.seletor_cd = 0.0
 	await _tap("forma_%d" % n)
@@ -93,8 +108,8 @@ func _run() -> void:
 	_check(_p().form == "human", "Daymon chega humano")
 	_check(_cam().soquetes.size() == 4, "quatro soquetes na arena")
 	await _corredor_e_instalacao()
-	await _seletor()
 	await _ato1()
+	await _seletor()
 	await _ato2()
 	await _ato3()
 	await _final()
@@ -127,8 +142,13 @@ func _corredor_e_instalacao() -> void:
 		await _wait(0.3)
 		_check(s.universo == Camara.ORDEM[i], "soquete %d recebe %s" % [i + 1, s.universo])
 		_check(_cam()._mix()[s.universo] > -10.0, "a camada de %s entra no tema" % s.universo)
-	await _wait(6.5)
-	_check(game.events.has("cc_instalado") and game.events.has("seletor"), "a máquina liga e o Seletor de Dobra fica livre")
+	await _wait(1.5)
+	_check(game.events.has("cc_instalado") and game.cena != null and game.cena.layer > 0, "a máquina liga: cena do despertar (faixas e câmera guiada)")
+	_check(_p().controls_locked, "durante a cena, Daymon não se mexe")
+	await _wait(3.0)
+	await _pular_cena()
+	await _wait(0.2)
+	_check(game.cena == null and not _p().controls_locked, "segurar E pula a cena")
 	_check(_cam().fase == "ato1" and _cam().eco.visible and _cam().eco.ato == 1, "o Eco sai do anel: Ato I")
 	_check(_cam().portao != null, "a entrada da arena fecha")
 
@@ -173,30 +193,18 @@ func _seletor() -> void:
 func _ato1() -> void:
 	var eco: EcoFinal = _cam().eco
 	_p().hp = _p().max_hp
+	_check(_p().form == "human" and _cam().seletor_travado, "Ato I: Daymon fica humano e o Seletor travado")
+	await _forma(2)
+	_check(_p().form == "human", "no Ato I a troca de forma não acontece")
+	_check(game.hud.objetivo.contains("agarrão"), "objetivo do Ato I (%s)" % game.hud.objetivo)
 	game.auto["god"] = "1"
 	await _place(Vector2(Camara.CX - 220.0, 0))
-	await _wait(1.2)
-	_check(absf(eco.global_position.x - (Camara.CX + 220.0)) < 30.0, "Ato I: o Eco fica na posição espelhada (x %.0f)" % eco.global_position.x)
-	await _forma(4)
-	await _wait(0.3)
-	_check(eco.forma != "yeti", "0,3 s depois da troca, o Eco ainda não copiou (%s)" % eco.forma)
-	await _wait(0.9)
-	_check(eco.forma == "yeti", "0,8 s depois, o Eco copia a forma (%s)" % eco.forma)
-	# Lince perde para o Yeti: tiro... o Lince é corpo a corpo; testa pelo dano direto com a forma atual
+	await _wait(1.6)
+	_check(absf(eco.global_position.x - (Camara.CX + 220.0)) < 40.0, "Ato I: o Eco fica na posição espelhada (x %.0f)" % eco.global_position.x)
+	eco.abraco_t = 99.0
 	var hp0 := eco.hp
-	await _forma(2)
-	eco.take_hit(1, eco.center())
-	_check(eco.hp == hp0, "Lince contra Eco-Yeti: imune (Yeti vence Lince)")
-	await _forma(3)
-	_check(eco.forma == "yeti", "o Eco ainda é Yeti na janela")
-	eco.take_hit(1, eco.center())
-	_check(eco.hp == hp0 - 1, "Autômato contra Eco-Yeti: dano (%d → %d)" % [hp0, eco.hp])
-	# rebites de verdade: atira para o Eco (mira para a direita) e o Reflexo devolve um tiro magenta
-	await _place(Vector2(Camara.CX - 160.0, 0))
-	await _forma(4)
-	await _wait(1.0)
-	await _forma(3)
-	var hp1 := eco.hp
+	eco.take_hit(3, eco.center())
+	_check(eco.hp == hp0, "Reflexo: atirar no espelho não fere")
 	_p().facing = 1
 	_p().aim = Vector2.RIGHT
 	await _tap("attack")
@@ -205,63 +213,72 @@ func _ato1() -> void:
 	for n in game.level.fx.get_children():
 		if n is EnemyBullet and n.color == EcoFinal.MAGENTA:
 			magenta += 1
-	_check(magenta >= 1, "Reflexo: o tiro sai espelhado do Eco (%d)" % magenta)
-	await _wait(0.9)
-	_check(eco.hp < hp1, "o rebite do Autômato acerta o Eco-Yeti (%d → %d)" % [hp1, eco.hp])
-	# forma humana: o Eco não copia; só o tiro carregado fere
-	await _forma(1)
-	await _wait(1.0)
-	_check(eco.forma != "eco" and eco.forma != "human", "a forma humana não é copiada (%s)" % eco.forma)
-	var hp2 := eco.hp
-	eco.take_hit(1, eco.center())
-	_check(eco.hp == hp2, "tiro comum na forma humana: imune")
-	eco.take_hit(3, eco.center())
-	_check(eco.hp == hp2 - 1, "tiro carregado na forma humana: dano")
-	# Abraço: aviso de 0,4 s e o bote
+	_check(magenta >= 1, "Reflexo: o tiro volta espelhado do Eco (%d)" % magenta)
+	await _wait(0.8)
+	# o agarrão: aviso, bote; quem escapa (aqui, invencível) vê o Eco cair com o núcleo aberto
 	eco.estado = "espelho"
 	eco.abraco_t = 0.05
 	await _wait(0.15)
-	_check(eco.estado == "abraco_aviso", "a cada 10 s, o Abraço com aviso (%s)" % eco.estado)
-	await _wait(0.4)
-	_check(eco.estado == "abraco" and eco.stun <= 0.0, "o Abraço avança e machuca no contato")
-	await _wait(1.4)
-	# fim do ato: Yeti (o Eco copia), depois Autômato na janela
-	await _forma(4)
-	await _wait(1.2)
-	await _forma(3)
+	_check(eco.estado == "abraco_aviso", "o agarrão vem com aviso (%s)" % eco.estado)
+	await _wait(0.6)
+	_check(eco.estado == "abraco", "o agarrão avança")
+	await _wait(0.6)
+	_check(eco.estado == "exposto" and eco.exposto > 0.0, "errou o agarrão: cai com o núcleo aberto (%s)" % eco.estado)
+	var hp1 := eco.hp
+	eco.take_hit(1, eco.center())
+	_check(eco.hp == hp1 - 1, "núcleo aberto: o tiro comum fere (%d → %d)" % [hp1, eco.hp])
+	eco.take_hit(3, eco.center())
+	_check(eco.hp == hp1 - 3, "o carregado tira o dobro (%d)" % eco.hp)
+	# fim do ato: a cena dos mundos e o Seletor liberado
 	eco.hp = 1
+	eco._expor()
 	eco.take_hit(1, eco.center())
 	await _wait(0.2)
 	_check(eco.estado == "grito", "barra zerada: o Eco grita (%s, hp %d)" % [eco.estado, eco.hp])
-	await _wait(4.2)
-	_check(game.events.has("eco_ato1") and _cam().fase == "ato2" and eco.ato == 2, "Ato II começa (ponto de retorno salvo)")
+	await _wait(2.0)
+	_check(game.cena != null and game.events.has("eco_ato1"), "cena: os soquetes piscam e a IRIS explica o Seletor")
+	await _pular_cena()
+	await _wait(0.3)
+	_check(_cam().fase == "ato2" and eco.ato == 2 and game.events.has("seletor") and not _cam().seletor_travado, "Ato II começa com o Seletor livre")
+	_check(game.cena != null, "cada mundo abre com uma cena curta (cartão de título)")
+	await _pular_cena()
+	await _wait(1.0)
+	_check(_cam().dobra_em(Camara.CX) == "verdamia" and game.hud.objetivo.findn("lince") >= 0, "o primeiro mundo é Verdâmia, objetivo pede o Lince (%s)" % game.hud.objetivo)
 
 
 func _ato2() -> void:
 	var eco: EcoFinal = _cam().eco
 	var c := _cam()
-	await _wait(1.0)
-	_check(c.dobra_em(Camara.CX) == "verdamia", "a primeira dobra é Verdâmia (%s)" % c.dobra_em(Camara.CX))
-	await _wait(1.0)
+	await _pular_cena()
+	c.trans_t = 0.0
+	await _wait(1.4)
 	_check(eco.forma == "lince", "o Eco vira o Eco-Lince (%s)" % eco.forma)
-	# fora da exposição, o dano não entra
+	# só a forma do mundo fere, mesmo com o núcleo aberto
 	var hp0 := eco.hp
 	await _forma(1)
-	eco.estado = "ciclo"
-	eco.est_t = 99.0
-	eco.take_hit(3, eco.center())
-	_check(eco.hp == hp0, "Ato II: sem o núcleo exposto, imune")
 	eco._expor()
+	eco.take_hit(3, eco.center())
+	_check(eco.hp == hp0, "Ato II: com outra forma, imune mesmo exposto")
+	# o Eco não copia a forma
+	await _forma(4)
+	await _wait(1.3)
+	_check(eco.forma == "lince", "o Eco não copia a forma do Daymon (%s)" % eco.forma)
 	await _forma(2)
+	eco._expor()
 	eco.take_hit(1, eco.center())
-	_check(eco.hp == hp0 - 2, "núcleo exposto + a forma que encaixa (Lince em Verdâmia): dano dobrado (%d → %d)" % [hp0, eco.hp])
-	await _forma(1)
-	eco.take_hit(1, eco.center())
-	_check(eco.hp == hp0 - 3, "outra forma: dano simples")
+	_check(eco.hp == hp0 - 1, "Lince em Verdâmia com o núcleo aberto: dano (%d → %d)" % [hp0, eco.hp])
+	# três acertos: o mundo seguinte, com cena
+	for k in 2:
+		eco.mundo = "verdamia"
+		eco._expor()
+		eco.take_hit(1, eco.center())
+	await _frames(2)
+	_check(c.dobra_i == 1 and game.cena != null, "três acertos: Ferrumgrado entra com uma cena (%d)" % c.dobra_i)
+	await _pular_cena()
 	# Ferrumgrado: a esteira empurra o humano e não o Autômato
 	c.dobra_i = 1
-	c.dobra_t = 30.0
 	c.trans_t = 0.0
+	await _forma(1)
 	await _place(Vector2(2300, 0))
 	var x0 := _p().global_position.x
 	await _wait(1.0)
@@ -278,8 +295,10 @@ func _ato2() -> void:
 	eco.placa = true
 	eco.take_hit(1, eco.center())
 	_check(not eco.placa and eco.exposto > 0.0, "o Autômato arranca a placa: núcleo exposto")
+	await _pular_cena()
 	# Nivária: gelo para o humano, chão firme para o Yeti
 	c.dobra_i = 2
+	c.trans_t = 0.0
 	await _forma(1)
 	await _wait(0.2)
 	_check(_p().accel_ground < 1000.0, "Nivária: o chão escorrega para o humano (acel %.0f)" % _p().accel_ground)
@@ -287,6 +306,7 @@ func _ato2() -> void:
 	await _wait(0.2)
 	_check(_p().accel_ground >= 1700.0, "o Yeti não escorrega (acel %.0f)" % _p().accel_ground)
 	# a bola de neve volta chutada pelo Yeti e abre a guarda do Eco
+	eco.hp = eco.max_hp
 	eco.mundo = "nivaria"
 	eco.estado = "bola_rola"
 	eco.est_t = 99.0
@@ -303,13 +323,12 @@ func _ato2() -> void:
 	var hp1 := eco.hp
 	bola.take_hit(1, _p().global_position)
 	_check(bola.volta and bola.dir == -1, "o chute do Yeti devolve a bola")
-	for i in 8:
-		await _wait(0.2)
-		print("   bola ", bola.global_position.round() if is_instance_valid(bola) else "-", " eco ", eco.global_position.round(), " ", eco.estado, " ", eco.hp)
-	_check(eco.hp == hp1 - 2 and eco.exposto > 0.0, "a bola acerta o Eco: dano e núcleo exposto (%d → %d)" % [hp1, eco.hp])
+	await _wait(1.6)
+	_check(eco.hp < hp1 and eco.exposto > 0.0, "a bola acerta o Eco: dano e núcleo exposto (%d → %d)" % [hp1, eco.hp])
+	await _pular_cena()
 	# Umbra: escuro, Eclipse revela o Eco-Espectro
 	c.dobra_i = 3
-	c.dobra_t = 30.0
+	c.trans_t = 0.0
 	await _wait(0.5)
 	_check(c.farol.enabled and c.escuro_on, "Umbra: a arena escurece; Lâmpadas e Farol acendem")
 	eco.mundo = "umbra"
@@ -322,24 +341,19 @@ func _ato2() -> void:
 	await _tap("hook")
 	await _wait(0.1)
 	_check(eco.exposto > 0.0, "o Eclipse do Espectro desfaz a sombra do Eco: núcleo exposto")
-	# Dobras Duplas nos últimos 30%
-	c.dobra_i = 0
-	eco.estado = "ciclo"
-	eco.est_t = 99.0
-	eco.hp = int(eco.max_hp * 0.3)
-	await _wait(0.3)
-	_check(c.duplas, "Dobras Duplas nos últimos 30% da barra")
-	var esq := c.dobra_em(Camara.ARENA.position.x + 5.0)
-	var dir := c.dobra_em(Camara.ARENA.end.x - 5.0)
-	_check(esq != "" and dir != "" and esq != dir, "cada metade da arena é um mundo (%s | %s)" % [esq, dir])
-	# fim do ato
+	# fim do ato: o chão desaba, a câmera sobe o Poço
 	eco.hp = 1
 	eco._expor()
 	eco.take_hit(1, eco.center())
 	await _wait(0.2)
 	_check(eco.estado == "grito", "Ato II: barra zerada")
-	await _wait(4.0)
-	_check(game.events.has("eco_ato2") and c.fase == "ato3", "o chão se desfaz: Ato III (%s)" % c.fase)
+	await _wait(2.0)
+	_check(game.cena != null, "cena do colapso")
+	await _pular_cena()
+	await _wait(1.6)
+	_check(game.cena != null and c.fase == "ato3", "a câmera sobe o Poço até o colosso (cena)")
+	await _pular_cena()
+	_check(game.events.has("eco_ato2") and c.fase == "ato3" and c.vazio_y < 1e8, "Ato III: o vazio começa a subir (%s)" % c.fase)
 
 
 func _ato3() -> void:
@@ -450,6 +464,9 @@ func _final() -> void:
 	var c := _cam()
 	var eco: EcoFinal = c.eco
 	await _wait(1.2)
+	_check(game.cena != null, "cena da queda: o colosso despenca sobre a máquina")
+	await _pular_cena()
+	await _wait(0.3)
 	_check(eco.estado == "caido" and eco.exposto > 0.0, "o Eco caído, núcleo exposto")
 	await _forma(2)
 	_check(_p().form == "human", "o Seletor fica travado no golpe final")
@@ -462,7 +479,12 @@ func _final() -> void:
 		await _tap("special")
 		await _wait(0.6)
 	_check(eco.hp == 0 or eco.estado in ["grito", "fim"], "seis tiros carregados vencem o Eco (hp %d, %s)" % [eco.hp, eco.estado])
-	await _wait(2.5)
+	var ta := 0.0
+	while ta < 8.0 and c.alavanca == null:
+		if game.cena != null:
+			await _pular_cena()
+		await _wait(0.1)
+		ta += 0.1
 	_check(c.fase == "fim_luta" and c.alavanca != null, "a alavanca de inversão aparece")
 	await _place(c.alavanca.global_position + Vector2(10, -2))
 	await _wait(0.2)

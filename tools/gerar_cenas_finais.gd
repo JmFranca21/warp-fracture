@@ -91,8 +91,9 @@ func _gerar(id: String) -> void:
 		um.main = game
 		um.cfg = d["umbra"]
 		um._montar()
-		# na cena, os dados guardam só o que não virou nó: as Correntes e o Coração
-		um.cfg = {"correntes": d["umbra"].get("correntes", []), "coracao": d["umbra"]["coracao"]}
+		# na cena, os dados guardam só o que não virou nó: Correntes, Coração, falas da IRIS e salas seguras
+		um.cfg = {"correntes": d["umbra"].get("correntes", []), "coracao": d["umbra"]["coracao"],
+			"falas": d["umbra"].get("falas", []), "seguras": d["umbra"].get("seguras", [])}
 		um.montada = true
 	else:
 		var cm: Camara = lv.camara

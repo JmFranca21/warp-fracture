@@ -26,6 +26,10 @@ var map_open := false
 var victory := false
 var victory_t := 0.0
 var victory_kind := "fim"    # "fim": fim da versão (fragmento do Deserto)
+var objetivo := ""          # linha de objetivo no topo (capítulos de Umbra, atos da Câmara)
+var objetivo_t := 0.0
+var medidor: Array = []      # [rótulo, valor 0–1, marca (-1 = nenhuma), cor]: o tempo das salas do Instante
+var medidor_vida := 0.0
 var say_lines: Array = []    # falas de IRIS em fila (caixa de diálogo curta)
 var say_t := 0.0
 const SAY_TIME := 4.2
@@ -47,10 +51,25 @@ func reset() -> void:
 	map_open = false
 	victory = false
 	say_lines = []
+	objetivo = ""
 
 
 func set_prompt(s: String) -> void:
 	prompt = s
+
+
+## Barra embaixo do objetivo; precisa ser renovada a cada quadro (some 0,2 s depois do último pedido).
+func set_medidor(rotulo: String, v: float, marca := -1.0, cor := Color(1.0, 0.8, 0.5)) -> void:
+	medidor = [rotulo, clampf(v, 0.0, 1.0), marca, cor]
+	medidor_vida = 0.2
+
+
+## Troca a linha de objetivo do topo da tela ("" esconde).
+func set_objetivo(s: String) -> void:
+	if s == objetivo:
+		return
+	objetivo = s
+	objetivo_t = 0.0
 
 
 func show_tip(s: String) -> void:
@@ -79,7 +98,10 @@ func show_banner(a: String, b: String) -> void:
 
 
 ## Fala curta na caixa de diálogo (não pausa o jogo). Cada linha fica SAY_TIME s.
-func say(lines: Array) -> void:
+func say(lines: Array, troca := false) -> void:
+	if troca:
+		say_lines.clear()          # a fala nova substitui o que sobrou da anterior
+		say_t = 0.0
 	for l in lines:
 		say_lines.append(String(l))
 	if say_t <= 0.0:
@@ -108,6 +130,8 @@ func _process(dt: float) -> void:
 	t += dt
 	tip_a = move_toward(tip_a, 1.0 if tip != "" else 0.0, dt * 4.0)
 	notice_t -= dt
+	objetivo_t += dt
+	medidor_vida -= dt
 	if title_t >= 0.0:
 		title_t += dt
 		if title_t > 4.5:
@@ -141,6 +165,10 @@ func _draw() -> void:
 	var p: Player = main.player
 	if p != null and is_instance_valid(p) and not victory:
 		_draw_stats(p)
+	if objetivo != "" and not victory and title_t < 0.0:
+		_draw_objetivo(sz)
+	if medidor_vida > 0.0 and not medidor.is_empty() and not victory and title_t < 0.0:
+		_draw_medidor(sz)
 	if title_t >= 0.0:
 		_draw_title(sz)
 	if banner_t >= 0.0:
@@ -330,6 +358,37 @@ func _draw_exposicao(p: Player, c: Vector2) -> void:
 	UmArt.draw_cell(self, "UM90_exposicao", q, 64, 64, 5, Rect2(c - Vector2(17, 17), Vector2(34, 34)))
 	if e > 0.05:
 		Art.text(self, c + Vector2(22, 6), "EXPOSIÇÃO", 12, Color(1, 1, 1, 0.5 + 0.5 * e), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 4, Color(0.02, 0.03, 0.06, 0.85))
+
+
+## Objetivo atual, numa pílula no topo, no centro; pisca ao trocar.
+func _draw_objetivo(sz: Vector2) -> void:
+	var f := Art.font()
+	var txt := objetivo
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 56.0
+	var r := Rect2((sz.x - w) / 2.0, 14.0, w, 30.0)
+	var novo := clampf(1.0 - objetivo_t / 1.2, 0.0, 1.0)
+	draw_rect(r, Color(0.02, 0.04, 0.07, 0.62))
+	draw_rect(r, Color(0.5, 0.85, 1.0, 0.25 + 0.6 * novo * (0.5 + 0.5 * sin(t * 12.0))), false, 1.5)
+	draw_colored_polygon(PackedVector2Array([r.position + Vector2(16, 15), r.position + Vector2(22, 9),
+		r.position + Vector2(28, 15), r.position + Vector2(22, 21)]), Color(0.5, 0.85, 1.0, 0.9))
+	Art.text(self, r.position + Vector2(36, 21), txt, 16, Color(0.88, 0.95, 1.0, 0.95), HORIZONTAL_ALIGNMENT_LEFT, -1, 3)
+
+
+func _draw_medidor(sz: Vector2) -> void:
+	var w := 300.0
+	var r := Rect2((sz.x - w) / 2.0, 54.0 if objetivo != "" else 16.0, w, 12.0)
+	var cor: Color = medidor[3]
+	var v: float = medidor[1]
+	Art.text(self, Vector2(0, r.position.y - 2.0), String(medidor[0]), 13, Color(cor, 0.9), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 3)
+	r.position.y += 6.0
+	draw_rect(r.grow(2.0), Color(0.02, 0.03, 0.06, 0.7))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * v, r.size.y)), Color(cor, 0.85))
+	draw_rect(r, Color(cor, 0.6), false, 1.0)
+	var m: float = medidor[2]
+	if m >= 0.0:
+		var x := r.position.x + r.size.x * m
+		draw_line(Vector2(x, r.position.y - 4.0), Vector2(x, r.end.y + 4.0), Color(1, 1, 1, 0.9), 2.0)
+	draw_circle(Vector2(r.position.x + r.size.x * v, r.get_center().y), 5.0, Color(1, 1, 1, 0.95))
 
 
 func _draw_title(sz: Vector2) -> void:

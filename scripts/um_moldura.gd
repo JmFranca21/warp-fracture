@@ -4,7 +4,7 @@ extends Control
 ## colisão) e UM58 (silhuetas de primeiro plano, paralaxe 1,2, pousadas na borda de baixo). A 0,2275×.
 ## As peças de cima usam o pivô (512, 42) na borda; as de baixo (512, 470). A UM58 pousa em (512, 918).
 
-const TROCA := 2200.0      # a cada tanto de x a câmera troca o conjunto de peças da moldura
+const PASSO_MOLDURA := 1100.0   # distância, no mundo, entre duas peças da moldura
 const PASSO_FRENTE := 3400.0
 
 var umbra: Umbra
@@ -20,6 +20,8 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
+	if umbra != null and umbra.main.cam != null:
+		modulate = UmArt.ambiente(umbra.main.cam.global_position.x, "terreno")
 	queue_redraw()
 
 
@@ -45,11 +47,16 @@ func _draw() -> void:
 		var sx := sz.x * 0.5 + (wx - cam.x) * 1.2 * zoom * sc / 1.1
 		# pousadas um pouco abaixo da borda: a silhueta enquadra a cena sem cobrir o chão em que se pisa
 		_peca(frente, posmod(i, 6), 3, 1024, 1024, Vector2(512, 918), Vector2(sx, sz.y + 70.0 * sc), sc * 1.1, Color(0.85, 0.85, 0.95, 0.8))
-	# UM57: o conjunto de cima e de baixo muda com a região da câmera (fica preso à tela)
-	var z := posmod(floori(cam.x / TROCA), 6)
-	var cima := [[z % 6, 0.07], [(z + 2) % 6, 0.62], [(z + 4) % 6, 0.95]]
-	for c in cima:
-		_peca(moldura, c[0], 4, 1024, 512, Vector2(512, 42), Vector2(sz.x * c[1], 0.0), sc, Color(1, 1, 1, 0.9))
-	var baixo := [[6 + (z + 1) % 6, 0.18], [6 + (z + 3) % 6, 0.84]]
-	for c in baixo:
-		_peca(moldura, c[0], 4, 1024, 512, Vector2(512, 470), Vector2(sz.x * c[1], sz.y), sc, Color(1, 1, 1, 0.9))
+	# UM57: pontas de ilha e fios na borda de cima e na de baixo, presos a posições do mundo e com paralaxe 1,3
+	# (passam mais depressa que o cenário, como coisas bem perto da câmera; nunca acompanham a câmera)
+	var k1 := floori((cam.x - sz.x * 1.5) / PASSO_MOLDURA)
+	for k in range(k1, k1 + 6):
+		var wx := k * PASSO_MOLDURA
+		var sx2 := sz.x * 0.5 + (wx - cam.x) * 1.3 * zoom * sc / 1.1
+		if sx2 < -300.0 or sx2 > sz.x + 300.0:
+			continue
+		var r := posmod(k * 7 + 3, 12)
+		if r < 6:
+			_peca(moldura, r, 4, 1024, 512, Vector2(512, 42), Vector2(sx2, 0.0), sc, Color(1, 1, 1, 0.9))
+		else:
+			_peca(moldura, r, 4, 1024, 512, Vector2(512, 470), Vector2(sx2, sz.y), sc, Color(1, 1, 1, 0.9))

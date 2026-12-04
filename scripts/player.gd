@@ -31,6 +31,9 @@ var wall_dir := 0
 var wall_coyote := 0.0
 var last_wall := 0
 var wall_lock := 0.0
+var wall_jump_t := 9.0       # tempo desde o último pulo na parede (o controle no ar volta aos poucos)
+const WALL_LOCK := 0.12      # depois do pulo na parede, o ar ignora a direção por este tempo
+const WALL_RAMPA := 0.3      # e depois a aceleração no ar sobe de 1.100 até a normal neste tempo
 var hp := 5
 var max_hp := 5
 var energy := 0.0
@@ -429,16 +432,21 @@ func _physics_process(dt: float) -> void:
 			jbuf = 0.13
 	jbuf -= dt
 
+	# parede do Lince: encostar basta (sem precisar empurrar), testando 3 px para cada lado
 	wall_dir = 0
-	if form == "lince" and not on_floor and is_on_wall():
-		var n := get_wall_normal()
-		if absf(n.x) > 0.5:
-			wall_dir = -int(signf(n.x))
+	if form == "lince" and not on_floor:
+		if is_on_wall() and absf(get_wall_normal().x) > 0.5:
+			wall_dir = -int(signf(get_wall_normal().x))
+		elif test_move(global_transform, Vector2(3, 0)):
+			wall_dir = 1
+		elif test_move(global_transform, Vector2(-3, 0)):
+			wall_dir = -1
 	if wall_dir != 0:
 		wall_coyote = 0.12
 		last_wall = wall_dir
 	else:
 		wall_coyote -= dt
+	wall_jump_t += dt
 
 	if hook != null:
 		_hook_physics(dt)
@@ -456,7 +464,11 @@ func _physics_process(dt: float) -> void:
 		var target := dir * run_speed
 		if kick_t > 0.0 and on_floor:
 			target *= 0.35            # o chute giratório quase planta o Yeti no chão
-		var accel := 900.0 if wall_lock > 0.0 else (accel_ground if on_floor else accel_air)
+		var accel := accel_ground if on_floor else accel_air
+		if not on_floor and wall_lock > 0.0:
+			accel = 0.0            # logo depois do pulo na parede, o impulso manda
+		elif not on_floor and wall_jump_t < WALL_LOCK + WALL_RAMPA:
+			accel = lerpf(1100.0, accel_air, clampf((wall_jump_t - WALL_LOCK) / WALL_RAMPA, 0.0, 1.0))
 		wall_lock -= dt
 		if hook_carry > 0.0:
 			# embalo da saída do gancho: segurando a mesma direção, não freia até a velocidade de corrida
@@ -476,13 +488,21 @@ func _physics_process(dt: float) -> void:
 			velocity.y = minf(velocity.y, 120.0)
 			if randf() < 0.15:
 				Fx.burst(level.fx, global_position + Vector2(wall_dir * 16, -20), Color(0.6, 1.0, 0.8, 0.6), 2, 60, 0.4, 0.04, 100)
-		if jbuf > 0.0:
+		# o Lince chegando numa parede: o pulo apertado um instante antes vira pulo na parede, não pulo duplo
+		var quase_parede := false
+		if form == "lince" and jbuf > 0.04 and wall_coyote <= 0.0 and not on_floor:
+			var lado := signf(velocity.x) if absf(velocity.x) > 40.0 else signf(dir)
+			quase_parede = lado != 0.0 and test_move(global_transform, Vector2(lado * 22.0, 0))
+		if jbuf > 0.0 and not quase_parede:
 			if coyote > 0.0:
 				_jump(1.0)
 			elif form == "lince" and wall_coyote > 0.0:
 				velocity = Vector2(-last_wall * 420.0, -jump_v * 0.95)
-				wall_lock = 0.17
+				wall_lock = WALL_LOCK
+				wall_jump_t = 0.0
 				facing = -last_wall
+				air_jumps = max_air_jumps          # pular da parede devolve o pulo duplo e a esquiva no ar
+				air_dash = true
 				jbuf = 0.0
 				wall_coyote = 0.0
 				squash = -0.6

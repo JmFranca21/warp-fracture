@@ -64,7 +64,6 @@ var vazio_y := INF
 var secao := 0
 var seletor_travado := false
 var final_n := 0
-var _avisou := {}
 ## Fundos de cada universo na dobra (Ato II) e no Poço (Ato III): a arte das próprias fases.
 const FUNDOS := {
 	"verdamia": ["res://assets/verdamia/fundo/bg_distante.png", "res://assets/verdamia/fundo/bg_intermediario.png"],
@@ -408,34 +407,43 @@ func instalar(s: CcSoquete) -> void:
 
 
 const ENCAIXE_FORMA := {"verdamia": "lince", "deserto": "automato", "nivaria": "yeti", "umbra": "espectro"}
+const FORMA_TXT := {"human": "Humano", "lince": "Lince", "automato": "Autômato", "yeti": "Yeti", "espectro": "Espectro"}
 
 
 ## Quarto fragmento: a máquina liga, o anel abre um rasgo e o Eco sai dele (C7).
 func _maquina_liga() -> void:
 	main.events["cc_instalado"] = true
-	var p: Player = main.player
-	p.controls_locked = true
-	p.velocity = Vector2.ZERO
-	await get_tree().create_timer(1.2, false).timeout
-	AudioMgr.sfx("portal_abre", Vector2.INF, 0.0, 0.0)
-	main.add_shake(10.0)
-	var tw := create_tween()
-	tw.tween_property(self, "anel_k", 1.0, 1.6)
-	tw.tween_property(self, "rasgo_k", 1.0, 1.2)
-	await tw.finished
-	AudioMgr.sfx("eco_dobra", Vector2.INF, 0.0, 0.0)
-	eco.visible = true
-	eco.global_position = ANEL + Vector2(0, 20)
-	var tw2 := create_tween()
-	tw2.tween_property(eco, "global_position", Vector2(CX + 300.0, 0.0), 1.4).set_trans(Tween.TRANS_SINE)
-	main.hud.say(["ECO: \"Eu tenho a sua mente. Só me falta o resto.\""])
-	await get_tree().create_timer(2.4, false).timeout
-	_fecha_portao()
-	main.events["seletor"] = true
-	main.hud.show_banner("SELETOR DE DOBRA", "1–5, roda do mouse ou LT/RT: troca de forma na hora  ·  a energia é a mesma")
-	if is_instance_valid(main.player):
-		main.player.controls_locked = false
-	_ato(1)
+	await get_tree().create_timer(0.8, false).timeout
+	Cena.tocar(main, [
+		{"cam": ANEL + Vector2(0, 60), "zoom": 0.95, "t": 1.2},
+		{"chama": func():
+			AudioMgr.sfx("portal_abre", Vector2.INF, 0.0, 0.0)
+			main.add_shake(10.0)
+			var tw := create_tween()
+			tw.tween_property(self, "anel_k", 1.0, 1.4)
+			tw.tween_property(self, "rasgo_k", 1.0, 1.0)},
+		{"fala": "IRIS: \"Os quatro fragmentos estão na máquina. Ela está ligando...\"", "t": 2.6},
+		{"espera": 0.4},
+		{"chama": func():
+			AudioMgr.sfx("eco_dobra", Vector2.INF, 0.0, 0.0)
+			eco.visible = true
+			eco.global_position = ANEL + Vector2(0, 20)
+			var tw2 := create_tween()
+			tw2.tween_property(eco, "global_position", Vector2(CX + 300.0, 0.0), 1.4).set_trans(Tween.TRANS_SINE)},
+		{"tremor": 12.0},
+		{"cam": Vector2(CX + 200.0, -200.0), "zoom": 1.25, "t": 1.4},
+		{"fala": "ECO: \"Eu tenho a sua mente, Daymon. Só me falta o resto.\""},
+		{"fala": "IRIS: \"Ele copia os seus movimentos e devolve os seus tiros. Atirar nele agora não adianta.\""},
+		{"fala": "IRIS: \"Quando ele avançar para te agarrar, escape. Se ele errar, cai com o núcleo aberto.\""},
+		{"cam": Vector2(CX, -400), "zoom": 0.78, "t": 0.9},
+		{"chama": func():
+			eco.global_position = Vector2(CX + 300.0, 0.0)
+			rasgo_k = 1.0
+			anel_k = 1.0
+			_fecha_portao()},
+		{"titulo": ["O ECO", "Ato I: Reflexo"]},
+		{"espera": 1.6},
+	], func(): _ato(1))
 
 
 func _fecha_portao() -> void:
@@ -466,21 +474,15 @@ func _ato(n: int) -> void:
 		1:
 			level.boss_cam = Vector2(CX, -400)
 			eco.global_position = Vector2(CX + 300.0, 0.0)
-			main.hud.show_title("O ECO", "Ato I: Espelho")
-			if not _avisou.has("ciclo"):
-				_avisou["ciclo"] = true
-				main.hud.say(["IRIS: \"Ele copia o que você faz, um instante depois. Inclusive a forma.\"",
-					"IRIS: \"Troque para a forma que vence a dele antes que ele te alcance.\""])
+			seletor_travado = true
+			if is_instance_valid(main.player) and main.player.form != "human":
+				main.trocar_forma("human", true)
+			main.hud.set_objetivo("Escape do agarrão e atire quando o Eco cair")
 		2:
 			level.boss_cam = Vector2(CX, -400)
-			dobra_i = 0
-			dobra_t = DOBRA_T
-			trans_t = TRANSICAO
-			voltas = 0
-			duplas = false
-			main.hud.show_title("O ECO", "Ato II: Quatro Mundos")
-			main.hud.say(["ECO: \"Todos esses mundos. Você quebrou cada um deles.\""])
-			AudioMgr.sfx("eco_dobra", Vector2.INF, 0.0, 0.0)
+			seletor_travado = false
+			main.events["seletor"] = true
+			_cena_mundo(0)
 		3:
 			_poco()
 
@@ -488,27 +490,46 @@ func _ato(n: int) -> void:
 func fim_ato(n: int) -> void:
 	main.events["eco_ato%d" % n] = true
 	level.boss_active = false
+	main.hud.set_objetivo("")
 	match n:
 		1:
-			pisca = 2.0
-			main.hud.say(["IRIS: \"A máquina está perdendo o controle! Os soquetes...\""])
-			await get_tree().create_timer(2.2, false).timeout
-			if fase == "ato1":
-				_ato(2)
+			pisca = 3.0
+			Cena.tocar(main, [
+				{"cam": ANEL, "zoom": 0.95, "t": 0.8},
+				{"tremor": 14.0},
+				{"som": "rainha_ruge"},
+				{"fala": "IRIS: \"A máquina está perdendo o controle! Os soquetes...\""},
+				{"chama": func(): trans_t = 1.0},
+				{"fala": "ECO: \"Você quebrou quatro mundos para chegar aqui. Eu vou te mostrar cada um deles.\""},
+				{"fala": "IRIS: \"Ele está puxando os mundos para dentro da Câmara. Daymon, o Seletor liberou!\""},
+				{"fala": "IRIS: \"Teclas 1 a 5 (ou a roda do mouse) trocam de forma na hora. Em cada mundo, só a forma de lá fere o Eco.\"", "t": 5.0},
+				{"cam": Vector2(CX, -400), "zoom": 0.78, "t": 0.8},
+			], func():
+				if fase == "ato1":
+					_ato(2))
 		2:
 			_luzes(false)
-			main.hud.say(["IRIS: \"A Máquina está se abrindo para cima. Daymon, o chão!\""])
-			main.add_shake(14.0)
-			AudioMgr.sfx("desaba", Vector2.INF, 0.0, 0.0)
-			await get_tree().create_timer(1.4, false).timeout
-			if fase == "ato2":
-				_ato(3)
+			Cena.tocar(main, [
+				{"cam": Vector2(CX, -300), "zoom": 0.8, "t": 0.6},
+				{"tremor": 16.0},
+				{"som": "desaba"},
+				{"fala": "IRIS: \"A Máquina está se abrindo para cima. Daymon, o chão!\"", "t": 2.4},
+				{"chama": func():
+					if fase == "ato2":
+						_poco()},
+			])
 		3:
 			fase = "fim_luta"
 			main.save_now()
-			_golpe_final_pronto()
-
-
+			Cena.tocar(main, [
+				{"lento": 0.25, "t": 1.0},
+				{"tremor": 20.0},
+				{"cam": eco.center(), "zoom": 1.35, "t": 0.9},
+				{"espera": 0.8},
+				{"fala": "ECO: \"Se você fechar a máquina... eu fico sozinho de novo.\""},
+				{"cam": Vector2(2560, -4200), "zoom": 0.95, "t": 0.9},
+				{"chama": _golpe_final_pronto},
+			])
 ## Ato III: o chão da arena se desfaz; Daymon sobe pelo Poço com o vazio subindo atrás.
 func _poco() -> void:
 	fase = "ato3"
@@ -526,37 +547,52 @@ func _poco() -> void:
 	eco.visible = true
 	level.boss_active = true
 	secao = 0
-	vazio_y = POCO_INICIO.y + 420.0
+	vazio_y = INF
 	_luzes(false)
-	main.cam.position = main._cam_target()
+	main.cam.position = POCO_INICIO + Vector2(0, -200)
 	main.cam.reset_smoothing()
 	await main._fade_to(Color(0.9, 0.85, 1.0, 0.0), 0.7)
 	main.transitioning = false
-	main.hud.show_title("O ECO", "Ato III: Colapso")
-	main.hud.say(["IRIS: \"Suba! O vazio está engolindo a Câmara.\"", "IRIS: \"Cada trecho do Poço é um mundo. Use a forma de cada um.\""])
-	_aviso_secao(0)
+	# a câmera sobe o Poço inteiro até o colosso no topo e volta para Daymon
+	Cena.tocar(main, [
+		{"cam": POCO_INICIO + Vector2(0, -200), "zoom": 0.7, "t": 0.3},
+		{"cam": ECO_TOPO + Vector2(170, -60), "zoom": 0.7, "t": 3.2},
+		{"tremor": 10.0},
+		{"fala": "ECO: \"Suba, Daymon. Venha buscar o que é seu.\""},
+		{"cam": POCO_INICIO + Vector2(0, -165), "zoom": 0.95, "t": 1.4},
+		{"fala": "IRIS: \"O vazio está subindo atrás de você! Cada trecho do Poço é um mundo: use a forma de cada um.\"", "t": 4.5},
+		{"titulo": ["O ECO", "Ato III: Colapso"]},
+		{"espera": 0.8},
+	], func():
+		vazio_y = POCO_INICIO.y + 420.0
+		_aviso_secao(0))
 
 
 func _aviso_secao(i: int) -> void:
 	var s: Array = SECOES[i]
+	var forma: String = ENCAIXE_FORMA[s[1]]
 	main.hud.notice("%s  ·  %s" % [NOME[s[1]], s[2]])
-
-
+	main.hud.set_objetivo("Suba o Poço  ·  %s: %s (tecla %d)" % [NOME[s[1]], FORMA_TXT[forma], main.FORMAS.find(forma) + 1])
 ## Topo do Poço: o Eco cai sobre a máquina, o Seletor volta para a forma humana e a máquina carrega a energia.
 func _chegou_topo() -> void:
 	fase = "golpe"
 	vazio_y = INF
-	eco.cair()
 	seletor_travado = false
 	main.trocar_forma("human", true)
 	seletor_travado = true
 	main.checkpoint_pos = Vector2(2600, -4080)
 	main.save_now()
-	main.hud.say(["IRIS: \"O núcleo dele está exposto. O Estabilizador aguenta as quatro cores...\"",
-		"IRIS: \"Tiro carregado, Daymon. A máquina te dá a energia.\""])
-	main.hud.show_tip("Tiro carregado: K ou clique direito  ·  a máquina recarrega a energia")
-
-
+	Cena.tocar(main, [
+		{"chama": eco.cair},
+		{"cam": ECO_CAIDO + Vector2(120, -150), "zoom": 1.1, "t": 0.6},
+		{"espera": 0.9},
+		{"tremor": 18.0},
+		{"fala": "IRIS: \"Ele caiu sobre a máquina! O núcleo está exposto.\""},
+		{"fala": "IRIS: \"O Estabilizador aguenta as quatro cores. Tiro carregado, Daymon: a máquina te dá a energia.\""},
+		{"cam": Vector2(2560, -4200), "zoom": 0.95, "t": 0.7},
+	], func():
+		main.hud.set_objetivo("Tiros carregados no núcleo do Eco (K ou clique direito)")
+		main.hud.show_tip("Tiro carregado: K ou clique direito  ·  a máquina recarrega a energia"))
 ## Tiros carregados do golpe final: cada um com a arte da cor do próximo universo (EC106 Tiro, 1, 2, 3, 4, 1, 2).
 func _veste_tiros() -> void:
 	for b in level.fx.get_children():
@@ -573,8 +609,17 @@ func _veste_tiros() -> void:
 func tiro_final(n: int) -> void:
 	final_n = n
 	var u: String = ORDEM[(n - 1) % 4]
-	Fx.ring(level.fx, eco.center(), COR[u], 120, 0.5, 6)
+	Fx.ring(level.fx, eco.center(), COR[u], 140, 0.5, 6)
+	Fx.burst(level.fx, eco.center(), COR[u], 26, 420, 0.6, 0.08, 200)
 	AudioMgr.sfx("forma_" + ENCAIXE_FORMA[u], Vector2.INF, -3.0, 0.0)
+	main.add_shake(10.0 + n * 2.0)
+	# câmera lenta curta e um "soco" de zoom a cada acerto
+	if main.cam != null:
+		main.cam.zoom *= 1.12
+	Engine.time_scale = 0.3
+	get_tree().create_timer(0.35, true, false, true).timeout.connect(func():
+		if main.cena == null:
+			Engine.time_scale = 1.0)
 
 
 func _golpe_final_pronto() -> void:
@@ -613,30 +658,58 @@ func inversao() -> void:
 
 # ------------------------------------------------------------------ Ato II: dobras
 ## Universo da arena no ponto x ("" durante a transição ou fora do Ato II).
-func dobra_em(x: float) -> String:
+func dobra_em(_x: float) -> String:
 	if fase != "ato2" or trans_t > 0.0:
 		return ""
-	if duplas:
-		return ORDEM[dobra_i] if x < costura else ORDEM[(dobra_i + 1) % 4]
 	return ORDEM[dobra_i]
+
+
+const DICA_MUNDO := {
+	"verdamia": "Raízes sobem do chão e o Eco-Lince mergulha do poleiro. Suba ao poleiro com o pulo na parede, ou acerte-o quando cair.",
+	"deserto": "A esteira empurra para a prensa e os martelos caem do teto. O ímã do Autômato arranca a placa do peito dele.",
+	"nivaria": "O chão é gelo e a bola de neve vem rolando. O chute do Yeti devolve a bola nele.",
+	"umbra": "Ele some na sombra e ataca por trás. A luz e o Eclipse do Espectro o revelam.",
+}
+
+
+## Cada mundo do Ato II começa com uma cena curta: a dobra, o nome do mundo e a forma que fere.
+func _cena_mundo(i: int) -> void:
+	dobra_i = i
+	var u: String = ORDEM[i]
+	var forma: String = ENCAIXE_FORMA[u]
+	var tecla: int = main.FORMAS.find(forma) + 1
+	eco.estado = "ciclo"
+	eco.est_t = 99.0
+	eco.exposto = 0.0
+	trans_t = TRANSICAO * 2.0
+	AudioMgr.sfx("eco_dobra", Vector2.INF, -2.0, 0.0)
+	main.add_shake(8.0)
+	main.hud.set_objetivo("%s: vire %s (tecla %d) e acerte o núcleo exposto do Eco" % [NOME[u], FORMA_TXT[forma], tecla])
+	Cena.tocar(main, [
+		{"cam": Vector2(CX, -400), "zoom": 0.78, "t": 0.4},
+		{"espera": 0.9},
+		{"titulo": [NOME[u], "Forma que fere: %s  ·  tecla %d" % [main.FORMA_NOME[forma], tecla]]},
+		{"fala": "IRIS: \"" + DICA_MUNDO[u] + "\"", "t": 5.5},
+	], func():
+		if fase == "ato2" and dobra_i == i:
+			eco.est_t = 0.6)
+
+
+## Um acerto no Eco no Ato II: a cada HP_MUNDO acertos, o mundo seguinte.
+func acerto_mundo(hp_restante: int) -> void:
+	if fase != "ato2":
+		return
+	var feito := EcoFinal.HP_ATO[2] - hp_restante
+	var mundo_novo := mini(3, floori(float(feito) / EcoFinal.HP_MUNDO))
+	if mundo_novo > dobra_i:
+		Fx.ring(level.fx, eco.center(), COR[ORDEM[dobra_i]], 140, 0.6, 6)
+		_cena_mundo(mundo_novo)
 
 
 func _ato2(dt: float, p: Player) -> void:
 	trans_t = maxf(0.0, trans_t - dt)
-	dobra_t -= dt
-	if not duplas and eco.hp <= int(eco.max_hp * 0.3):
-		duplas = true
-		main.hud.notice("DOBRAS DUPLAS  ·  troque de forma ao cruzar a costura")
-	if duplas:
-		costura = CX + 520.0 * sin(t * 0.45)
-	if dobra_t <= 0.0:
-		dobra_i = (dobra_i + 1) % 4
-		if dobra_i == 0:
-			voltas += 1
-		dobra_t = DOBRA_RAPIDA if voltas > 0 else DOBRA_T
-		trans_t = TRANSICAO
-		AudioMgr.sfx("eco_dobra", Vector2.INF, -2.0, 0.0)
-		main.add_shake(6.0)
+	if main.cena != null:
+		return
 	if trans_t > 0.0:
 		_luzes(false)
 		return
@@ -873,8 +946,8 @@ func _ato3(dt: float, p: Player) -> void:
 
 
 func _process(dt: float) -> void:
-	# câmera: aberta na arena, normal no corredor e no Poço
-	if main.cam != null:
+	# câmera: aberta na arena, normal no corredor e no Poço (numa cena, quem manda é a Cena)
+	if main.cam != null and main.cena == null:
 		var z := 1.1
 		if level.boss_cam != Vector2.INF:
 			z = 0.78

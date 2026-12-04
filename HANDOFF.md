@@ -705,3 +705,17 @@ Relatório completo, com tabela de achados, decisões e testes: `docs/revisao_ge
 - **EC107 (A Inversão):** `CcFinal` usa agarrar, espelho, mão (Daymon em X − 134 s, Eco espelhado em X + 114 s) e a dissolução com os tempos do roteiro de arte (1.935 ms); o epílogo usa o último quadro da dissolução.
 - **CC50:** fundo da arena (`_draw_arena`) sobre `ARENA` a 0,5; a variante `CC50_ato_iii` entra do Ato III em diante. O anel e os soquetes continuam desenhados por cima.
 - `tools/captura_camara.gd` ganhou a transição da dobra, o colosso, o agarrar e a mão.
+
+## 24. Reformulação de Umbra e da luta final (04/12/2026)
+
+Pedido do João: as mecânicas de Umbra e da Câmara estavam confusas e pouco explicadas. O plano e o que entrou estão em `docs/fases/umbra_final/reformulacao.md`.
+
+- **Umbra 2.0:** `Umbra.layout()` refeito em oito capítulos (Chegada, Inversão, A luz, A Sombra, Atravessar, Os Faróis, O Instante, O Coração). Cada lição começa numa sala segura (`cfg["seguras"]`, Exposição até 0,9) com falas da IRIS por trecho (`cfg["falas"]`, uma vez cada, guardadas em `events`) e uma linha de objetivo no HUD (`hud.set_objetivo`). Uma Lanterna Negra no fim de cada capítulo. O Instante e o Coração foram deslocados em `Umbra.DX` (9.700 px); a sala c4 saiu. Saíram as Correntes, o Espelho de Fase, as Placas e as Portas.
+- **Ambientes:** `UmArt.CAPITULOS` dá o tom de cada capítulo (terreno, fundo, névoa, ilhas viradas, jardim); `UmTerreno`, `UmFundo`, `UmMoldura` e a poeira leem `UmArt.ambiente(x, chave)`, misturado 350 px em volta das divisas. Título "CAPÍTULO N" na primeira entrada.
+- **Sombras:** acordam só depois que o Espectro passa; `UmSombra.ensaio` não machuca (sala segura).
+- **Instante:** barra do tempo no alto (`hud.set_medidor`), marcas da escada e do clarão; o Relógio não reabre com o mesmo E que o solta.
+- **Paralaxe:** poeira e moldura UM57 presas ao mundo (antes acompanhavam a câmera).
+- **Cenas:** `scripts/cena.gd` (`Cena.tocar`): faixas, câmera guiada (`main._cam_target` segue `cena.cam_pos`), falas, título, tremor, câmera lenta, som; segurar E pula. Usado no despertar da máquina, entre os atos, em cada mundo do Ato II, no Poço, na queda do colosso e antes da alavanca.
+- **Luta final:** Ato I "Reflexo" (humano; o agarrão que erra deixa o Eco exposto); Ato II um mundo por vez, só a forma do mundo fere, o Eco não copia, 3 acertos por mundo; Ato III com objetivo por trecho; tiros finais com câmera lenta curta.
+- **Lince:** pulo na parede mais fácil de controlar (ver o documento).
+- **Testes:** `test_umbra` e `test_camara` reescritos para o novo fluxo (pular cena com `_pular_cena`). Regenerar a cena de Umbra depois de mexer em `layout()`: `godot --headless --path . --script res://tools/gerar_cenas_finais.gd -- fase=umbra` (APAGA edições feitas no Godot).
