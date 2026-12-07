@@ -264,6 +264,7 @@ Roteiro: [roteiro_fase4_e_final.md](../docs/fases/umbra_final/roteiro_fase4_e_fi
 | CC54 | Corredor do Hélix fraturado | ENTREGUE | [CC54](pedidos/EC_lote3_final.md#cc54-corredor-do-hélix-fraturado) | [PNGs, âncoras e aferição](entregas/CC54/ENTREGA.md) | Aprovada no fluxo combinado em 04/12/2026 |
 | CC55 | HUD da final | ENTREGUE | [CC55](pedidos/EC_lote3_final.md#cc55-hud-da-final-seletor-de-dobra-ciclo-e-barras) | [PNGs, âncoras e aferição](entregas/CC55/ENTREGA.md) | Aprovado no fluxo combinado em 04/12/2026 |
 | CC60 | Daymon nas cenas da Câmara | ENTREGUE | [CC60](pedidos/EC_lote3_final.md#cc60-daymon-nas-cenas-da-câmara) | [PNGs, âncoras e aferição](entregas/CC60/ENTREGA.md) | Aprovada no fluxo combinado em 07/12/2026 |
+| CC70 | Quadros de história de Umbra | ENTREGUE | [CC70](pedidos/EC_lote3_final.md#cc70-quadros-de-história-de-umbra) | [Painéis e aferição](entregas/CC70/ENTREGA.md) | Aprovada explicitamente em 07/12/2026 |
 
 **Integração no jogo (03/12/2026):** UM10–UM14, UM30–UM32, UM50–UM61, UM63, UM70–UM72, UM90 e EC100–EC103 estão no jogo (detalhes no HANDOFF, seção 21). Umbra e a Câmara Central viraram cenas editáveis no Godot (`scenes/fases/umbra.tscn` e `camara.tscn`). Faltam UM62 (Farol), EC104 em diante e a arte da Câmara (CC50–CC55), que seguem desenhados no código.
 
