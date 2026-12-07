@@ -91,6 +91,13 @@ func _correr_pulando(ate: float, beiradas: Array, limite := 12.0) -> void:
 	_release_all()
 
 
+func _pular() -> void:
+	if game.cena != null:
+		game.cena._pular()
+	for k in 5:
+		await physics_frame
+
+
 func _usar_lanterna(x: float) -> void:
 	await _place(Vector2(x, 690))
 	await _wait(0.2)
@@ -112,6 +119,8 @@ func _run() -> void:
 	root.add_child(game)
 	await _wait(0.6)
 	_check(game.level != null and game.level.id == "umbra", "Umbra carrega")
+	_check(game.cena != null and game.cena.quadro == "CC70_painel_1", "a chegada abre com o quadro C2 (CC70)")
+	await _pular()
 	_check(_p().form == "espectro" and _p().spec != null, "Daymon é o Espectro")
 	_check(game.level.umbra != null and game.level.umbra.luzes.size() >= 10, "luzes de Umbra montadas (%d)" % game.level.umbra.luzes.size())
 	# os Registros abrem um painel e pausam o jogo: fora do caminho do teste
@@ -441,7 +450,10 @@ func _run() -> void:
 	await _walk_to(14760.0 + I, 1.0)
 	await _wait(0.3)
 	_check(eco.estado == "cena" and _p().controls_locked, "tocando o fragmento, a sombra se solta e vira o Eco")
-	await _wait(2.8)
+	await _wait(1.6)
+	_check(game.cena != null and game.cena.quadro == "CC70_painel_2", "o quadro C4 (CC70) mostra o Eco arrancando o fragmento")
+	await _pular()
+	await _wait(1.2)
 	_check(eco.estado == "foge" and game.level.umbra.frag_roubado and not _p().controls_locked, "o Eco foge com o fragmento")
 	_check(game.hud.objetivo.contains("Eco"), "objetivo da perseguição (%s)" % game.hud.objetivo)
 	var tc := 0.0
@@ -474,7 +486,10 @@ func _run() -> void:
 	_release_all()
 	_check(eco.alcances == 3 and game.frags.has("umbra"), "três alcances no Eco e o fragmento 4 é recuperado (%.1f s, alcances %d)" % [tc, eco.alcances])
 	_check(membranas_ok >= 2, "o Eco fechou as Membranas e o Atravessar passou (%d)" % membranas_ok)
-	await _wait(3.5)
+	await _wait(1.6)
+	_check(game.cena != null and game.cena.quadro == "CC70_painel_3", "o quadro C5 (CC70): \"Nos vemos em casa\"")
+	await _pular()
+	await _wait(1.9)
 	_check(game.level.return_rift != null, "a fenda de volta ao Hélix se abre")
 
 	# --- vazio: cair do fim da chegada volta ao ponto seguro com 1 de dano

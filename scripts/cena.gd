@@ -10,6 +10,8 @@ extends CanvasLayer
 ##       {"chama": func(): ...},                                       # roda na hora (ou ao pular)
 ##       {"titulo": ["ATO II", "Quatro Mundos"]},
 ##       {"tremor": 12.0}, {"lento": 0.3, "t": 0.8},                    # câmera lenta por t s (tempo real)
+##       {"quadro": "CC70_painel_1", "t": 6.0, "de": [Vector2(957, 542), 1.04], "para": [Vector2(898, 566), 1.09],
+##        "fala": "..."},                                              # quadro de história na tela inteira
 ##   ], func(): ...)                                                   # ao terminar
 
 signal terminou
@@ -37,6 +39,10 @@ var pular_t := 0.0
 var saindo := false
 var tela: Control
 var lento_t := 0.0
+var quadro := ""             # quadro de história em tela (some com um esmaecimento quando a etapa acaba)
+var quadro_e: Dictionary = {}
+var quadro_t := 0.0
+var quadro_a := 0.0
 
 
 static func tocar(m, lista: Array, ao_fim := Callable()) -> Cena:
@@ -65,12 +71,19 @@ func _ready() -> void:
 	_proxima()
 
 
+var _travado_antes := false
+
+
+## Trava o jogador durante a cena e devolve, no fim, o estado de antes (quem já estava travado continua travado).
 func _trava(on: bool) -> void:
 	var p = main.player
 	if p != null and is_instance_valid(p):
-		p.controls_locked = on
 		if on:
+			_travado_antes = p.controls_locked
+			p.controls_locked = true
 			p.velocity.x = 0.0
+		else:
+			p.controls_locked = _travado_antes
 	main.hud.visible = not on
 
 
@@ -88,6 +101,13 @@ func _proxima() -> void:
 		cam_dur = float(e.get("t", 1.0))
 		zoom_de = main.cam.zoom.x if main.cam != null else 1.0
 		zoom_para = float(e.get("zoom", zoom_de))
+	elif e.has("quadro"):
+		quadro = e["quadro"]
+		quadro_e = e
+		quadro_t = 0.0
+		fala = String(e.get("fala", ""))
+		fala_t = 0.0
+		AudioMgr.sfx("modulo", Vector2.INF, -12.0, 0.0)
 	elif e.has("fala"):
 		fala = e["fala"]
 		fala_t = 0.0
@@ -136,9 +156,20 @@ func _process(dt: float) -> void:
 			return
 	else:
 		pular_t = 0.0
+	var em_quadro := i < etapas.size() and (etapas[i] as Dictionary).has("quadro")
+	quadro_a = move_toward(quadro_a, 1.0 if em_quadro else 0.0, real * 2.5)
+	if quadro_a <= 0.0 and not em_quadro:
+		quadro = ""
 	if i < etapas.size():
 		var e: Dictionary = etapas[i]
-		if e.has("cam"):
+		if e.has("quadro"):
+			quadro_t += real
+			fala_t += real
+			var dur := float(e.get("t", 5.0))
+			var avanca2 := Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("confirm")
+			if quadro_t >= dur or (avanca2 and quadro_t > 0.6):
+				_proxima()
+		elif e.has("cam"):
 			var k := clampf(et / maxf(cam_dur, 0.01), 0.0, 1.0)
 			var s := k * k * (3.0 - 2.0 * k)
 			cam_pos = cam_de.lerp(cam_para, s)
@@ -183,6 +214,11 @@ func _fim() -> void:
 
 func _draw_tela() -> void:
 	var sz := tela.get_viewport_rect().size
+	if quadro != "" and quadro_a > 0.0:
+		tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, quadro_a))
+		var dur := float(quadro_e.get("t", 5.0))
+		UmArt.quadro(tela, quadro, sz, quadro_t / dur, quadro_e.get("de", [Vector2(960, 540), 1.04]),
+			quadro_e.get("para", [Vector2(960, 540), 1.08]), quadro_a)
 	var h := sz.y * FAIXA * faixa_k
 	tela.draw_rect(Rect2(0, 0, sz.x, h), Color(0, 0, 0))
 	tela.draw_rect(Rect2(0, sz.y - h, sz.x, h), Color(0, 0, 0))

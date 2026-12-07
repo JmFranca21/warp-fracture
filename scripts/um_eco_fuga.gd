@@ -13,6 +13,7 @@ const VEL := 260.0
 var umbra: Umbra
 var level: Level
 var frag_pos := Vector2.ZERO
+var _quadro_c4 := false
 var paradas: Array = []           # x onde ele para e abre uma fenda
 var fim_x := 0.0
 var y_voo := -270.0
@@ -62,7 +63,14 @@ func _physics_process(dt: float) -> void:
 			if p != null and p.spec != null and p.spec.center().distance_to(frag_pos) < 48.0:
 				_cena(p)
 		"cena":
-			# a sombra se levanta do chão debaixo do Espectro, sobe até o fragmento e o arranca
+			# a sombra se levanta do chão debaixo do Espectro, sobe até o fragmento e o arranca; no puxão, o quadro C4
+			# (CC70, quadro 2) toma a tela e a cena espera ele acabar
+			if st >= 1.6 and not _quadro_c4:
+				_quadro_c4 = true
+				Cena.tocar(umbra.main, [{"quadro": "CC70_painel_2", "t": 5.0, "de": [Vector2(963, 537), 1.04],
+					"para": [Vector2(981, 549), 1.08], "fala": "ECO: \"Isso é meu também.\""}])
+			if umbra.main.cena != null:
+				st = minf(st, 1.7)
 			if st < 1.2:
 				global_position = global_position.lerp(frag_pos + Vector2(-40, 60), dt * 2.0)
 			elif st < 1.6:
@@ -112,8 +120,10 @@ func _physics_process(dt: float) -> void:
 			if st > 1.2:
 				estado = "fim"
 				_play("vanish")
-				umbra.main.hud.notice("Eco: \"Nos vemos em casa.\"")
 				AudioMgr.sfx("eco_dobra", global_position, -2.0, 0.0)
+				# C5 · "Nos vemos em casa" (CC70, quadro 3)
+				Cena.tocar(umbra.main, [{"quadro": "CC70_painel_3", "t": 4.0, "de": [Vector2(937, 545), 1.04],
+					"para": [Vector2(900, 557), 1.09], "fala": "ECO: \"Nos vemos em casa.\""}])
 	if estado != "abre":
 		_rasgo_a = maxf(0.0, _rasgo_a - dt * 3.0)
 	spr.flip_h = face < 0.0

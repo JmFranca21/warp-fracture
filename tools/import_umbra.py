@@ -1,5 +1,5 @@
 """Importa a arte aprovada de Umbra (lote 2: UM10–UM90), do Eco final (lote 3: EC100–EC107) e da Câmara
-(CC50 em diante) para o jogo,
+(CC50 em diante; os quadros de história CC70–CC72 vão inteiros para assets/camara/historia) para o jogo,
 sem tocar nos originais em colaboracao/entregas/.
 
 uso: python3 tools/import_umbra.py
@@ -29,7 +29,7 @@ def sha(p: Path) -> str:
 
 
 def main() -> int:
-    ids = sorted([d.name for d in SRC.iterdir() if d.is_dir() and re.fullmatch(r"UM[1-9]\d|EC10[0-9]|CC5\d", d.name)])
+    ids = sorted([d.name for d in SRC.iterdir() if d.is_dir() and re.fullmatch(r"UM[1-9]\d|EC10[0-9]|CC[5-7]\d", d.name)])
     total = 0
     for i in ids:
         pasta = SRC / i
@@ -42,7 +42,7 @@ def main() -> int:
         for png in sorted(pasta.glob("*.png")):
             if any(png.stem.endswith(s) for s in REVISAO):
                 continue
-            dest = out / (png.stem + ".webp")
+            dest = (out / "historia" if i[:3] == "CC7" else out) / (png.stem + ".webp")
             if dest.exists() and dest.stat().st_mtime > png.stat().st_mtime:
                 continue                       # já importada
             h = sha(png)
@@ -52,9 +52,14 @@ def main() -> int:
             im = Image.open(png)
             im = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") else im.convert("RGB")
             # o glifo do portal e os ícones do HUD (UM90) ficam em resolução cheia: são pequenos e desenhados na tela
-            meia = im if i == "UM90" else im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
-            dest = out / (png.stem + ".webp")
-            meia.save(dest, "WEBP", lossless=True, quality=100, method=6)
+            if i[:3] == "CC7":
+                # quadros de história (CC70–CC72): telas inteiras de 1.920 × 1.080, em resolução cheia e com perdas leves
+                meia = im
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                meia.save(dest, "WEBP", quality=92, method=6)
+            else:
+                meia = im if i == "UM90" else im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+                meia.save(dest, "WEBP", lossless=True, quality=100, method=6)
             total += 1
             print(f"{png.name:32s} {im.width}×{im.height} -> {dest.relative_to(ROOT)} {meia.width}×{meia.height}")
     print(f"{total} folhas importadas")

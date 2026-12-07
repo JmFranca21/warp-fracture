@@ -107,6 +107,7 @@ func _run() -> void:
 	_check(game.level != null and game.level.id == "camara" and _cam() != null, "a Câmara Central carrega")
 	_check(_p().form == "human", "Daymon chega humano")
 	_check(_cam().soquetes.size() == 4, "quatro soquetes na arena")
+	await _arte_final()
 	await _corredor_e_instalacao()
 	await _ato1()
 	await _seletor()
@@ -139,8 +140,14 @@ func _corredor_e_instalacao() -> void:
 		await _place(s.global_position + Vector2(-10, -2))
 		await _wait(0.2)
 		await _tap("interact")
-		await _wait(0.3)
-		_check(s.universo == Camara.ORDEM[i], "soquete %d recebe %s" % [i + 1, s.universo])
+		await _wait(0.2)
+		var anim := false
+		for n in _p().get_parent().get_children():
+			if n is CcDaymon and n.folha == "CC60_instalar":
+				anim = true
+		_check(anim and _p().controls_locked and not _p().rig.visible, "Daymon instala o fragmento com a animação da CC60")
+		await _wait(1.0)
+		_check(s.universo == Camara.ORDEM[i] and (i == 3 or not _p().controls_locked) and _p().rig.visible, "soquete %d recebe %s" % [i + 1, s.universo])
 		_check(_cam()._mix()[s.universo] > -10.0, "a camada de %s entra no tema" % s.universo)
 	await _wait(1.5)
 	_check(game.events.has("cc_instalado") and game.cena != null and game.cena.layer > 0, "a máquina liga: cena do despertar (faixas e câmera guiada)")
@@ -369,7 +376,7 @@ func _ato3() -> void:
 	c.vazio_y = _p().global_position.y + 20.0
 	await _wait(1.2)
 	_check(_p().hp == hp0 - 1 and _p().global_position.distance_to(Camara.SECOES[1][0]) < 20.0 and c.vazio_y > _p().global_position.y + 300.0,
-		"o vazio alcança: 1 de dano, volta ao começo do trecho e o vazio recua (hp %d, %s)" % [_p().hp, _p().global_position.round()])
+		"o vazio alcança: 1 de dano, volta ao começo do trecho e o vazio recua (hp %d → %d, %s, vazio %.0f)" % [hp0, _p().hp, _p().global_position.round(), c.vazio_y])
 	_p().hp = _p().max_hp
 	c.secao = 0
 	c.vazio_y = 1e9        # a subida abaixo testa o caminho, sem o vazio
@@ -489,7 +496,15 @@ func _final() -> void:
 	await _place(c.alavanca.global_position + Vector2(10, -2))
 	await _wait(0.2)
 	await _tap("interact")
-	await _wait(2.0)
+	await _wait(1.0)
+	_check(absf(c.alavanca.angulo + 0.8) < 0.01, "Daymon puxa a alavanca (CC60): a manopla acompanha a mão")
+	await _wait(2.6)
+	var f0: CcFinal = null
+	for n in game.get_children():
+		if n is CcFinal:
+			f0 = n
+	_check(f0 != null and f0.est == "espelho", "o quadro da tela dividida (CC71) abre a Inversão (%s)" % (f0.est if f0 != null else "-"))
+	await _wait(3.6)
 	var f: CcFinal = null
 	for n in game.get_children():
 		if n is CcFinal:
@@ -508,7 +523,9 @@ func _final() -> void:
 	_check(f.est == "mao", "barra cheia: estender a mão (%s)" % f.est)
 	await _wait(0.5)
 	await _tap("interact")
-	await _wait(19.0)
+	await _wait(1.0)
+	_check(f.est == "toque", "o toque pintado (CC71) abre a dissolução")
+	await _wait(20.5)
 	_check(f.est in ["epilogo", "creditos"], "")
 	await _wait(2.5)
 	_check(f.est in ["epilogo", "creditos"], "a fumaça entra no traje e a montagem passa (%s)" % f.est)
@@ -524,6 +541,16 @@ func _final() -> void:
 
 
 ## O laboratório com os quatro fragmentos: a fenda para a Câmara Central fica aberta ao lado do Receptáculo.
+func _arte_final() -> void:
+	var falta := []
+	for n in ["CC60_instalar", "CC60_alavanca", "CC60_agarrado", "CC60_mao", "CC60_monitor", "CC70_painel_1", "CC70_painel_2",
+			"CC70_painel_3", "CC71_painel_1", "CC71_painel_2", "CC71_painel_3", "CC71_painel_4", "CC71_painel_5",
+			"CC72_painel_1", "CC72_painel_2", "CC72_painel_3", "CC72_creditos", "UM54_coracao"]:
+		if UmArt.tex(n) == null:
+			falta.append(n)
+	_check(falta.is_empty(), "as folhas da CC60 e os quadros CC70–CC72 carregam %s" % str(falta))
+
+
 func _lab() -> void:
 	game.auto.erase("god")
 	game.menu.visible = false

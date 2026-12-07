@@ -61,8 +61,13 @@ func _run() -> void:
 	await _put(Vector2(900, 0))
 	await _shot("cc_corredor")
 	await _put(Vector2(2200, 0))
-	c.soquetes[0].encaixar("verdamia", false)
+	await _put(c.soquetes[0].global_position + Vector2(-30, 0))
+	c.instalar(c.soquetes[0])
+	await create_timer(0.62).timeout
+	await _shot("cc_instalar_daymon")
+	await create_timer(0.6).timeout
 	c.soquetes[2].encaixar("deserto", false)
+	await _put(Vector2(2200, 0))
 	await _frames(40)
 	await _shot("cc_instalacao")
 	c.soquetes[1].encaixar("nivaria", false)
@@ -138,33 +143,55 @@ func _run() -> void:
 	await _frames(60)
 	await _shot("cc_golpe_final")
 	c._golpe_final_pronto()
+	await _put(c.alavanca.global_position + Vector2(-40, 0))
+	c.fase = "fim_luta"
 	c.inversao()
-	await create_timer(0.9).timeout
+	await create_timer(0.55).timeout
+	await _shot("cc_alavanca")
+	await create_timer(1.05).timeout
+	await _shot("cc_agarrado")
+	await create_timer(1.3).timeout
 	await _shot("cc_agarra")
-	await create_timer(1.1).timeout
 	var f: CcFinal = null
 	for n in game.get_children():
 		if n is CcFinal:
 			f = n
+	f._passa("espelho")
+	f.et = 1.6
+	await _frames(6)
+	await _shot("cc_espelho")
+	f._passa("dividida")
 	f.barra = 0.7
 	f.fala = 2
+	await _frames(4)
 	await _shot("cc_inversao")
 	f._passa("mao")
 	f.et = 0.9
 	await _frames(4)
 	await _shot("cc_mao")
 	f._passa("toque")
-	f.et = 1.8
-	await _frames(20)
+	f.et = 1.0
+	await _frames(4)
+	await _shot("cc_toque_pintado")
+	f.et = 3.4
+	await _frames(4)
 	await _shot("cc_toque")
-	f._passa("montagem")
-	f.et = 7.5
-	await _frames(10)
-	await _shot("cc_montagem")
+	for i in 4:
+		f._passa("montagem")
+		f.et = 1.5 + i * 3.0
+		await _frames(4)
+		await _shot("cc_montagem_%d" % i)
 	f._passa("epilogo")
-	f.et = 7.0
-	await _frames(10)
-	await _shot("cc_epilogo")
+	f.et = 3.6
+	await _frames(4)
+	await _shot("cc_epilogo_1")
+	f.et = 9.0
+	await _frames(4)
+	await _shot("cc_epilogo_2")
+	f._passa("creditos")
+	f.cred_y = 600.0
+	await _frames(4)
+	await _shot("cc_creditos")
 	f._passa("sinal")
 	f.et = 4.0
 	await _frames(10)

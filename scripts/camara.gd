@@ -392,9 +392,31 @@ func _cone_tex() -> Texture2D:
 
 
 # ------------------------------------------------------------------ instalação
+## C7 · Daymon instala o fragmento (CC60, 8 quadros): fica de frente para o soquete, a mão encaixa no quadro 6.
+var _instalando := false
+
+
 func instalar(s: CcSoquete) -> void:
-	if fase not in ["corredor", "instalacao"]:
+	if fase not in ["corredor", "instalacao"] or _instalando:
 		return
+	var p: Player = main.player
+	if p == null or p.form != "human":
+		_encaixa(s)
+		return
+	_instalando = true
+	p.facing = 1 if s.global_position.x >= p.global_position.x else -1
+	p.global_position.x = s.global_position.x - 27.5 * p.facing     # a mão do quadro 6 no encaixe (62 px acima do piso)
+	p.velocity = Vector2.ZERO
+	p.controls_locked = true
+	CcDaymon.tocar(p, "CC60_instalar", func(q: int):
+		if q == 5:
+			_encaixa(s), func():
+		_instalando = false
+		if main.cena == null and fase in ["corredor", "instalacao"]:
+			p.controls_locked = false)
+
+
+func _encaixa(s: CcSoquete) -> void:
 	var u: String = ORDEM[_instalados()]
 	s.encaixar(u, true)
 	main.events["cc_soq_%d" % s.idx] = u
@@ -648,12 +670,31 @@ func _golpe_final_pronto() -> void:
 
 
 ## A alavanca: começa a Inversão (cena interativa, sem derrota).
+## C8 · Daymon puxa a alavanca (CC60, 6 quadros; a manopla acompanha a mão) e é agarrado pelas costas (CC60,
+## 4 quadros): então a tela vira a cena da Inversão.
 func inversao() -> void:
+	if fase == "inversao":
+		return
 	fase = "inversao"
 	var p: Player = main.player
 	p.controls_locked = true
 	p.velocity = Vector2.ZERO
 	main.hud.hide_tip()
+	if alavanca != null and p.form == "human":
+		p.facing = 1
+		p.global_position.x = alavanca.global_position.x - 58.6
+		var angs := [-0.5, -0.58, -0.69, -0.8]
+		CcDaymon.tocar(p, "CC60_alavanca", func(q: int):
+			if q >= 2:
+				alavanca.angulo = angs[q - 2], func():
+			main.add_shake(8.0)
+			AudioMgr.sfx("eco_agarra", Vector2.INF, -4.0, 0.0)
+			CcDaymon.tocar(p, "CC60_agarrado", Callable(), func(): _abre_final(), true))
+		return
+	_abre_final()
+
+
+func _abre_final() -> void:
 	var f := CcFinal.new()
 	f.main = main
 	f.camara = self

@@ -5,8 +5,9 @@ extends CanvasLayer
 ##   3. "Estender a mão" (E, a única opção) · 4. as mãos se tocam: o Eco vira fumaça e entra nas faixas do traje
 ##   (violeta por um segundo, depois ciano) · 5. montagem dos quatro universos se curando e os portais fechando
 ##   6. epílogo no Hélix de manhã, IRIS reinicia · 7. créditos com o tema completo · 8. "quinto sinal detectado".
-## Salva "jogo_completo" e libera o Modo Fratura. Agarrar, espelho, mão e dissolução com as folhas EC107
-## (células de 768 × 512, pivô (384, 496), a 0,55× na tela); montagem, epílogo e créditos provisórios até CC70–CC72.
+## Salva "jogo_completo" e libera o Modo Fratura. Agarrar, espelho e dissolução com as folhas EC107 (células de
+## 768 × 512, pivô (384, 496), a 0,55× na tela); a mão do Daymon com a CC60. Quadros de história: o toque e os
+## quatro mundos se curando (CC71, e a UM54 para Umbra), o epílogo, os créditos e o quinto sinal (CC72).
 
 const FALAS := ["Se você fechar, eu fico sozinho de novo.", "Eu lembro de tudo que você lembra.", "Eu sou o que ficou do lado de lá."]
 const BARRA_T := 12.0
@@ -66,8 +67,12 @@ func _physics_process(dt: float) -> void:
 	match est:
 		"agarra":
 			if et > 1.6:
-				_passa("dividida")
+				_passa("espelho")
 				AudioMgr.music("final_piano")
+		"espelho":
+			# o quadro da tela dividida (CC71, quadro 1) antes da parte jogável
+			if et > 3.5 or (conf and et > 0.8):
+				_passa("dividida")
 		"dividida":
 			segura = e_press
 			if segura:
@@ -84,7 +89,7 @@ func _physics_process(dt: float) -> void:
 				AudioMgr.sfx("cura", Vector2.INF, 0.0, 0.0)
 				AudioMgr.sfx("eco_dobra", Vector2.INF, -4.0, 0.0)
 		"toque":
-			if et > 4.2:
+			if et > 6.2:
 				_passa("montagem")
 				AudioMgr.sfx("portal", Vector2.INF, -4.0, 0.0)
 		"montagem":
@@ -94,7 +99,7 @@ func _physics_process(dt: float) -> void:
 				_passa("epilogo")
 				AudioMgr.music("")
 		"epilogo":
-			if et > 9.0 or (conf and et > 2.0):
+			if et > 11.0 or (conf and et > 2.0):
 				_passa("creditos")
 				_salva()
 				camara.fase = "creditos"
@@ -140,6 +145,11 @@ func _draw_tela() -> void:
 			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(EcoFinal.MAGENTA, 0.25 * (1.0 - a)))
 			_ec107(sz, "EC107_agarrar", mini(5, int(et / 1.4 * 6.0)), 6, Vector2(sz.x * 0.5, sz.y * 0.8), false)
 			_texto(sz, sz.y * 0.14, "O Eco agarra Daymon pelas costas.", 22, Color(1, 0.85, 0.95, a))
+		"espelho":
+			var a := clampf(minf(et / 0.6, (3.5 - et) / 0.4), 0.0, 1.0)
+			tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0))
+			UmArt.quadro(tela, "CC71_painel_1", sz, et / 3.5, [Vector2(960, 540), 1.04], [Vector2(960, 560), 1.1], a)
+			_texto(sz, sz.y * 0.9, "Daymon na luz da máquina. O Eco, do outro lado do espelho.", 20, Color(0.9, 0.95, 1.0, a))
 		"dividida", "mao":
 			_dividida(sz)
 		"toque":
@@ -154,6 +164,12 @@ func _draw_tela() -> void:
 			_sinal(sz)
 
 
+## Legenda dos quadros: faixa escura translúcida atrás do texto (o céu de Ferrumgrado é claro).
+func _legenda(sz: Vector2, s: String) -> void:
+	tela.draw_rect(Rect2(0, sz.y * 0.1 - 30.0, sz.x, 44.0), Color(0, 0, 0, 0.45))
+	_texto(sz, sz.y * 0.1, s, 22, Color(1, 1, 1, 0.95))
+
+
 func _texto(sz: Vector2, y: float, s: String, tam: int, c: Color) -> void:
 	Art.text(tela, Vector2(0, y), s, tam, c, HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
 
@@ -164,6 +180,12 @@ func _ec107(sz: Vector2, nome: String, q: int, cols: int, pos: Vector2, flip: bo
 	tela.draw_set_transform(pos, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
 	UmArt.draw_cell(tela, nome, q, 768, 512, cols, Rect2(-Vector2(384, 496) * e, Vector2(768, 512) * e))
 	tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Célula q de uma folha CC60 (Daymon, 384 × 512, apoio (192, 472)) com os pés em pos, na mesma escala da EC107.
+func _cc60(sz: Vector2, nome: String, q: int, pos: Vector2) -> void:
+	var e := CENA * sz.y / 720.0
+	UmArt.draw_cell(tela, nome, q, 384, 512, 4, Rect2(pos - CcDaymon.APOIO * e, Vector2(384, 512) * e))
 
 
 ## Pivôs de Daymon e do Eco espelhado para as mãos se encontrarem no eixo da tela (EC107: X − 134 s e X + 114 s).
@@ -183,13 +205,13 @@ func _dividida(sz: Vector2) -> void:
 	tela.draw_line(Vector2(meio, 0), Vector2(meio, sz.y), Color(1, 1, 1, 0.5), 2.0)
 	if est == "dividida":
 		var par := _pares(sz, 150.0 * (1.0 - barra) + 30.0)
-		_ec107(sz, "EC107_mao", 0 if barra < 0.5 else 1, 6, par[0], false)
+		_cc60(sz, "CC60_mao", 0 if barra < 0.5 else 1, par[0])
 		_ec107(sz, "EC107_espelho", int(t * 8.0) % 6, 6, par[1], true)
 	else:
 		# "Estender a mão": elevar e estender (quadros 1–5) e parar perto do contato
 		var q := mini(4, 1 + int(et / 0.18))
 		var par := _pares(sz, 30.0 * (1.0 - clampf(et / 0.7, 0.0, 1.0)))
-		_ec107(sz, "EC107_mao", q, 6, par[0], false)
+		_cc60(sz, "CC60_mao", q, par[0])
 		_ec107(sz, "EC107_mao", 6 + q, 6, par[1], true)
 	if fala >= 0:
 		_texto(sz, sz.y * 0.16, "ECO: \"" + FALAS[fala] + "\"", 22, Color(1.0, 0.8, 0.95, 0.95))
@@ -208,64 +230,51 @@ func _dividida(sz: Vector2) -> void:
 ## O toque: contato (quadro 6 das duas fileiras da mão) e a dissolução da EC107 — a fumaça do Eco entra no
 ## Traje Âncora, as faixas ficam violetas (quadros 3–7) e voltam ao ciano (8–10).
 func _toque(sz: Vector2) -> void:
+	# o toque pintado (CC71, quadro 2) por 2 s; depois a dissolução da EC107 no escuro que clareia
+	const PINTADO := 2.0
 	var meio := sz.x / 2.0
-	var k := clampf(et / 1.2, 0.0, 1.0)
+	var d := et - PINTADO
+	var k := clampf(d / 1.2, 0.0, 1.0)
 	tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("120c1e").lerp(Color("1b2a3e"), k))
-	var ea := clampf(1.0 - (et - 1.2) / 1.2, 0.0, 1.0)
+	var ea := clampf(1.0 - (d - 1.2) / 1.2, 0.0, 1.0)
 	if ea > 0.0:
 		tela.draw_rect(Rect2(meio, 0, meio, sz.y), Color("07040c", ea))
-	var par := _pares(sz, 0.0)
-	if et < 0.12:
-		_ec107(sz, "EC107_mao", 5, 6, par[0], false)
-		_ec107(sz, "EC107_mao", 11, 6, par[1], true)
-	else:
-		var ms := (et - 0.12) * 1000.0
+	if d > 0.0:
+		var par := _pares(sz, 0.0)
+		var ms := d * 1000.0
 		var q := 0
 		while q < DISSOLVER_MS.size() - 1 and ms > DISSOLVER_MS[q]:
 			ms -= DISSOLVER_MS[q]
 			q += 1
 		_ec107(sz, "EC107_dissolver", q, 10, par[0], false)
-	if et > 2.8:
-		_texto(sz, sz.y * 0.18, "A máquina inverte.", 22, Color(0.85, 0.95, 1.0, clampf(et - 2.8, 0.0, 1.0)))
+	var pa := clampf(1.0 - (et - PINTADO) / 0.5, 0.0, 1.0)
+	if pa > 0.0:
+		UmArt.quadro(tela, "CC71_painel_2", sz, et / PINTADO, [Vector2(960, 470), 1.08], [Vector2(960, 470), 1.16], pa)
+		tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, clampf(0.6 - et * 2.0, 0.0, 0.6)))
+	if et > 4.8:
+		_texto(sz, sz.y * 0.18, "A máquina inverte.", 22, Color(0.85, 0.95, 1.0, clampf(et - 4.8, 0.0, 1.0)))
 
 
 func _montagem(sz: Vector2) -> void:
 	var i := mini(3, int(et / 3.0))
 	var k := fmod(et, 3.0) / 3.0
 	var u: String = Camara.ORDEM[i]
-	var c: Color = Camara.COR[u]
 	if et < 12.0:
+		# os quatro mundos se curando (CC71, quadros 3 a 5; Umbra com o ponto zero da UM54)
 		match u:
 			"verdamia":
-				tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("0b1f1c"))
-				for j in 7:
-					var x := sz.x * (0.08 + 0.14 * j)
-					var h := sz.y * (0.35 + 0.1 * sin(j * 1.7))
-					tela.draw_rect(Rect2(x - 8, sz.y - h, 16, h), Color("173a2c"))
-					tela.draw_colored_polygon(Art.ellipse(Vector2(x, sz.y - h), 60.0, 22.0, 18), Color("21543a"))
-				for j in 30:
-					var q := Vector2(fmod(j * 137.0, sz.x), sz.y * 0.9 - fmod(et * 30.0 + j * 41.0, sz.y * 0.7))
-					tela.draw_circle(q, 3.0, Color(c, 0.6))
-				_texto(sz, sz.y * 0.15, "Verdâmia: as luzes da floresta acalmam.", 22, Color(1, 1, 1, 0.85))
+				UmArt.quadro(tela, "CC71_painel_3", sz, k, [Vector2(1050, 520), 1.04], [Vector2(1100, 500), 1.1])
+				_legenda(sz, "Verdâmia: as luzes da floresta acalmam.")
 			"deserto":
-				tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("3a1d10"))
-				tela.draw_circle(Vector2(sz.x * 0.7, sz.y * 0.3), 60.0, Color(1.0, 0.8, 0.5, 0.7))
-				for j in 5:
-					var x := sz.x * (0.1 + 0.18 * j)
-					tela.draw_rect(Rect2(x, sz.y * 0.4, 50, sz.y * 0.6), Color("24120a"))
-				_texto(sz, sz.y * 0.15, "Ferrumgrado: as fábricas param. Silêncio.", 22, Color(1, 1, 1, 0.85))
+				UmArt.quadro(tela, "CC71_painel_4", sz, k, [Vector2(900, 560), 1.04], [Vector2(960, 600), 1.1])
+				_legenda(sz, "Ferrumgrado: as fábricas param. Silêncio.")
 			"nivaria":
-				tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("0c1124").lerp(Color("7a8fc0"), k * 0.6))
-				tela.draw_colored_polygon(PackedVector2Array([Vector2(0, sz.y), Vector2(sz.x * 0.3, sz.y * 0.45), Vector2(sz.x * 0.55, sz.y * 0.7),
-					Vector2(sz.x * 0.8, sz.y * 0.4), Vector2(sz.x, sz.y * 0.6), Vector2(sz.x, sz.y)]), Color("dfe8f6"))
-				_texto(sz, sz.y * 0.15, "Nivária: depois da longa noite, o céu clareia.", 22, Color(0.1, 0.12, 0.2, 0.85))
+				UmArt.quadro(tela, "CC71_painel_5", sz, k, [Vector2(900, 540), 1.04], [Vector2(760, 520), 1.1])
+				_legenda(sz, "Nivária: depois da longa noite, o céu clareia.")
 			"umbra":
-				tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("07060f"))
-				for j in 5:
-					var cc := Vector2(sz.x * (0.15 + 0.18 * j), sz.y * (0.5 + 0.1 * sin(j * 2.0)))
-					tela.draw_colored_polygon(Art.ellipse(cc, 70.0, 20.0, 12), UmArt.ROCHA[0])
-					tela.draw_line(cc + Vector2(-64, -4), cc + Vector2(64, -4), Color(UmArt.BORDA, 0.5), 2.0)
-				_texto(sz, sz.y * 0.15, "Umbra: só o vazio, quieto.", 22, Color(1, 1, 1, 0.85))
+				UmArt.quadro(tela, "UM54_coracao", sz, k, [Vector2(1600, 720), 1.0], [Vector2(1600, 700), 1.08], 1.0,
+					Rect2(320, 0, 2560, 1440))
+				_legenda(sz, "Umbra: só o vazio, quieto.")
 		tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0, clampf(1.0 - k * 6.0, 0.0, 1.0) * 0.8 + clampf((k - 0.85) * 6.0, 0.0, 1.0)))
 	else:
 		# os portais fechando um por um
@@ -278,41 +287,65 @@ func _montagem(sz: Vector2) -> void:
 
 
 func _epilogo(sz: Vector2) -> void:
-	var a := clampf(et / 1.5, 0.0, 1.0)
-	tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("0d131d"))
-	# o Hélix em silêncio, de manhã: a primeira luz natural do jogo, por uma rachadura no teto
-	var topo := Vector2(sz.x * 0.62, 0)
-	tela.draw_colored_polygon(PackedVector2Array([topo + Vector2(-20, 0), topo + Vector2(20, 0), Vector2(sz.x * 0.75, sz.y), Vector2(sz.x * 0.42, sz.y)]),
-		Color(1.0, 0.85, 0.55, 0.22 * a))
-	tela.draw_rect(Rect2(0, sz.y * 0.82, sz.x, sz.y * 0.18), Color("141c28"))
-	# Daymon com o ciano de volta: o último quadro da dissolução (o Eco já está no traje)
-	_ec107(sz, "EC107_dissolver", 9, 10, Vector2(sz.x * 0.55, sz.y * 0.82), false)
-	var linhas := ["IRIS: \"Sistemas estáveis.\"", "IRIS: \"Daymon... o traje registra uma assinatura a mais.\"", "IRIS: \"Ela é sua.\""]
-	for i in linhas.size():
-		var la := clampf((et - 1.5 - i * 2.2) / 0.6, 0.0, 1.0)
-		if la > 0.0:
-			Art.text(tela, Vector2(60, 80 + i * 34), linhas[i], 20, Color(0.85, 0.96, 1.0, la), HORIZONTAL_ALIGNMENT_LEFT, -1, 4)
+	# 1 · o Hélix de manhã (CC72, quadro 1): Daymon na luz, erguendo o olhar (CC60, monitor) · 2 · no terminal da IRIS
+	const TROCA := 4.6
+	tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0))
+	if et < TROCA + 0.5:
+		var a1 := clampf(minf(et / 1.2, (TROCA + 0.5 - et) / 0.5), 0.0, 1.0)
+		var m: Array = UmArt.quadro(tela, "CC72_painel_1", sz, et / TROCA, [Vector2(960, 535), 1.04], [Vector2(983, 515), 1.06], a1)
+		var q := 0
+		var ms := (et - 1.0) * 1000.0
+		while q < 3 and ms > float(CcDaymon.MS["CC60_monitor"][q]):
+			ms -= float(CcDaymon.MS["CC60_monitor"][q])
+			q += 1
+		var e: float = 1.42 * float(m[1])
+		var pes: Vector2 = (Vector2(600, 930) - (m[0] as Vector2)) * float(m[1])
+		UmArt.draw_cell(tela, "CC60_monitor", q, 384, 512, 4, Rect2(pes - CcDaymon.APOIO * e, Vector2(384, 512) * e),
+			Color(1, 1, 1, a1))
+		if et > 1.4:
+			Art.text(tela, Vector2(60, 80), "IRIS: \"Sistemas estáveis.\"", 20, Color(0.85, 0.96, 1.0, clampf((et - 1.4) / 0.6, 0.0, 1.0) * a1),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 4)
+	if et > TROCA:
+		var e2 := et - TROCA
+		var a2 := clampf(e2 / 0.6, 0.0, 1.0)
+		var m2: Array = UmArt.quadro(tela, "CC72_painel_2", sz, e2 / 6.0, [Vector2(950, 540), 1.05], [Vector2(975, 555), 1.09], a2)
+		var caixa := Vector2(134, 140) - (m2[0] as Vector2)
+		var linhas := ["IRIS: \"Daymon... o traje registra uma assinatura a mais.\"", "IRIS: \"Ela é sua.\""]
+		for i in linhas.size():
+			var la := clampf((e2 - 0.8 - i * 2.4) / 0.6, 0.0, 1.0)
+			if la > 0.0:
+				Art.text(tela, caixa * float(m2[1]) + Vector2(0, i * 34), linhas[i], 20, Color(0.85, 0.96, 1.0, la),
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 4)
 
 
 func _creditos(sz: Vector2) -> void:
-	tela.draw_rect(Rect2(Vector2.ZERO, sz), Color("04060c"))
-	var y := sz.y + 40.0 - cred_y
+	# a Máquina desligada (CC72): a rolagem corre na faixa escura do meio, (536, 76)–(1.384, 992) da imagem
+	var fim := CREDITOS.size() * 44.0 + 820.0
+	var m: Array = UmArt.quadro(tela, "CC72_creditos", sz, cred_y / fim, [Vector2(965, 540), 1.04], [Vector2(970, 550), 1.06])
+	var e: float = m[1]
+	var topo := (76.0 - (m[0] as Vector2).y) * e
+	var base := (992.0 - (m[0] as Vector2).y) * e
+	var cx := (680.0 - (m[0] as Vector2).x) * e       # à esquerda da Máquina (eixo em x 1.358 da imagem)
+	var y := base + 40.0 - cred_y
 	for l in CREDITOS:
-		if y > -40.0 and y < sz.y + 40.0:
-			_texto(sz, y, String(l[0]), int(l[1]), Color(0.85, 0.92, 1.0) if int(l[1]) >= 22 else Color(0.55, 0.65, 0.78))
+		if y > topo and y < base:
+			var borda := clampf(minf(y - topo, base - y) / 60.0, 0.0, 1.0)
+			var cor := Color(0.85, 0.92, 1.0) if int(l[1]) >= 22 else Color(0.55, 0.65, 0.78)
+			Art.text(tela, Vector2(cx - 330.0, y), String(l[0]), int(l[1]), Color(cor, borda), HORIZONTAL_ALIGNMENT_CENTER, 660.0, 4)
 		y += 44.0
 	Art.text(tela, Vector2(0, sz.y - 20), "ENTER: acelerar", 13, Color(1, 1, 1, 0.35), HORIZONTAL_ALIGNMENT_RIGHT, sz.x - 20)
 
 
 func _sinal(sz: Vector2) -> void:
+	# o vidro do terminal de perto (CC72, quadro 3), com as bolhas; o aviso no centro do vidro
+	var a := clampf(et / 0.8, 0.0, 1.0)
 	tela.draw_rect(Rect2(Vector2.ZERO, sz), Color(0, 0, 0))
-	var m := Rect2(sz.x / 2.0 - 220.0, sz.y / 2.0 - 110.0, 440.0, 220.0)
-	tela.draw_rect(m, Color("0a1a1c"))
-	tela.draw_rect(m, Color(0.3, 0.9, 0.8, 0.6), false, 2.0)
-	if fmod(t, 1.0) < 0.7:
-		_texto(sz, sz.y / 2.0 - 10.0, "QUINTO SINAL DETECTADO", 26, Color(0.4, 1.0, 0.85))
-	for i in 12:
-		var q := Vector2(m.position.x + 30.0 + fmod(i * 71.0, 380.0), m.end.y - fmod(et * 40.0 + i * 37.0, 200.0))
-		tela.draw_arc(q, 4.0 + i % 3, 0, TAU, 12, Color(0.5, 0.95, 1.0, 0.6), 1.5, true)
+	var m: Array = UmArt.quadro(tela, "CC72_painel_3", sz, et / 6.0, [Vector2(960, 540), 1.04], [Vector2(960, 540), 1.06], a)
+	var centro: Vector2 = (Vector2(960, 503) - (m[0] as Vector2)) * float(m[1])
+	if fmod(t, 1.0) < 0.7 and et > 0.8:
+		Art.text(tela, Vector2(0, centro.y + 8.0), "QUINTO SINAL DETECTADO", 26, Color(0.4, 1.0, 0.85), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
+	for i in 10:
+		var q := centro + Vector2(-200.0 + fmod(i * 71.0, 400.0), 150.0 - fmod(et * 40.0 + i * 37.0, 300.0))
+		tela.draw_arc(q, 4.0 + i % 3, 0, TAU, 12, Color(0.6, 0.95, 1.0, 0.45 * a), 1.5, true)
 	if et > 3.0:
 		_texto(sz, sz.y - 60.0, "FIM  ·  Modo Fratura liberado  ·  ENTER volta ao menu", 18, Color(1, 1, 1, 0.6 + 0.3 * sin(t * 3.0)))

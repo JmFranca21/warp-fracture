@@ -638,7 +638,8 @@ func _physics_process(dt: float) -> void:
 	var c := p.spec.center()
 	for db in dobras:
 		# Dobras do Eco: o trecho inverte a gravidade de quem entra (setas avisam)
-		if (db[0] as Rect2).has_point(c) and p.spec.z == Vector2.DOWN and p.spec.gs != db[1] and p.dash_t <= 0.0:
+		# (vale também no meio do Atravessar: antes, quem cruzava a Dobra atravessando ficava invertido)
+		if (db[0] as Rect2).has_point(c) and p.spec.z == Vector2.DOWN and p.spec.gs != db[1]:
 			p.spec.forcar_inversao()
 	var k := lit_at(c)
 	if p.dash_t > 0.0 or main.transitioning or p.spec.transform_t > 0.0:
@@ -672,6 +673,14 @@ var _fala := -1
 
 ## Capítulos (título na primeira vez), falas da IRIS (uma vez cada) e a linha de objetivo do trecho.
 func _roteiro(c: Vector2) -> void:
+	if main.cena != null:
+		return            # durante uma cena, nada de falas novas (elas tocam quando a cena acaba)
+	if not main.events.has("um_hist_1") and c.x < 1000.0:
+		# C2 · a chegada (CC70, quadro 1): o Daymon atravessa o vazio e o traje vira manto
+		main.events["um_hist_1"] = true
+		Cena.tocar(main, [{"quadro": "CC70_painel_1", "t": 6.0, "de": [Vector2(957, 542), 1.04], "para": [Vector2(898, 566), 1.09],
+			"fala": "IRIS: \"Umbra. Daymon, o traje está virando sombra... é assim que se anda aqui.\""}])
+		return
 	var cap := UmArt.capitulo(c.x)
 	if cap != _cap:
 		_cap = cap

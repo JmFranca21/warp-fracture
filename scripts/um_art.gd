@@ -71,8 +71,34 @@ static var _tex := {}
 static func tex(nome: String) -> Texture2D:
 	if not _tex.has(nome):
 		var dir := "res://assets/camara/" if nome.begins_with("EC") or nome.begins_with("CC") else "res://assets/umbra/"
+		if nome.begins_with("CC7"):
+			dir = "res://assets/camara/historia/"      # quadros de história (CC70–CC72), em resolução cheia
 		_tex[nome] = load(dir + nome + ".webp")
 	return _tex[nome]
+
+
+## Quadro de história (CC70–CC72, 1.920 × 1.080) cobrindo a tela, com o movimento lento de câmera das entregas:
+## de/para = [centro em px da imagem, zoom relativo ao quadro cheio], k de 0 a 1. Um retângulo da imagem (recorte)
+## pode substituir a imagem inteira (a UM54 do fecho da Inversão).
+## Devolve [canto superior esquerdo em px da imagem, escala]: um ponto da imagem vai para (ponto − canto) × escala.
+static func quadro(ci: CanvasItem, nome: String, sz: Vector2, k: float, de: Array, para: Array, alfa := 1.0,
+		recorte := Rect2()) -> Array:
+	var tx := tex(nome)
+	if tx == null:
+		return [Vector2.ZERO, 1.0]
+	var base := recorte if recorte.size != Vector2.ZERO else Rect2(Vector2.ZERO, Vector2(1920, 1080))
+	var s := smoothstep(0.0, 1.0, clampf(k, 0.0, 1.0))
+	var c: Vector2 = (de[0] as Vector2).lerp(para[0], s)
+	var z: float = lerpf(float(de[1]), float(para[1]), s)
+	var esc := maxf(sz.x / base.size.x, sz.y / base.size.y) * z
+	# o centro não deixa a borda da imagem aparecer
+	var meia := sz / esc / 2.0
+	c.x = clampf(c.x, base.position.x + meia.x, base.end.x - meia.x)
+	c.y = clampf(c.y, base.position.y + meia.y, base.end.y - meia.y)
+	var px := tx.get_size() / (Vector2(1920, 1080) if recorte.size == Vector2.ZERO else Vector2(3200, 1440))
+	var src := Rect2((c - meia) * px, meia * 2.0 * px)
+	ci.draw_texture_rect_region(tx, Rect2(Vector2.ZERO, sz), src, Color(1, 1, 1, alfa))
+	return [c - meia, esc]
 
 
 ## Uma célula da folha: tamanho e índice em pixels do original (a região é convertida para a textura importada).
