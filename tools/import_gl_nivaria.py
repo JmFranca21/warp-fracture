@@ -68,6 +68,7 @@ def monta(linhas, k, cel, pe, centro=False):
 
 
 FORTE = {"halo": (95, 50)}       # halo escuro forte (mortes dos inimigos)
+FUMACA = {"fumaca": True}        # inimigos do GL3: nuvem escura pintada em volta (gl_limpa.tira_fumaca)
 SEM_FUMACA = {"halo": (150, 30), "corte": 150}   # dano e morte do Yeti: a fumaça em volta some toda
 
 
@@ -82,7 +83,7 @@ def yeti():
 
 def morcego():
     k = 0.58
-    linhas = [quadros("GL3_morcego_fly", 6), quadros("GL3_morcego_dive", 6), quadros("GL3_morcego_death", 6, **FORTE)]
+    linhas = [quadros("GL3_morcego_fly", 6, **FUMACA), quadros("GL3_morcego_dive", 6, **FUMACA), quadros("GL3_morcego_death", 6, **FORTE, **FUMACA)]
     f = monta(linhas, k, (380, 260), (190, 130), centro=True)
     salva(f, os.path.join(OUT, "morcego.png"))
     salva(f[520:780], os.path.join(OUT, "morcego_morte.png"))
@@ -90,19 +91,19 @@ def morcego():
 
 def tartaruga():
     k = 0.6
-    anda = quadros("GL3_tartaruga_walk", 6)
-    esc = quadros("GL3_tartaruga_shield", 3)
+    anda = quadros("GL3_tartaruga_walk", 6, **FUMACA)
+    esc = quadros("GL3_tartaruga_shield", 3, **FUMACA)
     linha = anda + [anda[0], esc[1], esc[2], esc[2], esc[2], esc[2]]
     f = monta([linha], k, (300, 180), (150, 168))
     # linha 1: cada quadro espelhado no lugar
     g = np.concatenate([f[:, i * 300:(i + 1) * 300][:, ::-1] for i in range(12)], 1)
     salva(np.concatenate([f, g], 0), os.path.join(OUT, "tartaruga.png"))
-    salva(monta([quadros("GL3_tartaruga_death", 6, **FORTE)], k, (300, 260), (150, 248)), os.path.join(OUT, "tartaruga_morte.png"))
+    salva(monta([quadros("GL3_tartaruga_death", 6, **FORTE, **FUMACA)], k, (300, 260), (150, 248)), os.path.join(OUT, "tartaruga_morte.png"))
 
 
 def gelinho():
     k = 0.42
-    linhas = [quadros("GL3_gelinho_idle", 6), quadros("GL3_gelinho_attack", 6), quadros("GL3_gelinho_death", 6, **FORTE)]
+    linhas = [quadros("GL3_gelinho_idle", 6, fumaca=195, **SEM_FUMACA), quadros("GL3_gelinho_attack", 6, fumaca=195, **SEM_FUMACA), quadros("GL3_gelinho_death", 6, **FORTE, **FUMACA)]
     f = monta(linhas, k, (300, 240), (150, 228))
     salva(f, os.path.join(OUT, "gelinho.png"))
     salva(f[480:720], os.path.join(OUT, "gelinho_morte.png"))
@@ -299,13 +300,13 @@ def _pecas(img, limiar=20):
 
 
 def lote3():
-    """GL21–GL33: gruta, cristais, plataformas, bolas, escudo, Yeti congelado, gigante, poço e arena."""
+    """GL21–GL33: gruta, cristais, plataformas, bolas, Yeti congelado, gigante, poço e arena."""
     meta = {}
-    # GL21 / GL29 / GL32: pinturas de fundo
+    # GL21 / GL41 / GL32: pinturas de fundo
     g = abre("GL21_gruta_fundo"); g[..., 3] = 255
     salva(g, os.path.join(OUT, "gruta.png"))
-    s = reduz(abre("GL29_coracao_sala"), (1250, 833))
-    salva(_vinheta(s, 150), os.path.join(OUT, "gigante_peito.png"))
+    s = reduz(abre("GL41_cranio_interior"), (1250, 833))      # GL41: o oco da cabeça (antes, GL29 com costelas)
+    salva(_vinheta(s, 150), os.path.join(OUT, "gigante_cranio.png"))
     p = abre("GL32_fundo_poco"); p[..., 3] = 255
     salva(reduz(p, (768, 1152)), os.path.join(OUT, "fundo_poco.png"))
 
@@ -344,30 +345,25 @@ def lote3():
     b = celulas("GL24_bolas_neve", 8, halo=(0, 1), minimo=0.002)
     salva(np.concatenate([reduz(_sem_beira(c), (192, 256)) for c in b[4:]], 1), os.path.join(OUT, "fx_bola.png"))
 
-    # GL25: escudo da tartaruga
-    e = _recorta(abre("GL25_escudo_tartaruga"))
-    kk = 400 / e.shape[1]
-    salva(reduz(e, (400, e.shape[0] * kk)), os.path.join(OUT, "escudo.png"))
 
     # GL26: Yeti congelado, 8 quadros de 380×300 com os pés em (190, 290), mesmo tamanho do yeti.png
     q = quadros("GL26_yeti_congelado", 8, halo=(0, 1))
     x0, y0, x1, y1 = caixa(q[0])
     salva(monta([q], 190 / (y1 - y0), (380, 300), (190, 290)), os.path.join(OUT, "yeti_congelado.png"))
 
-    # GL27, GL33: tela inteira (as posições no jogo são medidas nela); o resto recortado
-    for ent, nome in (("GL27_gigante_rosto", "gigante_rosto"), ("GL33_arena", "gigante_arena")):
-        img = abre(ent)
-        img[..., 3] = np.where(img[..., 3] < 20, 0, img[..., 3])
-        if nome == "gigante_rosto":
-            # a nuca some antes do peito (a sala do coração fica logo atrás, no mesmo lugar do mundo)
-            img[..., 3] *= np.clip((930 - np.arange(img.shape[1])) / 150, 0, 1)[None, :]
-            img = img[:, :940]
-        salva(img, os.path.join(OUT, nome + ".png"))
-    for ent, nome, larg in (("GL28_gigante_mao", "gigante_mao", 760), ("GL30_coracao", "gigante_coracao", 420),
+    # GL33: tela inteira (as posições no jogo são medidas nela); o resto recortado
+    # (a cabeça do gigante, GL38, sai de tools/encaixa_cabeca.py, que também acerta o polígono)
+    img = abre("GL33_arena")
+    img[..., 3] = np.where(img[..., 3] < 20, 0, img[..., 3])
+    salva(img, os.path.join(OUT, "gigante_arena.png"))
+    for ent, nome, larg in (("GL28_gigante_mao", "gigante_mao", 760), ("GL39_cerebro_congelado", "gigante_cerebro", 480),
                             ("GL31_braco_poco", "gigante_braco", 560)):
         img = _recorta(abre(ent))
         kk = larg / img.shape[1]
         img = reduz(img, (larg, img.shape[0] * kk))
+        if nome == "gigante_braco":
+            # o pulso, cortado reto na arte, some no escuro do fundo do poço
+            img[..., 3] *= np.clip((img.shape[0] - np.arange(img.shape[0])) / 260, 0, 1)[:, None]
         salva(img, os.path.join(OUT, nome + ".png"))
         meta[nome] = [img.shape[1], img.shape[0]]
     print(json.dumps(meta))
@@ -375,7 +371,103 @@ def lote3():
         json.dump(meta, f, indent=1)
 
 
+def gelo_estalactite():
+    """GL34: gelo fino do lago (inteiro, rachado, quebrado), GL35: estalactites que caem e o estilhaço em tira."""
+    meta = {}
+    img = abre("GL34_gelo_fino")
+    img[..., 3] = np.where(img[..., 3] < 20, 0, img[..., 3])
+    faixas = [img[i * 341:(i + 1) * 341] for i in range(3)]
+    xs = [caixa(f, 20) for f in faixas]
+    x0, x1 = min(c[0] for c in xs), max(c[2] for c in xs)
+    linhas = [f[c[1]:c[3], x0:x1] for f, c in zip(faixas, xs)]
+    h = max(l.shape[0] for l in linhas)
+    folha = np.zeros((h * 3, x1 - x0, 4))
+    for i, l in enumerate(linhas):
+        folha[i * h:i * h + l.shape[0]] = l
+    a = linhas[0][..., 3] > 128
+    placa = np.median([np.argmin(a[:, c]) if not a[:, c].all() else a.shape[0] for c in range(a.shape[1]) if a[0, c] or a[1, c]])
+    salva(folha, os.path.join(OUT, "gelo_fino.png"))
+    meta["gelo_fino"] = {"linha": int(h), "placa": float(placa)}
+
+    cs = celulas("GL35_estalactites", 8, fumaca=205, halo=(150, 30), corte=120, minimo=0.002)
+    pecas, rects, x = [], [], 0
+    for c in cs[:4]:
+        c = _recorta(c)
+        kk = 300 / c.shape[0]
+        c = reduz(c, (c.shape[1] * kk, 300))
+        pecas.append(c)
+        rects.append([x, 0, c.shape[1], c.shape[0]])
+        x += c.shape[1] + 4
+    tira = np.zeros((300, x, 4))
+    for c, r in zip(pecas, rects):
+        cola(tira, c, r[0], 0)
+    salva(tira, os.path.join(OUT, "estalactites_gl.png"))
+    meta["estalactites"] = rects
+    salva(np.concatenate([reduz(_sem_beira(c), (192, 256)) for c in cs[4:]], 1), os.path.join(OUT, "fx_estalactite.png"))
+    print(json.dumps(meta))
+
+
+def pele_gigante():
+    """GL36: pele de pedra facetada do gigante (textura contínua, 1024×1024), puxada para o cinza-azul da cabeça (GL27)."""
+    img = abre("GL36_pele_gigante")[..., :3]
+    h, w = img.shape[:2]
+    # repete 3×3 antes de reduzir, para a borda continuar emendando
+    grande = np.tile(img, (3, 3, 1))
+    grande = np.concatenate([grande, np.full(grande.shape[:2] + (1,), 255.0)], -1)
+    peq = reduz(grande, (3072, 3072))[1024:2048, 1024:2048]
+    cor = np.array([83.0, 97.0, 134.0]) / np.median(img.reshape(-1, 3), 0)
+    peq[..., :3] *= 1.0 + (cor - 1.0) * 0.8
+    salva(peq, os.path.join(OUT, "pele_gigante.png"))
+
+
+def nevoa():
+    """GL37: fiapos de névoa em fundo preto. A luz vira o alfa; a cor fica clara e o jogo tinge."""
+    img = abre("GL37_nevoa_terror")[..., :3]
+    lum = img.max(-1)
+    a = np.clip((lum - 12.0) / (np.percentile(lum, 99.5) - 12.0), 0, 1) ** 0.75 * 255
+    h, w = lum.shape
+    tira, x = [], 0
+    for j in range(2):
+        for i in range(3):
+            c = np.zeros((h // 2, w // 3, 4))
+            c[..., :3] = 235
+            c[..., 3] = a[j * h // 2:(j + 1) * h // 2, i * w // 3:(i + 1) * w // 3]
+            # some antes da borda da célula: nada de corte reto
+            yy, xx = np.mgrid[0:c.shape[0], 0:c.shape[1]]
+            borda = np.minimum.reduce([yy, xx, c.shape[0] - 1 - yy, c.shape[1] - 1 - xx]) / 40.0
+            c[..., 3] *= np.clip(borda, 0, 1)
+            tira.append(reduz(c, (384, 384)))
+    salva(np.concatenate(tira, 1), os.path.join(OUT, "nevoa.png"))
+
+
+def nevasca():
+    """Riscos de neve soprada, retos: 6 células de 384×96 (o risco no meio da altura, a ponta na direita).
+
+    Feitos aqui mesmo (os rastros ondulados do GL40 pareciam outra coisa): um traço fino que afina nas
+    duas pontas, mais claro e mais grosso perto da ponta da frente, com um grão de neve ao longo dele.
+    """
+    rng = np.random.default_rng(40)
+    tira = np.zeros((96, 384 * 6, 4))
+    y, x = np.mgrid[0:96, 0:384].astype(float)
+    for n in range(6):
+        comp = rng.uniform(0.55, 1.0) * 380          # comprimento do traço dentro da célula
+        x0 = 382 - comp
+        u = np.clip((x - x0) / comp, 0, 1)           # 0 na cauda, 1 na ponta
+        dentro = (x >= x0) & (x <= 382)
+        grosso = 1.6 + 3.2 * u ** 1.6 * rng.uniform(0.8, 1.2)
+        perfil = np.exp(-((y - 48) / grosso) ** 2)
+        # afina nas pontas: a cauda some devagar, a ponta da frente fecha rápido
+        ponta = np.clip(u / 0.85, 0, 1) ** 1.3 * np.clip((1 - u) / 0.06, 0, 1)
+        # grão: falhas e brilhos pequenos ao longo do traço, como neve fina
+        grao = np.interp(x[0], np.arange(0, 400, 6), rng.uniform(0.65, 1.0, 400 // 6 + 1))[None, :]
+        a = perfil * ponta * grao * dentro * 255
+        c = np.zeros((96, 384, 4))
+        c[..., 0], c[..., 1], c[..., 2] = 225, 238, 255
+        c[..., 3] = a
+        tira[:, n * 384:(n + 1) * 384] = c
+    salva(tira, os.path.join(OUT, "nevasca.png"))
+
 if __name__ == "__main__":
-    partes = sys.argv[1:] or ["yeti", "morcego", "tartaruga", "gelinho", "efeitos", "terreno", "fundos", "objetos", "cachoeira", "lote3"]
+    partes = sys.argv[1:] or ["yeti", "morcego", "tartaruga", "gelinho", "efeitos", "terreno", "fundos", "objetos", "cachoeira", "lote3", "gelo_estalactite", "pele_gigante", "nevoa", "nevasca"]
     for p in partes:
         globals()[p]()

@@ -18,6 +18,7 @@
 
 [ext_resource type="Script" path="res://scripts/nivaria_cena/niv_gigante.gd" id="11_gig"]
 [ext_resource type="Script" path="res://scripts/nivaria_cena/niv_olhos.gd" id="14_olhos"]
+[ext_resource type="Script" path="res://scripts/nivaria_cena/niv_nevoa.gd" id="15_nevoa"]
 [ext_resource type="Script" path="res://scripts/nivaria_cena/niv_bolas.gd" id="12_bolas"]
 [ext_resource type="Script" path="res://scripts/nivaria_cena/niv_inimigo.gd" id="13_inim"]
 
@@ -497,7 +498,7 @@ script = ExtResource("10_cach")
 
 [node name="FundoMonteGigante" type="Polygon2D" parent="Colina" unique_id=642730241]
 color = Color(0.55, 0.8, 1, 0)
-polygon = PackedVector2Array(9085, -240, 9250, -200, 9450, -160, 9600, -160, 9700, -420, 9850, -540, 10050, -640, 10300, -680, 10500, -640, 10700, -610, 10935, -610, 10880, -530, 10905, -455, 10850, -380, 10600, -350, 10620, 150, 9500, 150, 9140, 20, 9105, -70, 9150, -130)
+polygon = PackedVector2Array(8990, -440, 9350, -435, 9480, -300, 9600, -200, 9700, -420, 9850, -540, 10050, -640, 10300, -680, 10500, -640, 10700, -610, 10935, -610, 10880, -530, 10905, -455, 10850, -380, 10600, -350, 10620, 150, 9500, 150, 9100, 40, 8990, 0)
 
 [node name="MonteColina" type="Polygon2D" parent="Colina" unique_id=799878127]
 color = Color(0.55, 0.8, 1, 0)
@@ -505,7 +506,7 @@ polygon = PackedVector2Array(6900, 800, 7150, 728, 7330, 640, 7450, 612, 7575, 6
 
 [node name="GiganteCorpo" type="Polygon2D" parent="Colina" unique_id=523729283]
 color = Color(0.55, 0.8, 1, 0)
-polygon = PackedVector2Array(9010, -190, 8960, -198, 8938, -225, 8950, -255, 8972, -268, 8925, -282, 8888, -300, 8880, -325, 8910, -370, 8945, -415, 8962, -440, 8930, -462, 8925, -490, 8950, -515, 8985, -570, 9050, -625, 9150, -665, 9290, -680, 9420, -660, 9510, -610, 9570, -540, 9640, -500, 9740, -510, 9870, -590, 10020, -700, 10200, -780, 10450, -780, 10700, -720, 10880, -640, 10960, -600, 10940, -585, 10800, -580, 10600, -590, 10480, -620, 10300, -650, 10130, -640, 10000, -580, 9900, -470, 9848, -330, 9822, -190, 9760, -86, 9600, -92, 9430, -130, 9250, -170, 9100, -195)
+polygon = PackedVector2Array(8955, -372, 8995, -434, 9035, -460, 9075, -508, 9115, -552, 9155, -570, 9195, -584, 9235, -673, 9275, -705, 9315, -738, 9355, -747, 9395, -785, 9435, -799, 9475, -798, 9515, -805, 9555, -799, 9595, -786, 9635, -778, 9675, -778, 9715, -794, 9755, -798, 9795, -814, 9835, -814, 9875, -814, 9915, -814, 9955, -814, 9995, -814, 10035, -814, 10100, -836, 10280, -830, 10450, -800, 10700, -720, 10880, -640, 10960, -600, 10940, -585, 10800, -580, 10600, -590, 10480, -620, 10300, -650, 10130, -640, 10000, -580, 9900, -470, 9848, -330, 9822, -190, 9760, -86, 9600, -92, 9440, -128, 9400, -200, 9370, -290, 9340, -360, 9250, -385, 9150, -395, 9050, -402, 8975, -410)
 
 [node name="IlhaCostela1" type="Polygon2D" parent="Colina" unique_id=616455894]
 color = Color(0.55, 0.8, 1, 0)
@@ -528,15 +529,15 @@ position = Vector2(8220, 215)
 script = ExtResource("11_gig")
 parte = "mao"
 
-[node name="GiganteCostelas" type="Node2D" parent="Colina" unique_id=1122710673]
+[node name="GiganteCranio" type="Node2D" parent="Colina" unique_id=1122710673]
 position = Vector2(10080, -190)
 script = ExtResource("11_gig")
-parte = "costelas"
+parte = "cranio"
 
-[node name="GiganteCoracao" type="Node2D" parent="Colina" unique_id=1298069806]
+[node name="GiganteCerebro" type="Node2D" parent="Colina" unique_id=1298069806]
 position = Vector2(10090, -180)
 script = ExtResource("11_gig")
-parte = "coracao"
+parte = "cerebro"
 
 [node name="VistaRosto" type="ReferenceRect" parent="Zonas" unique_id=1412827761]
 offset_left = 8060.0
@@ -575,7 +576,7 @@ polygon = PackedVector2Array(11480, -330, 11600, -380, 11720, -350, 11870, -400,
 
 [node name="FundoMonteEscuroArena" type="Polygon2D" parent="Arena" unique_id=529658751]
 color = Color(0.55, 0.8, 1, 0)
-polygon = PackedVector2Array(12130, 220, 13660, 220, 13660, 820, 12130, 820)
+polygon = PackedVector2Array(12060, 840, 12060, 560, 12080, 300, 12160, 150, 12500, 100, 13100, 100, 13560, 140, 13700, 300, 13720, 560, 13720, 840)
 
 [node name="MonteArena" type="Polygon2D" parent="Arena" unique_id=1387285677]
 color = Color(0.55, 0.8, 1, 0)
@@ -683,6 +684,20 @@ tamanho = "pequeno"
 position = Vector2(13450, 690)
 script = ExtResource("14_olhos")
 tamanho = "pequeno"
+
+[node name="NevoaFundo" type="Node2D" parent="Arena"]
+position = Vector2(11480, -380)
+script = ExtResource("15_nevoa")
+tamanho = Vector2(2250, 1180)
+quantos = 14
+
+[node name="NevoaTerror" type="Node2D" parent="Arena"]
+position = Vector2(11480, -380)
+script = ExtResource("15_nevoa")
+tamanho = Vector2(2250, 1180)
+quantos = 14
+frente = true
+vinheta = true
 
 [node name="VistaArena" type="ReferenceRect" parent="Zonas" unique_id=639342679]
 offset_left = 12230.0
@@ -867,6 +882,97 @@ position = Vector2(7000, 772)
 script = ExtResource("7_adkxn")
 tipo = 8
 escala = 1.05
+objeto = 0
+
+[node name="PinheiroSubida1" type="Node2D" parent="Decoracao"]
+position = Vector2(7090, 751)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.8
+objeto = 0
+
+[node name="PinheiroSubida2" type="Node2D" parent="Decoracao"]
+position = Vector2(7135, 738)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 1.15
+objeto = 0
+
+[node name="PinheiroSubida3" type="Node2D" parent="Decoracao"]
+position = Vector2(7270, 675)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.7
+objeto = 0
+
+[node name="PinheiroSubida4" type="Node2D" parent="Decoracao"]
+position = Vector2(7400, 630)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 1.0
+objeto = 0
+
+[node name="PinheiroSubida5" type="Node2D" parent="Decoracao"]
+position = Vector2(7505, 616)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.75
+objeto = 0
+
+[node name="PinheiroSubida6" type="Node2D" parent="Decoracao"]
+position = Vector2(7690, 479)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 1.2
+objeto = 0
+
+[node name="PinheiroSubida7" type="Node2D" parent="Decoracao"]
+position = Vector2(7745, 453)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.8
+objeto = 0
+
+[node name="PinheiroSubida8" type="Node2D" parent="Decoracao"]
+position = Vector2(7975, 396)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.9
+objeto = 0
+
+[node name="PinheiroSubida9" type="Node2D" parent="Decoracao"]
+position = Vector2(8140, 260)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 1.1
+objeto = 0
+
+[node name="PinheiroSubida10" type="Node2D" parent="Decoracao"]
+position = Vector2(8185, 237)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.7
+objeto = 0
+
+[node name="PinheiroSubida11" type="Node2D" parent="Decoracao"]
+position = Vector2(8300, 195)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.85
+objeto = 0
+
+[node name="PinheiroSubida12" type="Node2D" parent="Decoracao"]
+position = Vector2(8410, 180)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 1.05
+objeto = 0
+
+[node name="PinheiroSubida13" type="Node2D" parent="Decoracao"]
+position = Vector2(8590, 41)
+script = ExtResource("7_adkxn")
+tipo = 8
+escala = 0.75
 objeto = 0
 
 [node name="PedraColina" type="Node2D" parent="Decoracao"]

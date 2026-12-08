@@ -19,6 +19,10 @@ extends Node2D
 		queue_redraw()
 
 const AVISO := 0.5           # segundos tremendo antes de cair
+## GL35 (tools/import_gl_nivaria.py gelo_estalactite): recorte, raiz de rocha (fração da altura), altura/largura do gelo
+const ARTE := preload("res://assets/nivaria/gl/estalactites_gl.png")
+const MODELOS := [[Rect2(0, 0, 110, 300), 0.2, 3.6], [Rect2(114, 0, 174, 300), 0.27, 1.6],
+	[Rect2(292, 0, 162, 300), 0.3, 2.3], [Rect2(458, 0, 221, 300), 0.42, 1.1]]
 const FINCA := 10.0          # quanto da ponta entra no chão
 
 var level                    # Level (o Nivaria preenche)
@@ -99,9 +103,12 @@ func _cair() -> void:
 func _bater() -> void:
 	var tip := global_position + Vector2(0, comprimento - FINCA)
 	AudioMgr.sfx("caixa_quebra", tip, -1.0, 0.1)
-	Fx.burst(level.fx, tip, Color(0.75, 0.92, 1.0, 0.95), 18, 280, 0.5, 0.07, 420)
+	Fx.burst(level.fx, tip, Color(0.75, 0.92, 1.0, 0.95), 10, 280, 0.5, 0.07, 420)
 	level.main.add_shake(4.0)
 	if cai_sozinha:
+		# estilhaço do GL35: a célula de 192×256 tem a ponta embaixo
+		var k := comprimento / 150.0
+		FxAnim.tira(level.fx, "res://assets/nivaria/gl/fx_estalactite.png", 4, tip + Vector2(0, -105.0 * k), k, 14.0)
 		queue_free()
 		return
 	# fincada: a base larga vira um degrau atravessável por baixo
@@ -127,16 +134,17 @@ func _draw() -> void:
 	var ox := sin(t * 80.0) * 2.5 if state == 1 else 0.0
 	var a := Vector2(-w + ox, -6 if state == 0 else 0)
 	var b := Vector2(w + ox, a.y)
-	var tip := Vector2(ox, L)
-	var mid := Vector2(-w * 0.15 + ox, L * 0.3)
-	draw_colored_polygon(PackedVector2Array([a, mid, tip]), Color("5FB8EE"))
-	draw_colored_polygon(PackedVector2Array([a, b, mid]), Color("A9E2FF"))
-	draw_colored_polygon(PackedVector2Array([b, tip, mid]), Color("2C79BE"))
-	draw_polyline(PackedVector2Array([a, tip, b]), Color(0.85, 0.97, 1.0, 0.8), 1.5, true)
+	# o modelo do GL35 com a proporção mais parecida; o gelo vai de 0 até a ponta, a rocha fica acima (no teto)
+	var m: Array = MODELOS[0]
+	for mm: Array in MODELOS:
+		if absf(float(mm[2]) - L / largura) < absf(float(m[2]) - L / largura):
+			m = mm
+	var r: Rect2 = m[0]
+	var alto := L / (1.0 - float(m[1]))
+	var larg := alto * r.size.x / r.size.y
+	draw_texture_rect_region(ARTE, Rect2(Vector2(ox - larg / 2.0, L - alto), Vector2(larg, alto)), r)
 	# rachaduras na raiz: sinal de que esta cai (as do cenário não têm)
 	if state < 2:
-		# raiz, que entra no teto
-		draw_colored_polygon(PackedVector2Array([a + Vector2(-5, -46), b + Vector2(5, -46), b, a]), Color("5FB8EE"))
 		var c := Color(1, 1, 1, 0.95)
 		draw_polyline(PackedVector2Array([Vector2(-w * 0.8, 7), Vector2(-w * 0.3, 15), Vector2(w * 0.05, 8), Vector2(w * 0.4, 18), Vector2(w * 0.75, 9)]), c, 2.0)
 		draw_line(Vector2(-w * 0.3, 15), Vector2(-w * 0.2, 28), c, 1.5)

@@ -46,7 +46,10 @@ const LACO := preload("res://assets/nivaria/props/laco.png")
 const PINGENTES := preload("res://assets/nivaria/props/estalactites.png")
 const PINGENTE := [Rect2(0, 0, 375, 245), Rect2(379, 0, 225, 211), Rect2(608, 0, 199, 203), Rect2(1149, 0, 179, 151), Rect2(811, 0, 135, 194),
 	Rect2(950, 0, 114, 154), Rect2(1068, 0, 77, 121), Rect2(1332, 0, 116, 132), Rect2(1452, 0, 118, 128)]
-const CABECA_X := 9800.0          # até aqui o gigante é só a arte da cabeça, sem terra atrás
+const CABECA_X := 9480.0          # até aqui o gigante é só a arte da cabeça, sem neve no dorso
+const CORPO_X := 9880.0           # a pedra do corpo começa aqui, por trás da nuca da cabeça
+const NEVASCA := preload("res://assets/nivaria/gl/nevasca.png")      # riscos de neve do vento (GL40)
+const BRACO_X := 11560.0          # dali em diante (poço e arena, dentro do braço e da mão) a rocha é pedra do gigante
 const FRANJA := 2600.0           # a franja escura do primeiro plano se repete a cada tantos px
 
 @export var nome := "NIVÁRIA"
@@ -397,7 +400,10 @@ static func _tiles(poly: PackedVector2Array, box: Rect2, l: float) -> Array:
 	while y < box.end.y:
 		var x := floorf(box.position.x / l) * l
 		while x < box.end.x:
-			out.append_array(Geometry2D.intersect_polygons(PackedVector2Array([Vector2(x, y), Vector2(x + l, y), Vector2(x + l, y + l), Vector2(x, y + l)]), poly))
+			# o quadrado não passa da caixa (o corte da cabeça do gigante não cai na grade)
+			var q := Rect2(x, y, l, l).intersection(box)
+			if q.has_area():
+				out.append_array(Geometry2D.intersect_polygons(PackedVector2Array([q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]), poly))
 			x += l
 		y += l
 	return out
@@ -491,8 +497,12 @@ func _draw_wind() -> void:
 		var p := c + Vector2(px, py)
 		var a := _open_air(p.x) * (0.2 + fmod(i * 0.137, 0.3)) * smoothstep(0.0, 80.0, sz.x / 2.0 - absf(px))
 		if a > 0.01:
-			var l := 14.0 + fmod(i * 31.0, 34.0)
-			wind_fx.draw_line(p, p - Vector2(sgn * l, 2.0), Color(0.92, 0.97, 1.0, a), 1.2 + fmod(i * 0.7, 1.3), true)
+			# risco do GL40: floco na frente, rastro para trás (espelhado quando o vento vira)
+			var l := 46.0 + fmod(i * 31.0, 60.0)
+			wind_fx.draw_set_transform(p, 0.0, Vector2(sgn, 1.0))
+			wind_fx.draw_texture_rect_region(NEVASCA, Rect2(-l, -l / 8.0, l, l / 4.0), Rect2((i % 6) * 384.0, 0.0, 384.0, 96.0),
+				Color(1.0, 1.0, 1.0, minf(1.0, a * 1.8)))
+	wind_fx.draw_set_transform(Vector2.ZERO)
 
 
 func _in_ice(p: Vector2) -> bool:
@@ -512,6 +522,8 @@ func _camera_view(dt: float) -> void:
 		if r.has_point(level.player.global_position):
 			alvo = ZOOM_VISTA
 	var z := lerpf(cam.zoom.x, alvo, 1.0 - exp(-dt * 1.8))
+	if level.main.auto.has("zoom"):      # depuração: zoom=0.4 mostra a fase de longe (capturas)
+		z = float(level.main.auto["zoom"])
 	cam.zoom = Vector2(z, z)
 	# o fundo distante acompanha, para continuar cobrindo a tela
 	for b in [far_bg, cave_bg]:
@@ -873,6 +885,9 @@ func _soil_material() -> ShaderMaterial:
 	var rocha: Texture2D = load("res://assets/nivaria/gl/subsolo.png")
 	m.set_shader_parameter("rocha", rocha)
 	m.set_shader_parameter("tam_rocha", rocha.get_size() * 0.5)
+	# pele de pedra do gigante (GL36): 1 px por unidade, facetas do tamanho das da cabeça
+	m.set_shader_parameter("pele", load("res://assets/nivaria/gl/pele_gigante.png"))
+	m.set_shader_parameter("tam_pele", Vector2(640, 640))
 	return m
 
 
@@ -887,17 +902,21 @@ func _draw_soil() -> void:
 	for r in geo["rocks"]:
 		var poly: PackedVector2Array = r["poly"]
 		var area := _bounds(poly).intersection(limites.grow(300.0))
-		if r["cor"] == C_PELE and area.position.x < CABECA_X:
-			area = area.intersection(Rect2(CABECA_X, area.position.y, 9999.0, area.size.y))      # ali a arte da cabeça é a rocha
+		var pele: bool = r["cor"] == C_PELE
+		if pele and area.position.x < CORPO_X:
+			area = area.intersection(Rect2(CORPO_X, area.position.y, 9999.0, area.size.y))      # ali a arte da cabeça é a rocha
 		for grande: PackedVector2Array in _tiles(poly, area, 640.0):
 			for c: PackedVector2Array in _tiles(grande, _bounds(grande), L):
 				var base := pts.size()
 				for p in c:
-					if not feito.has(p):
-						feito[p] = Color(NivRelevo.distancia(p, g, 140.0, TERRA_FUNDO) / TERRA_FUNDO,
-							NivRocha.dentro(p.x, geo["insides"]), _frozen_soil(p))
+					# alfa 0 marca a pele de pedra do gigante (GL36) no shader
+					var pv := 1.0 if pele else smoothstep(BRACO_X - 220.0, BRACO_X + 220.0, p.x)
+					var k := Vector3(p.x, p.y, pv)
+					if not feito.has(k):
+						feito[k] = Color(NivRelevo.distancia(p, g, 140.0, TERRA_FUNDO) / TERRA_FUNDO,
+							NivRocha.dentro(p.x, geo["insides"]), _frozen_soil(p), 1.0 - pv)
 					pts.append(p)
-					cols.append(feito[p])
+					cols.append(feito[k])
 				for i in Geometry2D.triangulate_polygon(c):
 					idx.append(base + i)
 	if not idx.is_empty():

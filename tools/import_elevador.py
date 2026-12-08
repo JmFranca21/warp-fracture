@@ -1,9 +1,10 @@
-"""Prepara a plataforma do elevador e a corda (Nivária) em assets/nivaria/props.
+"""Prepara a plataforma do elevador, a corda e o escudo da tartaruga (Nivária) em assets/nivaria/props.
 
   elevador.png  plataforma com os postes (o jogo desenha pela metade)
   corda.png     pedaço da corda que se repete na vertical
   estaca.png    estaca que prende a corda no teto
   laco.png      laço que prende a corda no poste da plataforma
+  escudo.png    esfera de gelo da tartaruga
 Rodar:  python tools/import_elevador.py
 """
 import os
@@ -55,6 +56,8 @@ def main():
     cordas = "piso/Snowy Twisted Rope Posts.png"
     salva(reduz(abre(cordas, (190, 59, 392, 479), 40), (109, 227)), "estaca.png")
     salva(reduz(abre(cordas, (212, 1166, 328, 1210), 40), (63, 24)), "laco.png")
+    e = abre("tartaruga/Esfera de Escudo de Gelo Luminoso.png", (385, 141, 1134, 877), 12)
+    salva(reduz(e, (280, 275)), "escudo.png")
 
 
 if __name__ == "__main__":

@@ -7,12 +7,17 @@ uniform vec2 tam = vec2(500.0, 252.0);
 // rocha da superfície (GL6_subsolo): substitui a terra marrom
 uniform sampler2D rocha : repeat_enable, filter_linear_mipmap;
 uniform vec2 tam_rocha = vec2(282.0, 282.0);
+// pele de pedra facetada do gigante (GL36_pele_gigante): vértices com alfa 0
+uniform sampler2D pele : repeat_enable, filter_linear_mipmap;
+uniform vec2 tam_pele = vec2(512.0, 512.0);
 varying vec2 w;
 varying vec3 v;
+varying float vp;
 
 void vertex() {
 	w = VERTEX;
 	v = COLOR.rgb;
+	vp = 1.0 - COLOR.a;
 }
 
 float pedra(vec2 uv) {
@@ -40,5 +45,9 @@ void fragment() {
 	float g = smoothstep(0.0, 1.0, clamp(v.b + (n2 - 0.5) * 0.45 * smoothstep(0.0, 0.25, v.b), 0.0, 1.0));
 	vec3 c = mix(mix(marrom, azul, smoothstep(0.0, 1.0, v.g)), gelada, g);
 	float sombra = mix(1.75, 0.3, pow(v.r, 0.5));
-	COLOR = vec4(c * sombra, 1.0);
+	// gigante: facetas da pele, sem pedrinhas; escurece devagar para dentro do corpo
+	vec3 pedra_g = texture(pele, (w + (vec2(n1, n2) - 0.5) * 18.0) / tam_pele).rgb;
+	pedra_g = mix(pedra_g, pedra_g * vec3(0.55, 0.75, 1.1), smoothstep(0.0, 1.0, v.g) * 0.5);
+	c = mix(c * sombra, pedra_g * mix(1.05, 0.2, pow(v.r, 0.5)), smoothstep(0.3, 0.7, vp + (n2 - 0.5) * 0.7 * (1.0 - step(0.999, vp))));
+	COLOR = vec4(c, 1.0);
 }

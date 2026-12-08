@@ -6,7 +6,7 @@ extends Node2D
 
 const FOLHA := preload("res://assets/nivaria/props/olhos.png")
 const QUADRO := Vector2(500, 220)
-const LARGURA := {"pequeno": 55.0, "medio": 110.0, "grande": 210.0}
+const LARGURA := {"pequeno": 38.0, "medio": 66.0, "grande": 110.0}
 
 @export_enum("pequeno", "medio", "grande") var tamanho := "medio":
 	set(v):

@@ -9,7 +9,7 @@ const AVISO := 0.6
 const DESLIZE := 350.0
 const ESC_C := Vector2(0, -33)     # centro e raios do escudo
 const ESC_R := Vector2(68, 56)
-const ESCUDO := preload("res://assets/nivaria/gl/escudo.png")   # GL25
+const ESCUDO := preload("res://assets/nivaria/props/escudo.png")   # esfera de gelo (tools/import_elevador.py)
 const FOLHA := preload("res://assets/nivaria/gl/tartaruga.png")      # GL3 (tools/import_gl_nivaria.py)
 
 var casa_x := 0.0
@@ -145,8 +145,7 @@ func _desenha() -> void:
 		return
 	# escudo de gelo
 	var k := 1.0 + 0.1 * sin(t * 3.0) + brilho * 3.0
-	var eh := ESC_R.x * 2.2 * ESCUDO.get_height() / ESCUDO.get_width()
-	arte.draw_texture_rect(ESCUDO, Rect2(-ESC_R.x * 1.1, 6.0 - eh, ESC_R.x * 2.2, eh), false, Color(k, k, k, 0.85))
+	arte.draw_texture_rect(ESCUDO, Rect2(-ESC_R.x, 3.0 - 96.0, ESC_R.x * 2.0, 96.0), false, Color(k, k, k, 0.9))
 
 
 func draw_tonta() -> void:

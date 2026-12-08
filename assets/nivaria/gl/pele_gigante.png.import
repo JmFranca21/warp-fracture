@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3o35vrpr1vnh"
-path="res://.godot/imported/gigante_peito.png-d412556611f72ddda5b58227878dc1db.ctex"
+uid="uid://b1svuqotl22sn"
+path="res://.godot/imported/pele_gigante.png-494757ce9cea086e05dec7df67b8a357.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/nivaria/gl/gigante_peito.png"
-dest_files=["res://.godot/imported/gigante_peito.png-d412556611f72ddda5b58227878dc1db.ctex"]
+source_file="res://assets/nivaria/gl/pele_gigante.png"
+dest_files=["res://.godot/imported/pele_gigante.png-494757ce9cea086e05dec7df67b8a357.ctex"]
 
 [params]
 

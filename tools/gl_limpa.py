@@ -63,12 +63,13 @@ def limpa(img, corte=40, cheio=200, minimo=0.015, fx=False, halo=(45, 70)):
     return out
 
 
-def celulas(nome, n=8, colunas=4, linhas=2, **kw):
-    """As n primeiras células da folha, já limpas."""
+def celulas(nome, n=8, colunas=4, linhas=2, fumaca=False, **kw):
+    """As n primeiras células da folha, já limpas (fumaca=True tira também a nuvem escura pintada em volta)."""
     img = abre(nome)
     h, w = img.shape[0] // linhas, img.shape[1] // colunas
-    return [limpa(img[(i // colunas) * h:(i // colunas + 1) * h, (i % colunas) * w:(i % colunas + 1) * w], **kw)
-            for i in range(n)]
+    cs = [img[(i // colunas) * h:(i // colunas + 1) * h, (i % colunas) * w:(i % colunas + 1) * w] for i in range(n)]
+    lm = 150 if fumaca is True else fumaca      # fumaca também pode ser o limite de claridade da nuvem
+    return [limpa(tira_fumaca(c, lum_max=lm) if fumaca else c, **kw) for c in cs]
 
 
 def caixa(img, limiar=8):
@@ -108,3 +109,26 @@ def salva(img, caminho):
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
     Image.fromarray(img.clip(0, 255).astype(np.uint8)).save(caminho)
     print("salvo", os.path.relpath(caminho, RAIZ), img.shape[1], "x", img.shape[0])
+
+
+def tira_fumaca(img, desvio=9.0, lum_max=150, borda=2):
+    """Tira a nuvem escura pintada (opaca) em volta do desenho: área lisa, sem contorno, ligada ao lado de fora.
+
+    O desenho tem contorno escuro fechado; o miolo liso de cada peça fica protegido por ele. A fumaça é lisa e
+    encosta no fundo transparente, então some a partir de lá.
+    """
+    a = img[..., 3]
+    lum = img[..., :3] @ np.array([0.3, 0.5, 0.2])
+    m = nd.uniform_filter(lum, 7)
+    sd = np.sqrt(np.maximum(nd.uniform_filter(lum * lum, 7) - m * m, 0))
+    liso = (sd < desvio) & (lum < lum_max)
+    fora = a < 40
+    cand = liso | fora
+    rot, _ = nd.label(cand)
+    ids = np.unique(rot[fora & (rot > 0)])
+    some = np.isin(rot, ids) & ~fora
+    # devolve uma borda fina em volta do desenho, para o contorno não ficar serrilhado
+    fica = nd.binary_dilation(~some & ~fora, iterations=borda)
+    out = img.copy()
+    out[..., 3] = np.where(some & ~fica, 0, a)
+    return out

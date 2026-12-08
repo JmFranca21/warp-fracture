@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckkbuajqch0ju"
-path="res://.godot/imported/gigante_coracao.png-053b40e69b36cf08ad36d6a51f95991f.ctex"
+uid="uid://c3jgty7tmu0vt"
+path="res://.godot/imported/estalactites_gl.png-dd3347ba49f202886bcf5505d1f8c711.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/nivaria/gl/gigante_coracao.png"
-dest_files=["res://.godot/imported/gigante_coracao.png-053b40e69b36cf08ad36d6a51f95991f.ctex"]
+source_file="res://assets/nivaria/gl/estalactites_gl.png"
+dest_files=["res://.godot/imported/estalactites_gl.png-dd3347ba49f202886bcf5505d1f8c711.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jbkcq3dmnm7c"
-path="res://.godot/imported/escudo.png-f18b49b95269a79f019f189287024345.ctex"
+uid="uid://c4d2lvq6qfmok"
+path="res://.godot/imported/escudo.png-88d65b529ee62d5827c83034a5c503b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/nivaria/gl/escudo.png"
-dest_files=["res://.godot/imported/escudo.png-f18b49b95269a79f019f189287024345.ctex"]
+source_file="res://assets/nivaria/props/escudo.png"
+dest_files=["res://.godot/imported/escudo.png-88d65b529ee62d5827c83034a5c503b6.ctex"]
 
 [params]
 

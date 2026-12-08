@@ -44,6 +44,10 @@ var t := 0.0
 var icicles: Array = []
 
 const ELEVADOR := preload("res://assets/nivaria/props/elevador.png")
+## GL34: gelo fino do lago, 3 linhas de 107 px (inteiro, rachado, quebrado); a placa tem ~58 px antes das pontas
+const GELO_FINO := preload("res://assets/nivaria/gl/gelo_fino.png")
+const GELO_LINHA := 107.0
+const GELO_PLACA := 58.0
 const TEX_GELO := "res://assets/nivaria/gl/plat_gelo.png"     # GL6_plataforma_gelo
 ## GL23: arquivo e onde fica a neve que se pisa (fração da altura, de tools/import_gl_nivaria.py lote3)
 const CRISTAL_ARTE := {"pequena": ["plat_pequena", 0.037], "cristal": ["plat_cristal", 0.04],
@@ -305,31 +309,25 @@ func _break_lake() -> void:
 
 
 func _draw_lake(w: float, h: float) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 77
 	if state == 3:
-		# lascas que sobram presas às bordas e pedaços caindo
-		for s: float in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([Vector2(s * w / 2, 0), Vector2(s * (w / 2 - 16), 3), Vector2(s * w / 2, h + 6)]), Color("8FD8FF"))
-		if st < 0.8:
-			for i in 9:
-				var c := Vector2((i - 4) * w / 9.0, st * st * 900.0 + rng.randf_range(0, 30))
-				var r := rng.randf_range(12, 26)
-				draw_set_transform(c, st * rng.randf_range(-5, 5))
-				draw_colored_polygon(PackedVector2Array([Vector2(-r, -5), Vector2(r * 0.6, -8), Vector2(r, 4), Vector2(-r * 0.4, 9)]), Color("A9E2FF", 1.0 - st / 0.8))
-			draw_set_transform(Vector2.ZERO)
+		# quebrado: os cacos caem e somem
+		if st < 0.7:
+			_gelo_fino(w, h, 2, Vector2(0, st * st * 900.0), 1.0 - st / 0.7)
 		return
 	var a := clampf(st / 0.5, 0.0, 1.0) if state == 4 else 1.0
-	draw_rect(Rect2(-w / 2, 0, w, h), Color(0.62, 0.88, 1.0, 0.5 * a))
-	draw_rect(Rect2(-w / 2, h - 4, w, 4), Color(0.8, 0.95, 1.0, 0.35 * a))
-	draw_line(Vector2(-w / 2, 0), Vector2(w / 2, 0), Color(0.95, 1.0, 1.0, a), 3.0)
-	# rachaduras: é aqui que o gelo é fino
-	for i in 5:
-		var p := Vector2((i - 2) * w / 5.5 + rng.randf_range(-12, 12), 2)
-		for k in 3:
-			var q := Vector2(p.x + rng.randf_range(-22, 22), minf(p.y + rng.randf_range(4, 9), h))
-			draw_line(p, q, Color(1, 1, 1, 0.85 * a), 1.5, true)
-			p = q
+	_gelo_fino(w, h, 1 if state == 4 else 0, Vector2.ZERO, a)
+
+
+## Uma linha do GL34 na largura w: a ponta esquerda e a direita da arte, sem esticar o desenho.
+func _gelo_fino(w: float, h: float, linha: int, off: Vector2, a: float) -> void:
+	var k := (h + 8.0) / GELO_PLACA
+	var lw := float(GELO_FINO.get_width())
+	var meia := minf(w / k / 2.0, lw / 2.0)
+	var gh := GELO_LINHA * k
+	var y := linha * GELO_LINHA
+	var cor := Color(1, 1, 1, a)
+	draw_texture_rect_region(GELO_FINO, Rect2(off + Vector2(-w / 2.0, -4.0), Vector2(w / 2.0, gh)), Rect2(0, y, meia, GELO_LINHA), cor)
+	draw_texture_rect_region(GELO_FINO, Rect2(off + Vector2(0, -4.0), Vector2(w / 2.0, gh)), Rect2(lw - meia, y, meia, GELO_LINHA), cor)
 
 
 ## Elevador: meia volta de "period" por viagem.
