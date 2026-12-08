@@ -13,11 +13,11 @@ extends Node2D
 		altura = v
 		queue_redraw()
 
-## boca e meio da cortina, lado a lado em células de 600 px (tools/import_piso.py)
-const ARTE := preload("res://assets/nivaria/props/cachoeira.png")
-const CORTINA := Vector2(165, 473)     # onde fica a cortina de gelo em cada célula
-const FUSAO := 60.0                    # quanto as partes se misturam
-const FATIA := 10.0
+## boca e meio da cortina, lado a lado em células de 1200 px (tools/import_piso.py)
+const ARTE := preload("res://assets/nivaria/gl/cachoeira.png")      # GL20 (tools/import_gl_nivaria.py)
+const CORTINA := Vector2(330, 946)     # onde fica a cortina de gelo em cada célula
+const FUSAO := 120.0                   # quanto as partes se misturam
+const FATIA := 20.0
 
 
 func _ready() -> void:
@@ -38,14 +38,14 @@ func _peca(i: int, x0: float, x1: float, h: float, y: float) -> void:
 		if yy > altura + 4.0:
 			return
 		var f := minf(FATIA, h - t)
-		draw_texture_rect_region(ARTE, Rect2((x0 - meio) * e, yy, (x1 - x0) * e, f * e), Rect2(i * 600 + x0, t, x1 - x0, f), Color(1, 1, 1, _alfa(yy)))
+		draw_texture_rect_region(ARTE, Rect2((x0 - meio) * e, yy, (x1 - x0) * e, f * e), Rect2(i * 1200 + x0, t, x1 - x0, f), Color(1, 1, 1, _alfa(yy)))
 		t += FATIA
 
 
 func _draw() -> void:
 	var e := largura / (CORTINA.y - CORTINA.x)
-	_peca(0, 60, 560, 340, -10.0)
-	var y := -10.0 + (340.0 - FUSAO) * e
+	_peca(0, 120, 1120, 680, -10.0)
+	var y := -10.0 + (680.0 - FUSAO) * e
 	while y < altura:
-		_peca(1, CORTINA.x, CORTINA.y, 410, y)
-		y += (410.0 - FUSAO) * e
+		_peca(1, CORTINA.x, CORTINA.y, 820, y)
+		y += (820.0 - FUSAO) * e

@@ -9,7 +9,8 @@ const AVISO := 0.6
 const DESLIZE := 350.0
 const ESC_C := Vector2(0, -33)     # centro e raios do escudo
 const ESC_R := Vector2(68, 56)
-const FOLHA := preload("res://assets/nivaria/props/tartaruga.png")
+const ESCUDO := preload("res://assets/nivaria/gl/escudo.png")   # GL25
+const FOLHA := preload("res://assets/nivaria/gl/tartaruga.png")      # GL3 (tools/import_gl_nivaria.py)
 
 var casa_x := 0.0
 var escudo := true           # cai no primeiro chute
@@ -30,6 +31,8 @@ func _ready() -> void:
 	floor_snap_length = 8.0
 	setup_hurt(Vector2(74, 48), Vector2(0, -25))
 	montar()
+	morte = "res://assets/nivaria/gl/tartaruga_morte.png"
+	morte_off = Vector2(0, -59)
 
 
 ## O ponto está dentro do escudo? (a bola de neve pergunta)
@@ -117,7 +120,7 @@ func _tem_chao(lado: float) -> bool:
 	return not get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(a, a + Vector2(0, 64), 1)).is_empty()
 
 
-## Coluna da folha para o estado atual (tools/import_tartaruga.py).
+## Coluna da folha para o estado atual (gl/tartaruga.png, tools/import_gl_nivaria.py).
 func _quadro() -> int:
 	match estado:
 		1:
@@ -141,16 +144,9 @@ func _desenha() -> void:
 	if not escudo:
 		return
 	# escudo de gelo
-	var pts := PackedVector2Array()
-	for i in 11:
-		var q := ESC_C + Vector2.from_angle(TAU * (i + 0.25) / 11.0) * ESC_R
-		pts.append(Vector2(q.x, minf(q.y, 1.0 + i * 0.01)))      # apoiado no chão
-	var k := 0.16 + 0.05 * sin(t * 3.0) + brilho * 1.8
-	arte.draw_colored_polygon(pts, Color(0.62, 0.9, 1.0, k))
-	pts.append(pts[0])
-	arte.draw_polyline(pts, Color(0.85, 0.97, 1.0, 0.75), 2.0 + brilho * 8.0, true)
-	for i in [6, 7, 8]:
-		arte.draw_line(pts[i], pts[i].lerp(ESC_C, 0.3), Color(1, 1, 1, 0.5), 1.5, true)
+	var k := 1.0 + 0.1 * sin(t * 3.0) + brilho * 3.0
+	var eh := ESC_R.x * 2.2 * ESCUDO.get_height() / ESCUDO.get_width()
+	arte.draw_texture_rect(ESCUDO, Rect2(-ESC_R.x * 1.1, 6.0 - eh, ESC_R.x * 2.2, eh), false, Color(k, k, k, 0.85))
 
 
 func draw_tonta() -> void:

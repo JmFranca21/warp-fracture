@@ -20,3 +20,11 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, vel.angle() - PI / 2.0)
 	draw_line(Vector2(0, -44), Vector2(0, -10), Color(0.7, 0.93, 1.0, 0.3), 7.0, true)
 	draw_texture_rect_region(FOLHA, Rect2(-12, -34, 24, 50), Rect2((int(t * 18.0) % 4) * 48, 0, 48, 100))
+
+
+## Quebra em lascas de gelo (GL8_fx_lasca).
+func pop() -> void:
+	if is_queued_for_deletion() or delay > 0.0:
+		return
+	FxAnim.tira(get_parent(), "res://assets/nivaria/gl/fx_lasca.png", 6, global_position + Vector2(0, -10), 0.32, 18.0)
+	queue_free()

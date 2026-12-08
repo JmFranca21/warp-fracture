@@ -4,6 +4,8 @@ extends Area2D
 ## encostar fere; a pequena quebra com um golpe e a grande não.
 
 const VEL := 330.0
+const ARTE_P := preload("res://assets/nivaria/gl/bola_p.png")   # GL24 (tools/import_gl_nivaria.py lote3)
+const ARTE_G := preload("res://assets/nivaria/gl/bola_g.png")
 const GRAV := 1250.0
 
 var level
@@ -16,7 +18,6 @@ var vel := Vector2(-200, 0)
 var no_chao := false
 var antes := Vector2.ZERO
 var arte: Node2D
-var facetas: Array = []       # [triângulo, direção, é rocha?, variação de tom]
 
 
 func _ready() -> void:
@@ -31,21 +32,6 @@ func _ready() -> void:
 	c.radius = r * 0.84
 	cs.shape = c
 	add_child(cs)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = get_instance_id()
-	# miolo + dois anéis de pontos; as facetas viram a casca da bola
-	var lados := 13 if grande else 9
-	var meio := PackedVector2Array()
-	var borda := PackedVector2Array()
-	for i in lados:
-		meio.append(Vector2.from_angle(TAU * (i + rng.randf_range(-0.25, 0.25)) / lados) * r * rng.randf_range(0.45, 0.62))
-		borda.append(Vector2.from_angle(TAU * (i + 0.5) / lados) * r * rng.randf_range(0.95, 1.05))
-	for i in lados:
-		var j := (i + 1) % lados
-		for tri in [[Vector2.ZERO, meio[i], meio[j]], [meio[i], borda[i], meio[j]], [meio[j], borda[i], borda[j]]]:
-			var m: Vector2 = (tri[0] + tri[1] + tri[2]) / 3.0
-			# na grande, lascas de rocha presas na neve: sinal de que ela não quebra
-			facetas.append([PackedVector2Array(tri), m / r, grande and rng.randf() < 0.22, rng.randf_range(-0.07, 0.07)])
 	arte = Node2D.new()
 	arte.draw.connect(_desenha)
 	add_child(arte)
@@ -79,7 +65,9 @@ func take_hit(_dmg: int, from: Vector2) -> void:
 func _quebra() -> void:
 	dead = true
 	AudioMgr.sfx("caixa_quebra", global_position, -5.0, 0.2)
-	Fx.burst(level.fx, global_position, Color(0.95, 0.98, 1.0, 0.95), 34 if grande else 18, 300, 0.6, 0.09, 420)
+	Fx.burst(level.fx, global_position, Color(0.95, 0.98, 1.0, 0.95), 14 if grande else 8, 300, 0.6, 0.09, 420)
+	# estouro do GL24: a bola ocupa ~80 px da célula de 192
+	FxAnim.tira(level.fx, "res://assets/nivaria/gl/fx_bola.png", 4, global_position, r * 2.4 / 80.0, 14.0)
 	queue_free()
 
 
@@ -126,13 +114,7 @@ func _process(_dt: float) -> void:
 
 
 func _desenha() -> void:
-	# a luz vem sempre de cima e da esquerda, mesmo com a bola girando
-	var luz := Vector2(-0.55, -0.85).rotated(-arte.rotation)
-	for f in facetas:
-		var k := clampf(0.62 + 0.5 * luz.dot(f[1]) + f[3], 0.0, 1.0)
-		var c: Color
-		if f[2]:
-			c = Nivaria.C_ROCHA[0].lerp(Nivaria.C_ROCHA[2], k)
-		else:
-			c = Color("5F7FAE").lerp(Color("F4F9FF"), k)
-		arte.draw_colored_polygon(f[0], c)
+	var tex: Texture2D = ARTE_G if grande else ARTE_P
+	var d := r * 2.12            # a arte tem um pouco de neve solta em volta da bola
+	var tam := Vector2(d, d * tex.get_height() / tex.get_width())
+	arte.draw_texture_rect(tex, Rect2(-tam / 2.0, tam), false)

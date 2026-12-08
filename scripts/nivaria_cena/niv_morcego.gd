@@ -6,8 +6,7 @@ extends NivBicho
 const ALCANCE := 470.0
 const COLEIRA := 360.0       # distância máxima do lugar onde vive
 const CARGA := 0.6
-const FOLHA := preload("res://assets/nivaria/props/morcego.png")
-const VOO := [0, 1, 2, 3, 4, 3, 2, 5]      # bater de asas de lado: desce e sobe
+const FOLHA := preload("res://assets/nivaria/gl/morcego.png")   # GL3: voo, mergulho, morte; olha para a direita
 
 var casa := Vector2.ZERO
 var recarga := 1.2
@@ -31,6 +30,7 @@ func _ready() -> void:
 	add_child(cs)
 	setup_hurt(Vector2(48, 34), Vector2.ZERO)
 	montar()
+	morte = "res://assets/nivaria/gl/morcego_morte.png"
 	t = randf() * 5.0
 
 
@@ -69,7 +69,7 @@ func _physics_process(dt: float) -> void:
 func _atira(p: Player) -> void:
 	recarga = 2.4
 	var b := NivLasca.new()
-	var boca := global_position + Vector2(face * 24.0, 1.0)
+	var boca := global_position + Vector2(face * 30.0, 8.0)
 	b.position = boca
 	b.vel = (p.global_position + Vector2(0, -42) - boca).normalized() * 340.0
 	level.add_fx(b)
@@ -78,18 +78,17 @@ func _atira(p: Player) -> void:
 
 
 func _desenha() -> void:
-	# folha (tools/import_morcego.py): linha 0 de frente, 1 para a direita, 2 para a esquerda
-	arte.draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))      # cada lado tem arte própria: desfaz o espelho da base
+	# folha (tools/import_gl_nivaria.py): linha 0 voo, 1 mergulho; a base espelha conforme o lado
 	var linha := 0
-	var q := int(t * 12.0) % 6
-	if atento:
-		linha = 1 if face > 0.0 else 2
-		q = VOO[int(t * (24.0 if carga > 0.0 else 17.0)) % VOO.size()]
+	var q := int(t * (17.0 if atento else 11.0)) % 6
+	if carga > 0.0:
+		linha = 1
+		q = 0 if carga > CARGA * 0.5 else 1      # boca abrindo para cuspir
 	arte.draw_texture_rect_region(FOLHA, Rect2(-95, -65, 190, 130), Rect2(q * 380, linha * 260, 380, 260), flash_mod())
 	if carga > 0.0:
 		# a estalactite se forma na boca, vista de ponta
 		var k := 1.0 - carga / CARGA
-		var boca := Vector2(face * 24.0, 1.0)
+		var boca := Vector2(30.0, 8.0)
 		var lado := Vector2(48, 100) * (0.12 + 0.38 * k)
 		arte.draw_circle(boca, 5.0 + 12.0 * k, Color(0.55, 0.9, 1.0, 0.3))
 		arte.draw_texture_rect_region(NivLasca.FOLHA, Rect2(boca - lado / 2.0, lado), Rect2(4 * 48, 0, 48, 100))

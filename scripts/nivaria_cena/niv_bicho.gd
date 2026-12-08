@@ -5,6 +5,10 @@ extends Enemy
 var arte: Node2D
 var antes := Vector2.ZERO
 var face := -1.0
+## Animação de morte (tira GL3 em assets/nivaria/gl), centrada em global_position + morte_off.
+var morte := ""
+var morte_off := Vector2.ZERO
+var morte_sc := 0.5
 
 
 func montar() -> void:
@@ -41,3 +45,14 @@ func ve_jogador(alcance: float) -> Player:
 		return null
 	var q := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -20), alvo, 1)
 	return p if get_world_2d().direct_space_state.intersect_ray(q).is_empty() else null
+
+
+func die() -> void:
+	if dead:
+		return
+	if morte != "":
+		var f := FxAnim.tira(level.fx, morte, 6, global_position + morte_off, morte_sc, 11.0)
+		if f != null:
+			f.scale.x *= face
+			f.z_index = 2
+	super.die()

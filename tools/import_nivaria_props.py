@@ -1,7 +1,6 @@
 """Recorta os objetos do Cume de Nivária a partir das pranchas em assets/nivaria/.
 
 Saídas em assets/nivaria/props/:
-  plat_gelo.png    placa de gelo (arquivo de origem: elevador.png)
   plat_quebra.png  placa quebradiça, 6 quadros lado a lado (elevador quebrando.png)
   alpinista.png    alpinista: linha 0 = preso no gelo e se soltando (8), linha 1 = correndo (8)
   props_meta.json  tamanhos de célula e âncoras
@@ -78,11 +77,6 @@ def bbox(a: np.ndarray, thr: int = 1):
 
 
 def platforms(meta: dict) -> None:
-    # placa inteira
-    img = isolate(load("elevador.png"), margin=30)
-    x0, y0, x1, y1 = bbox(img, 60)
-    Image.fromarray(img[y0:y1, x0:x1]).save(os.path.join(OUT, "plat_gelo.png"))
-    meta["plat_gelo"] = {"size": [int(x1 - x0), int(y1 - y0)]}
     # placa quebradiça: grade 2 colunas x 3 linhas; mesmo recorte relativo em todas as células
     src = load("elevador quebrando.png")
     H, W = src.shape[:2]

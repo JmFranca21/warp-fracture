@@ -30,19 +30,23 @@ const C_PELE := Color("4A86BE")          # pele do gigante de gelo
 const C_METAL := [Color("263447"), Color("526275"), Color("8999A8")]
 
 const GROUND := 800.0
-const FUNDO := "res://assets/nivaria/Cenario 1.png"
-const FUNDO_CAVERNA := "res://assets/nivaria/Cenario caverna.png"
+const FUNDO := "res://assets/nivaria/gl/fundo.png"            # GL7: céu, cordilheira e colinas
+const FUNDO_CAVERNA := "res://assets/nivaria/gl/caverna.png"  # GL7_fundo_caverna
 ## Largura (px de câmera) da troca gradual entre o fundo de fora e o da caverna, em cada boca.
 const TROCA := 500.0
 const ZOOM := 1.1                # o mesmo do main.gd
 const ZOOM_VISTA := 0.74
-const PISOS := [preload("res://assets/nivaria/props/chao_neve.png"), preload("res://assets/nivaria/props/chao_caverna.png"), preload("res://assets/nivaria/props/chao_gelo.png")]
-enum { TERRA, CAVERNA, GELO }    # piso: neve sobre terra · neve sobre rocha azul · gelo escorregadio
-const TERRA_TEX := [preload("res://assets/nivaria/props/terra.png"), preload("res://assets/nivaria/props/terra_azul.png")]
-const PONTAS := preload("res://assets/nivaria/props/pontas.png")
+const PISOS := [preload("res://assets/nivaria/gl/chao_neve.png"), preload("res://assets/nivaria/gl/chao_gelo.png")]   # GL6 (tools/import_gl_nivaria.py)
+enum { NEVE, GELO }              # piso comum · gelo escorregadio
+const TERRA_FUNDO := 420.0       # profundidade em que a terra chega ao tom mais escuro
+const PONTAS := preload("res://assets/nivaria/gl/pontas.png")
+const ESTACA := preload("res://assets/nivaria/props/estaca.png")
+const CORDA := preload("res://assets/nivaria/props/corda.png")
+const LACO := preload("res://assets/nivaria/props/laco.png")
 const PINGENTES := preload("res://assets/nivaria/props/estalactites.png")
 const PINGENTE := [Rect2(0, 0, 375, 245), Rect2(379, 0, 225, 211), Rect2(608, 0, 199, 203), Rect2(1149, 0, 179, 151), Rect2(811, 0, 135, 194),
 	Rect2(950, 0, 114, 154), Rect2(1068, 0, 77, 121), Rect2(1332, 0, 116, 132), Rect2(1452, 0, 118, 128)]
+const CABECA_X := 9800.0          # até aqui o gigante é só a arte da cabeça, sem terra atrás
 const FRANJA := 2600.0           # a franja escura do primeiro plano se repete a cada tantos px
 
 @export var nome := "NIVÁRIA"
@@ -65,7 +69,11 @@ var geo := {}
 var clock := 0.0
 var platforms: Array = []
 var anim: Node2D
+var cordas: Node2D               # cordas do elevador, atrás da rocha
 var back: NivBack
+var tetos: Node2D                # estalactites de enfeite, atrás da terra
+var gigante: Node2D
+var soil: Node2D                 # miolo do terreno, com sombreador próprio
 var cave_bg: VerdBg
 var hills: Array = []            # morros do código: somem dentro da caverna
 var cave_x := Vector2.ZERO       # trecho [x0, x1] da Caverna (fundo com boca), onde o fundo da caverna aparece
@@ -73,6 +81,8 @@ var snow: CPUParticles2D
 var far_bg: VerdBg
 var front: Node2D                # silhuetas escuras em primeiro plano, só na caverna
 var front_shapes: Array = []     # [x, em cima?, polígono]
+var front_out: Node2D            # neve e pinheiros escuros em primeiro plano, só ao ar livre (GL7_fg_neve)
+const NEVE_FRENTE := preload("res://assets/nivaria/gl/neve_frente.png")
 var wind_fx: Node2D              # riscos de neve das rajadas, atrás das pedras
 var _wind_snd := 2.0
 var _sig := 0
@@ -94,7 +104,7 @@ static func layout() -> Dictionary:
 		pickups.append(["cell", g["cells"][i], "niv_c%d" % i])
 	for i in g["heals"].size():
 		pickups.append(["heal", g["heals"][i], "niv_h%d" % (i + 1)])
-	d.merge({"spawn": g["spawn"], "solids": g["solids"], "hazards": [], "hooks": hooks, "enemies": [], "terminals": [],
+	d.merge({"spawn": g["spawn"], "solids": [], "hazards": [], "hooks": hooks, "enemies": [], "terminals": [],
 		"checkpoints": g["checkpoints"], "signs": g["signs"], "pickups": pickups, "rooms": g["rooms"]})
 	return d
 
@@ -102,7 +112,7 @@ static func layout() -> Dictionary:
 ## Junta os nós da cena (em qualquer pasta) num dicionário de geometria, em coordenadas da fase.
 func collect() -> Dictionary:
 	var g := {"blocks": [], "solids": [], "mist": [], "backs": [], "rooms": [], "hooks": [],
-		"checkpoints": [], "cells": [], "heals": [], "signs": [], "crystals": [], "stations": [], "notes": [],
+		"checkpoints": [], "cells": [], "heals": [], "signs": [], "crystals": [], "stations": [], "notes": [], "objects": [],
 		"spawn": Vector2(80, 790), "elevator": null,
 		"falls": [], "far_rocks": [], "frozen": [], "mass": PackedVector2Array(), "hollow": PackedVector2Array(), "isles": [], "rocks": [], "insides": [], "views": [], "ice": []}
 	for n in _all(self):
@@ -131,6 +141,7 @@ func collect() -> Dictionary:
 				5: g["crystals"].append([o, n.escala, n.modelo])
 				6: g["stations"].append(o)
 				7: g["notes"].append([o, n.texto])
+				8: g["objects"].append([o, n.escala, n.objeto])
 		elif n is NivPlatform:
 			if n.kind == "elevador" and g["elevator"] == null:
 				g["elevator"] = {"top": o, "w": n.largura}
@@ -144,7 +155,8 @@ func collect() -> Dictionary:
 				poly.append(p + o)
 			var nm := String(n.name)
 			if nm.begins_with("FundoMonte"):
-				g["far_rocks"].append({"poly": poly, "cor": Color("0E1D36") if nm.begins_with("FundoMonteEscuro") else Color("234C80")})
+				g["far_rocks"].append({"poly": poly, "cor": Color("0E1D36") if nm.begins_with("FundoMonteEscuro") else Color("234C80"),
+					"arte": "gruta" if nm == "FundoMonte" else ("poco" if nm == "FundoMonteEscuroPoco" else "")})   # pinturas GL21 e GL32
 			elif nm.begins_with("Monte"):
 				g["rocks"].append({"poly": poly, "cor": C_ROCHA[1]})
 			elif nm.begins_with("Gigante"):
@@ -204,7 +216,22 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://main.tscn")
 		return
 	z_index = 0
-	geo = collect()
+	geo = _shape(collect())
+	geo["edges"] = _cave_edges()
+	tetos = Node2D.new()
+	tetos.show_behind_parent = true
+	tetos.draw.connect(_draw_tetos)
+	add_child(tetos)
+	soil = Node2D.new()
+	soil.show_behind_parent = true
+	soil.material = _soil_material()
+	soil.draw.connect(_draw_soil)
+	add_child(soil)
+	# rosto e mão do gigante: por cima da terra, atrás da neve do chão e de quem passa
+	gigante = Node2D.new()
+	gigante.show_behind_parent = true
+	gigante.draw.connect(_draw_gigante)
+	add_child(gigante)
 	back = NivBack.new()
 	back.niv = self
 	back.z_index = -14
@@ -239,7 +266,7 @@ func _ready() -> void:
 		level.add_child(cave_bg)
 		level.bg_layers.append(cave_bg)
 	# só os morros escuros do código ficam na frente da arte (as cordilheiras desenhadas cobriam o Cenário 1)
-	var depths := [0.45]
+	var depths := []      # os morros escuros do código saíram: a pintura do GL7 já traz colinas (sobrava uma faixa preta)
 	for k in depths.size():
 		var i: int = k + 3
 		var bg := NivBg.new()
@@ -262,6 +289,10 @@ func _ready() -> void:
 			n.level = level
 		elif n is NivInimigo:
 			n.criar(level)
+	cordas = Node2D.new()
+	cordas.z_index = -2      # atrás da rocha
+	cordas.draw.connect(_draw_cordas)
+	add_child(cordas)
 	anim = Node2D.new()
 	anim.z_index = 1
 	anim.draw.connect(_draw_anim)
@@ -290,10 +321,56 @@ func _process(_dt: float) -> void:
 	var s := hash(parts)
 	if s != _sig:
 		_sig = s
-		geo = collect()
+		geo = _shape(collect())
+		geo["edges"] = _cave_edges()
 		queue_redraw()
+		if is_instance_valid(soil):
+			soil.queue_redraw()
+			tetos.queue_redraw()
+			gigante.queue_redraw()
 		if is_instance_valid(back):
 			back.queue_redraw()
+
+
+## Troca os blocos e polígonos simples da cena pelo terreno natural (NivRelevo).
+func _shape(g: Dictionary) -> Dictionary:
+	var terra := []
+	var pele := []
+	for k in g["rocks"]:
+		(pele if k["cor"] == C_PELE else terra).append(k["poly"])
+	for b in g["blocks"]:
+		var q: Rect2 = b["r"].grow_individual(0.5, 0.0, 0.5, 0.0)
+		# blocos baixos viram um montinho, com a base mais larga
+		var pe := q.size.y * 0.32 if q.size.y < 200.0 else 0.0
+		terra.append(PackedVector2Array([q.position, Vector2(q.end.x, q.position.y), q.end + Vector2(pe, 0), Vector2(q.position.x - pe, q.end.y)]))
+	var objetos := [g["spawn"]]
+	for k in ["checkpoints", "heals", "stations", "frozen"]:
+		objetos.append_array(g[k])
+	for k in g["signs"]:
+		objetos.append(k[0])
+	for n in _all(self):      # as plataformas encostam no chão nas duas pontas do caminho
+		if n is NivPlatform:
+			for dx: float in [-0.5, 0.0, 0.5]:
+				objetos.append_array([_off(n) + Vector2(n.largura * dx, 0), _off(n) + n.travel + Vector2(n.largura * dx, 0)])
+	var unidos := NivRelevo.unir(terra)
+	g["rocks"] = []
+	for i in unidos.size():
+		var outros := pele.duplicate()
+		for j in unidos.size():
+			if j != i:
+				outros.append(unidos[j])
+		g["rocks"].append({"poly": NivRelevo.natural(unidos[i], outros, objetos), "cor": C_ROCHA[1]})
+	for k in pele:
+		g["rocks"].append({"poly": k, "cor": C_PELE})
+	for f in g["far_rocks"]:
+		f["poly"] = NivRelevo.natural(f["poly"], [], [])
+	g["solids"] = []
+	g["edges"] = []
+	g["soltas"] = []
+	for n in _all(self):
+		if n is NivEstalactite:
+			g["soltas"].append(_off(n))
+	return g
 
 
 func _rock_bodies() -> void:
@@ -304,10 +381,33 @@ func _rock_bodies() -> void:
 		var body := StaticBody2D.new()
 		body.collision_layer = 1
 		body.collision_mask = 0
-		var poly := CollisionPolygon2D.new()
-		poly.polygon = pts
-		body.add_child(poly)
+		# em pedaços: o polígono inteiro tem pontos demais para a física dividir de uma vez
+		for c: PackedVector2Array in _tiles(pts, _bounds(pts), 600.0):
+			if NivRelevo._area(c) >= 4.0:
+				var poly := CollisionPolygon2D.new()
+				poly.polygon = c
+				body.add_child(poly)
 		add_child(body)
+
+
+## Corta o polígono numa grade de quadrados alinhada à fase.
+static func _tiles(poly: PackedVector2Array, box: Rect2, l: float) -> Array:
+	var out := []
+	var y := floorf(box.position.y / l) * l
+	while y < box.end.y:
+		var x := floorf(box.position.x / l) * l
+		while x < box.end.x:
+			out.append_array(Geometry2D.intersect_polygons(PackedVector2Array([Vector2(x, y), Vector2(x + l, y), Vector2(x + l, y + l), Vector2(x, y + l)]), poly))
+			x += l
+		y += l
+	return out
+
+
+static func _bounds(poly: PackedVector2Array) -> Rect2:
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for p in poly:
+		r = r.expand(p)
+	return r
 
 
 ## Névoa da Fratura: 1 de dano e volta ao último chão firme (grupo "hazard", como os fossos do laboratório).
@@ -354,6 +454,7 @@ func _physics_process(dt: float) -> void:
 		return   # no F6 a cena só troca para main.tscn e não monta nada
 	clock += dt
 	anim.queue_redraw()
+	cordas.queue_redraw()
 	_cave_fade()
 	_camera_view(dt)
 	if is_instance_valid(level.player):
@@ -436,6 +537,10 @@ func _cave_fade() -> void:
 	front.visible = front.modulate.a > 0.0
 	if front.visible:
 		front.queue_redraw()
+	front_out.modulate.a = (1.0 - cave_bg.modulate.a) * _open_air(cx)
+	front_out.visible = front_out.modulate.a > 0.01
+	if front_out.visible:
+		front_out.queue_redraw()
 
 
 # ------------------------------------------------------------------ desenho do terreno
@@ -443,21 +548,7 @@ func _draw() -> void:
 	if geo.is_empty():
 		return
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3031
-	for b in geo["blocks"]:
-		var q: Rect2 = b["r"]
-		_soil(PackedVector2Array([q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]))
-	_cave_draw(rng)
-	for b in geo["blocks"]:
-		var r: Rect2 = b["r"]
-		if not b["snow"]:
-			continue
-		for seg: Vector2 in _top_open(r):
-			_floor(Vector2(seg.x, r.position.y), Vector2(seg.y, r.position.y),
-				CAVERNA if NivRocha.dentro((seg.x + seg.y) / 2.0, geo["insides"]) > 0.5 else TERRA)
-		if b["ice"]:
-			_hang_icicles(Vector2(r.position.x, r.end.y), r.end, rng)
+	_cave_draw()
 	if Engine.is_editor_hint():
 		# no editor a névoa fica parada e os limites da câmera aparecem tracejados
 		for r: Rect2 in geo["mist"]:
@@ -469,50 +560,76 @@ func _draw() -> void:
 		_elevator_cables(self, 0.0)
 
 
-## Caverna de Cristal: rocha facetada, neve só perto das bocas, gelo liso nos trechos planos e pingentes no teto.
-func _cave_draw(rng: RandomNumberGenerator) -> void:
-	if geo["rocks"].is_empty():
-		return
-	for r in geo["rocks"]:
-		if r["cor"] != C_PELE:
-			_soil(r["poly"])
+## Superfície do terreno: gigante facetado, neve ou gelo nos chãos, pingentes nos tetos.
+func _cave_draw() -> void:
+	var paredes := PackedVector2Array()
+	var pisos := []
+	for e in geo["edges"]:
+		if e["n"].y > 0.6:
+			# no gigante, neve só no dorso e na palma da mão (a arena): a arte da cabeça já traz a dela
+			if e["skin"] and absf(e["a"].y - 800.0) > 4.0 and (e["b"].x < CABECA_X or e["a"].x > 11000.0):
+				continue
+			_join(pisos, e, GELO if _in_ice((e["a"] + e["b"]) / 2.0) else NEVE)
+		elif not e["skin"]:
+			paredes.append_array([e["a"], e["b"]])
+	if paredes.size() > 1:
+		draw_multiline(paredes, Color(0.45, 0.62, 0.85, 0.35), 3.0)
+	# o gelo vai primeiro: a neve vizinha termina por cima dele, num beiral
+	for tipo in [GELO, NEVE]:
+		for c in pisos:
+			# pontas de pedra e cantinhos ficam sem neve: ela sobraria para os lados
+			if c["tipo"] == tipo and c["pts"][c["pts"].size() - 1].x - c["pts"][0].x > 70.0:
+				_floor(_entra_na_neve(c["pts"], pisos) if tipo == GELO else c["pts"], tipo)
+
+
+## O gelo continua um pouco por baixo da neve vizinha: o beiral da neve cobre a emenda, sem degrau.
+func _entra_na_neve(pts: PackedVector2Array, pisos: Array) -> PackedVector2Array:
+	const ENTRA := 42.0
+	var out := pts.duplicate()
+	for c in pisos:
+		if c["tipo"] != NEVE:
 			continue
-		var m := NivRocha.malha(r["poly"], r["cor"], [], 0.3)
-		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), m["idx"], m["pts"], m["cols"])
-	var edges := _cave_edges()
-	var pontas := {}      # piso mais forte em cada ponta de trecho (o gelo escorregadio vence os outros)
-	for e in edges:
-		e["piso"] = -1
-		if e["n"].y > 0.7:
-			var mid: Vector2 = (e["a"] + e["b"]) / 2.0
-			e["piso"] = GELO if _in_ice(mid) else (TERRA if NivRocha.dentro(mid.x, geo["insides"]) < 0.5 else CAVERNA)
-			for p: Vector2 in [e["a"], e["b"]]:
-				pontas[p] = maxi(pontas.get(p, -1), e["piso"])
-	for e in edges:
-		var a: Vector2 = e["a"]
-		var b: Vector2 = e["b"]
-		var n: Vector2 = e["n"]
-		var deep := NivRocha.dentro((a.x + b.x) / 2.0, geo["insides"])
-		draw_line(a, b, Color(C_ROCHA[2].lerp(Color("5DA9E0"), deep), 0.75), 2.5, true)
-		if n.y > 0.7:      # chão
-			var fundo := 40.0 if e["skin"] else 170.0
-			_floor(a, b, e["piso"], fundo)
-			# na troca de piso, um se desfaz aos poucos no outro
-			var t := minf(1.0, 110.0 / (b.x - a.x))
-			for lado in 2:
-				var p := a if lado == 0 else b
-				if pontas[p] <= e["piso"]:
-					continue
-				# no gelo escorregadio não vai neve: ela acaba num beiral e só a terra de baixo se mistura
-				var corte := 34.0 if pontas[p] == GELO else -6.5
-				if lado == 0:
-					_floor(a, a.lerp(b, t), pontas[p], fundo, Vector2(1, 0), corte)
-				else:
-					_floor(b.lerp(a, t), b, pontas[p], fundo, Vector2(0, 1), corte)
-				if pontas[p] == GELO:
-					_tip(p, e["piso"], lado)
-		elif n.y < -0.45:        # teto
-			_hang_icicles(a, b, rng)
+		var n: PackedVector2Array = c["pts"]
+		if n[0].distance_to(out[out.size() - 1]) < 6.0:
+			out.append(n[0].lerp(n[1], minf(1.0, ENTRA / maxf(1.0, n[0].distance_to(n[1])))))
+		elif n[n.size() - 1].distance_to(out[0]) < 6.0:
+			var m := n.size() - 1
+			out.insert(0, n[m].lerp(n[m - 1], minf(1.0, ENTRA / maxf(1.0, n[m].distance_to(n[m - 1])))))
+	return out
+
+
+func _draw_gigante() -> void:
+	for n in _all(self):
+		if n is NivGigante and n.na_rocha():
+			n.pinta(gigante, _off(n))
+
+
+## Estalactites, atrás da terra: a rocha cobre a raiz delas.
+func _draw_tetos() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3031
+	var lista := []
+	for e in geo["edges"]:
+		if e["n"].y < -0.8 and not e["skin"]:
+			_join(lista, e, 0)
+	for c in lista:
+		_hang_icicles(c["pts"], rng)
+
+
+## Emenda a aresta e nos trechos que ela continua (pontos sempre da esquerda para a direita).
+func _join(lista: Array, e: Dictionary, tipo: int) -> void:
+	var novo := PackedVector2Array([e["a"], e["b"]])
+	for k in range(lista.size() - 1, -1, -1):
+		if lista[k]["tipo"] != tipo:
+			continue
+		var pts: PackedVector2Array = lista[k]["pts"]
+		if pts[pts.size() - 1].distance_to(novo[0]) < 2.5:
+			novo = pts + novo.slice(1)
+			lista.remove_at(k)
+		elif pts[0].distance_to(novo[novo.size() - 1]) < 2.5:
+			novo = novo + pts.slice(1)
+			lista.remove_at(k)
+	lista.append({"tipo": tipo, "pts": novo})
 
 
 ## Bordas visíveis da rocha da caverna: {a, b, n} com a da esquerda para a direita e n apontando para dentro da rocha.
@@ -523,7 +640,7 @@ func _cave_edges() -> Array:
 		for i in poly.size():
 			var a := poly[i]
 			var b := poly[(i + 1) % poly.size()]
-			if a.distance_to(b) < 2.0:
+			if a.distance_to(b) < 0.5:
 				continue
 			if b.x < a.x:
 				var c := a
@@ -560,48 +677,55 @@ func _buried(p: Vector2) -> bool:
 	return false
 
 
-## Piso com a arte de assets/nivaria/piso (tools/import_piso.py): a faixa acompanha a inclinação do chão,
-## se repete sem costura e some aos poucos para dentro da rocha.
-## fundo = até onde a terra desce; some = opacidade em cada ponta;
-## topo = de que altura para baixo desenhar (34 = só a terra, sem a neve ou o gelo).
-func _floor(a: Vector2, b: Vector2, tipo: int, fundo := 170.0, some := Vector2.ONE, topo := -6.5) -> void:
-	var tex: Texture2D = PISOS[tipo]
-	var w := b.x - a.x
-	if w < 2.0:
+## Faixa de neve ou gelo com a arte de assets/nivaria/piso (tools/import_piso.py): acompanha o relevo e se repete
+## sem costura. Embaixo dela vai uma sombra curta, que assenta a neve na terra.
+func _floor(trecho: PackedVector2Array, tipo: int) -> void:
+	# pontos a cada 24 px no máximo: a faixa afina só bem na ponta, mesmo em chão reto
+	var linha := PackedVector2Array([trecho[0]])
+	for i in range(1, trecho.size()):
+		var partes := ceili(trecho[i - 1].distance_to(trecho[i]) / 24.0)
+		for k in range(1, partes + 1):
+			linha.append(trecho[i - 1].lerp(trecho[i], float(k) / partes))
+	var n := linha.size()
+	var a := linha[0]
+	var b := linha[n - 1]
+	if b.x - a.x < 12.0:
 		return
-	var solto_a := not _buried(a + Vector2(-14, 24))
-	var solto_b := not _buried(b + Vector2(14, 24))
+	var tex: Texture2D = PISOS[tipo]
 	var tam := tex.get_size() / 2.0
+	var alto := tam.y - 7.5
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	var n := maxi(1, ceili(w / 32.0))
-	for i in n + 1:
-		var p := a.lerp(b, float(i) / n)
-		# a terra não passa da rocha embaixo dela (lajes finas, beirais)
-		var lim := 10.0
-		var px := clampf(p.x, a.x + minf(2.0, w / 3.0), b.x - minf(2.0, w / 3.0))
-		while lim < fundo and _buried(Vector2(px, p.y + lim + 10.0)):
-			lim += 10.0
-		lim = minf(lim, fundo)
-		var ponta := (solto_a and i == 0) or (solto_b and i == n)
-		var k := 0
-		for d: float in [minf(lim, topo), minf(lim, 34.0), minf(lim, fundo * 0.55), lim]:
-			pts.append(p + Vector2(0, d))
-			uvs.append(Vector2(p.x / tam.x, (d + 7.5) / tam.y))
-			var alfa := 1.0 - clampf((d - fundo * 0.55) / (fundo * 0.45), 0.0, 1.0)
-			cols.append(Color(1, 1, 1, 0.0 if ponta and k > 1 and lim > 60.0 else alfa * lerpf(some.x, some.y, float(i) / n)))
-			k += 1
+	var escuro := PackedVector2Array()
+	var encosta_a := _buried(a + Vector2(-10, -12))
+	var encosta_b := _buried(b + Vector2(10, -12))
+	var tons := PackedColorArray()
+	for i in n:
+		var p := linha[i]
+		# não passa da rocha embaixo dela (lajes finas, beirais)
+		var lim := 12.0
+		var px := clampf(p.x, a.x + 3.0, b.x - 3.0)
+		while lim < 84.0 and _buried(Vector2(px, p.y + lim + 12.0)):
+			lim += 12.0
+		if (i == 0 and encosta_a) or (i == n - 1 and encosta_b):
+			lim = 5.0      # afina ao encostar numa parede
+		pts.append_array([p + Vector2(0, -6.5), p + Vector2(0, minf(lim, alto))])
+		uvs.append_array([Vector2(p.x / tam.x, 1.0 / tam.y), Vector2(p.x / tam.x, (minf(lim, alto) + 7.5) / tam.y)])
+		cols.append_array([Color.WHITE, Color.WHITE])
+		escuro.append_array([p, p + Vector2(0, minf(lim, 84.0))])
+		var f := minf(1.0, minf(p.x - a.x, b.x - p.x) / 40.0)
+		tons.append_array([Color(0.02, 0.03, 0.08, 0.7 * f), Color(0.02, 0.03, 0.08, 0.0 if lim > 80.0 else 0.35 * f)])
 		if i > 0:
-			for r in 3:
-				var o := (i - 1) * 4 + r
-				idx.append_array([o, o + 4, o + 1, o + 1, o + 4, o + 5])
+			var o := (i - 1) * 2
+			idx.append_array([o, o + 2, o + 1, o + 1, o + 2, o + 3])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, escuro, tons)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
-	# beiral arredondado onde o chão acaba no ar
-	if solto_a:
+	# beiral arredondado onde o chão acaba no ar ou a neve encontra o gelo
+	if not _buried(a + Vector2(-14, 24)) or (tipo == NEVE and _in_ice(a + Vector2(30, 0)) != _in_ice(a - Vector2(30, 0))):
 		_tip(a, tipo, 0)
-	if solto_b:
+	if not _buried(b + Vector2(14, 24)) or (tipo == NEVE and _in_ice(b + Vector2(30, 0)) != _in_ice(b - Vector2(30, 0))):
 		_tip(b, tipo, 1)
 
 
@@ -610,21 +734,28 @@ func _tip(p: Vector2, tipo: int, lado: int) -> void:
 
 
 ## Estalactites no teto, do tamanho que couber no trecho.
-func _hang_icicles(a: Vector2, b: Vector2, rng: RandomNumberGenerator) -> void:
-	var plano := absf(b.y - a.y) < 0.25 * (b.x - a.x)
-	var x := a.x + rng.randf_range(4, 40)
-	while x < b.x - 16.0:
-		var r: Rect2 = PINGENTE[rng.randi_range(0 if plano else 4, PINGENTE.size() - 1)]
-		var s := rng.randf_range(0.32, 0.55)
-		var t := r.size * s
-		if x + t.x > b.x:
-			r = PINGENTE[6]
-			t = r.size * 0.3
-			if x + t.x > b.x:
-				return
-		var y := lerpf(a.y, b.y, (x + t.x / 2.0 - a.x) / (b.x - a.x))
-		draw_texture_rect_region(PINGENTES, Rect2(Vector2(x, y - t.y * 0.34), t), r)
+func _hang_icicles(linha: PackedVector2Array, rng: RandomNumberGenerator) -> void:
+	var fim := linha[linha.size() - 1].x
+	var x := linha[0].x + rng.randf_range(10, 40)
+	while x < fim - 24.0:
+		var r: Rect2 = PINGENTE[rng.randi_range(0, PINGENTE.size() - 1)]
+		var t := r.size * rng.randf_range(0.32, 0.55)
+		var ys := [_line_y(linha, x), _line_y(linha, x + t.x / 2.0), _line_y(linha, x + t.x)]
+		# cabe inteira e a raiz fica toda dentro da rocha (que é desenhada por cima)
+		var livre := true      # longe das estalactites que caem
+		for q: Vector2 in geo["soltas"]:
+			livre = livre and (absf(q.x - x - t.x / 2.0) > t.x / 2.0 + 48.0 or absf(q.y - ys[1]) > 120.0)
+		if livre and x + t.x < fim - 6.0 and ys.max() - ys.min() < t.y * 0.16:
+			tetos.draw_texture_rect_region(PINGENTES, Rect2(Vector2(x, ys.min() - t.y * 0.4), t), r)
 		x += t.x + (rng.randf_range(4, 50) if rng.randf() < 0.6 else rng.randf_range(70, 190))
+
+
+## Altura da linha do terreno em x.
+func _line_y(linha: PackedVector2Array, x: float) -> float:
+	for k in range(1, linha.size()):
+		if linha[k].x >= x:
+			return lerpf(linha[k - 1].y, linha[k].y, (x - linha[k - 1].x) / maxf(0.01, linha[k].x - linha[k - 1].x))
+	return linha[linha.size() - 1].y
 
 
 ## Primeiro plano da caverna: uma franja escura de estalactites e cristais presa às bordas da tela.
@@ -636,6 +767,11 @@ func _front_build() -> void:
 	front.visible = false
 	front.draw.connect(_draw_front)
 	add_child(front)
+	front_out = Node2D.new()
+	front_out.z_index = 12
+	front_out.visible = false
+	front_out.draw.connect(_draw_front_out)
+	add_child(front_out)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 91
 	for top: bool in [true, false]:
@@ -667,17 +803,39 @@ func _draw_front() -> void:
 		front.draw_colored_polygon(s[2], Color("040A18", 0.9))
 
 
+## Primeiro plano ao ar livre: montes de neve e pinheiros escuros no pé da tela, andando mais depressa
+## que o cenário (profundidade, como a franja da caverna). Escuro e baixo: não cobre o caminho.
+func _draw_front_out() -> void:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var c := cam.get_screen_center_position()
+	var half := get_viewport_rect().size / cam.zoom / 2.0
+	var tam := NEVE_FRENTE.get_size() * 0.62
+	var x0 := c.x - half.x - fposmod(c.x * 1.35, tam.x)
+	var k := 0
+	while x0 < c.x + half.x:
+		front_out.draw_set_transform(Vector2(x0 + (tam.x if k % 2 else 0.0), c.y + half.y - tam.y * 0.5), 0.0, Vector2(-1.0 if k % 2 else 1.0, 1.0))
+		front_out.draw_texture_rect(NEVE_FRENTE, Rect2(Vector2.ZERO, tam), false, Color(0.2, 0.25, 0.38, 0.97))
+		x0 += tam.x
+		k += 1
+	front_out.draw_set_transform(Vector2.ZERO)
+
+
 ## Partes que se mexem (névoa e cabos do elevador), redesenhadas a cada quadro num nó próprio,
 ## para não redesenhar o terreno inteiro.
 func _draw_anim() -> void:
 	for r: Rect2 in geo["mist"]:
 		_mist(anim, r)
+
+
+func _draw_cordas() -> void:
 	for pl in platforms:
 		if pl.kind == "elevador":
-			_elevator_cables(anim, 0.0, _off(pl))
+			_elevator_cables(cordas, 0.0, _off(pl))
 
 
-## Correntes do elevador: sobem até a rocha acima do poço.
+## Cordas do elevador: saem dos postes da plataforma e vão até estacas presas no teto, logo acima.
 func _elevator_cables(ci: CanvasItem, _t: float, at := Vector2.INF) -> void:
 	var e = geo["elevator"]
 	if e == null:
@@ -685,51 +843,75 @@ func _elevator_cables(ci: CanvasItem, _t: float, at := Vector2.INF) -> void:
 	var top: Vector2 = e["top"]
 	var pos: Vector2 = top if at == Vector2.INF else at
 	for s: float in [-1.0, 1.0]:
-		var x: float = pos.x + s * (e["w"] / 2.0 - 16.0)
-		var y := pos.y
-		while y > top.y - 330.0:
-			ci.draw_line(Vector2(x, y), Vector2(x, y - 11), C_METAL[2], 5.0)
-			ci.draw_line(Vector2(x, y - 9), Vector2(x, y - 19), C_METAL[1], 2.5)
-			y -= 18.0
+		var x: float = pos.x + s * e["w"] / 2.0
+		if not e.has(s):
+			var c := top.y - 120.0
+			while c > top.y - 700.0 and not _buried(Vector2(x, c)):
+				c -= 2.0
+			e[s] = c
+		var teto: float = e[s]
+		var fim := pos.y - 62.0
+		var y := teto + 70.0      # a ponta de cima fica parada: a corda cresce para baixo
+		var passo := CORDA.get_height() / 2.0
+		while y < fim:
+			var h := minf(passo, fim - y)
+			ci.draw_texture_rect_region(CORDA, Rect2(x - 6.0, y, 12.0, h), Rect2(0, 0, 24, h * 2.0))
+			y += passo
+		# o laço entra atrás da neve do poste, que é desenhada na frente
+		ci.draw_texture_rect(LACO, Rect2(x - 18.0, fim - 6.0, 31.5, 12.0), false)
+		# o alto da estaca (a neve) fica dentro da rocha, que é desenhada na frente
+		ci.draw_texture_rect(ESTACA, Rect2(x - 23.0, teto - 34.0, 54.5, 113.5), false)
 
 
-## Miolo do terreno: a terra da arte de piso, mais escura longe da superfície e azul dentro da caverna.
-## Desenhado em quadrados, para a cor poder mudar ao longo do polígono.
-func _soil(poly: PackedVector2Array) -> void:
-	const L := 100.0
-	var r := Rect2(poly[0], Vector2.ZERO)
-	for p in poly:
-		r = r.expand(p)
-	var fim := r.end.min(limites.end + Vector2(300, 100))
+func _soil_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://assets/nivaria/terra.gdshader")
+	m.set_shader_parameter("terra", load("res://assets/nivaria/props/terra.png"))
+	m.set_shader_parameter("ruido", load("res://assets/nivaria/props/ruido.png"))
+	m.set_shader_parameter("tam", Vector2(load("res://assets/nivaria/props/terra.png").get_size()) * 0.3)      # 3,3 px por unidade
+	# rocha azul do GL6_subsolo no lugar da terra marrom (2 px por unidade)
+	var rocha: Texture2D = load("res://assets/nivaria/gl/subsolo.png")
+	m.set_shader_parameter("rocha", rocha)
+	m.set_shader_parameter("tam_rocha", rocha.get_size() * 0.5)
+	return m
+
+
+## Miolo do terreno, em quadrados: cada vértice leva a profundidade, quanto é caverna e quanto está congelado.
+func _draw_soil() -> void:
+	const L := 80.0
+	var g := NivRelevo.grade(geo["edges"], 140.0)
 	var pts := PackedVector2Array()
-	var sombras := PackedFloat32Array()
+	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	var y := floorf(r.position.y / L) * L
-	while y < fim.y:
-		var x := floorf(r.position.x / L) * L
-		while x < fim.x:
-			var q := PackedVector2Array([Vector2(x, y), Vector2(x + L, y), Vector2(x + L, y + L), Vector2(x, y + L)])
-			for c: PackedVector2Array in Geometry2D.intersect_polygons(q, poly):
+	var feito := {}
+	for r in geo["rocks"]:
+		var poly: PackedVector2Array = r["poly"]
+		var area := _bounds(poly).intersection(limites.grow(300.0))
+		if r["cor"] == C_PELE and area.position.x < CABECA_X:
+			area = area.intersection(Rect2(CABECA_X, area.position.y, 9999.0, area.size.y))      # ali a arte da cabeça é a rocha
+		for grande: PackedVector2Array in _tiles(poly, area, 640.0):
+			for c: PackedVector2Array in _tiles(grande, _bounds(grande), L):
 				var base := pts.size()
 				for p in c:
+					if not feito.has(p):
+						feito[p] = Color(NivRelevo.distancia(p, g, 140.0, TERRA_FUNDO) / TERRA_FUNDO,
+							NivRocha.dentro(p.x, geo["insides"]), _frozen_soil(p))
 					pts.append(p)
-					sombras.append(lerpf(1.0, 0.5, clampf(NivRocha._dist(p, poly) / 420.0, 0.0, 1.0)))
+					cols.append(feito[p])
 				for i in Geometry2D.triangulate_polygon(c):
 					idx.append(base + i)
-			x += L
-		y += L
-	if idx.is_empty():
-		return
-	var tam := TERRA_TEX[0].get_size() / 2.0
-	var uvs := PackedVector2Array()
-	for p in pts:
-		uvs.append(p / tam)
-	for k in 2:
-		var cols := PackedColorArray()
-		for i in pts.size():
-			var s := sombras[i]
-			cols.append(Color(s, s, s, 1.0 if k == 0 else NivRocha.dentro(pts[i].x, geo["insides"])))
-		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), TERRA_TEX[k].get_rid())
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(soil.get_canvas_item(), idx, pts, cols)
+
+
+## Quanto a terra está congelada: cheio no meio do piso escorregadio, sumindo devagar para os lados e para baixo.
+func _frozen_soil(p: Vector2) -> float:
+	var k := 0.0
+	for r: Rect2 in geo["ice"]:
+		var dx := minf(p.x - r.position.x, r.end.x - p.x)
+		var dy := maxf(r.position.y - p.y, 0.0) * 3.0 + maxf(p.y - r.end.y, 0.0)
+		k = maxf(k, smoothstep(-330.0, 260.0, dx) * (1.0 - smoothstep(0.0, 330.0, dy)))
+	return k
 
 
 func _mist(ci: CanvasItem, r: Rect2) -> void:
@@ -755,24 +937,3 @@ func _mist(ci: CanvasItem, r: Rect2) -> void:
 		var px := x0 + 20.0 + i * 40.0
 		var ph := fmod(clock * 0.6 + i * 0.37, 1.0)
 		ci.draw_circle(Vector2(px + sin(i + clock) * 6.0, y - ph * 90.0), 3.0 * (1.0 - ph), Color(C_NEVOA[2], 0.6 * (1.0 - ph)))
-
-
-## Trechos [x0, x1] do topo de r sem outro bloco apoiado em cima (fundos de poço ficam sob a névoa, sem neve).
-func _top_open(r: Rect2) -> Array:
-	if r.position.y >= 1000.0:      # fundos de poço, sob a névoa
-		return []
-	var segs: Array = [Vector2(r.position.x, r.end.x)]
-	for o: Rect2 in geo["solids"]:
-		if o == r or not (o.end.y >= r.position.y - 1 and o.position.y < r.position.y):
-			continue
-		var next: Array = []
-		for s: Vector2 in segs:
-			if o.end.x <= s.x or o.position.x >= s.y:
-				next.append(s)
-				continue
-			if o.position.x > s.x:
-				next.append(Vector2(s.x, o.position.x))
-			if o.end.x < s.y:
-				next.append(Vector2(o.end.x, s.y))
-		segs = next
-	return segs.filter(func(s: Vector2) -> bool: return s.y - s.x > 20.0)

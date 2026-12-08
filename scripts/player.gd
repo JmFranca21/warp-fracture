@@ -72,6 +72,8 @@ var wind := 0.0             # empurrão do vento de Nivária em px/s (o Nivaria 
 var frozen_t := 0.0         # preso num bloco de gelo (lasca do morcego de Nivária)
 var freeze_cd := 0.0        # folga depois de descongelar, para não ser preso em sequência
 var ice_block: Node2D
+var ice_dur := 1.0          # duração do congelamento atual (Yeti: anima o gelo se formando)
+var ice_quebra := 0.0       # Yeti: o bloco ainda se partindo depois de soltar (quadros 6 e 7 do GL26)
 const ICE_MAX := 460.0      # velocidade máxima deslizando ladeira abaixo
 var prev_pos := Vector2.ZERO    # posição no passo de física anterior (desenho suave em telas acima de 60 Hz)
 # rig de sprites (humano: corpo + braço; lince: corpo)
@@ -255,16 +257,19 @@ func _build_automato() -> void:
 	arm_pivot.add_child(muzzle)
 
 
-## Yeti (Nivária): folha montada por tools/import_yeti.py a partir das pranchas em assets/nivaria.
-## Uma animação por linha; células de 380×250 com os pés em (190, 240).
+## Yeti (Nivária): folha GL2 montada por tools/import_gl_nivaria.py (assets/nivaria/gl/yeti.png).
+## Uma animação por linha; células de 380×250 com os pés em (190, 240); a arte olha para a direita.
 func _build_yeti() -> void:
 	rig = Node2D.new()
 	add_child(rig)
-	var tex: Texture2D = load("res://assets/nivaria/yeti/yeti_sheet.png")
+	var tex: Texture2D = load("res://assets/nivaria/gl/yeti.png")
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
-	var anims := {"idle": [0, 1, 1.0, true], "turn": [1, 4, 1.0, false],
-		"jump": [3, 8, 1.0, false], "throw": [4, 8, 1.0, false], "kick": [5, 8, 18.0, false]}
+	# nome: [linha, quadros, fps, repete]
+	var anims := {"idle": [0, 6, 6.0, true], "turn": [1, 4, 1.0, false], "run": [2, 8, 1.0, true],
+		"jump": [3, 4, 1.0, false], "fall": [4, 4, 1.0, false], "throw": [5, 6, 1.0, false],
+		"kick": [6, 8, 18.0, false], "pound": [7, 6, 1.0, false], "wall": [8, 4, 1.0, false],
+		"hurt": [9, 4, 1.0, false], "death": [10, 8, 9.0, false]}
 	for an in anims:
 		var row: int = anims[an][0]
 		sf.add_animation(an)
@@ -275,14 +280,6 @@ func _build_yeti() -> void:
 			at.atlas = tex
 			at.region = Rect2(i * 380, row * 250, 380, 250)
 			sf.add_frame(an, at)
-	# corrida: passada completa de 12 quadros, em folha própria (6×2)
-	var run_tex: Texture2D = load("res://assets/nivaria/yeti/yeti_run.png")
-	sf.add_animation("run")
-	for i in 12:
-		var ra := AtlasTexture.new()
-		ra.atlas = run_tex
-		ra.region = Rect2((i % 6) * 380, floorf(i / 6.0) * 250, 380, 250)
-		sf.add_frame("run", ra)
 	body_spr = AnimatedSprite2D.new()
 	body_spr.sprite_frames = sf
 	body_spr.offset = Vector2(0, 125 - 240)
@@ -520,6 +517,7 @@ func _physics_process(dt: float) -> void:
 			land_t = 0.12
 			main.add_shake(3.0)       # pesado: o chão treme um pouco
 			Fx.burst(level.fx, global_position, Color(0.92, 0.96, 1.0, 0.75), 14, 170, 0.45, 0.06, 60)
+			FxAnim.tira(level.fx, "res://assets/nivaria/gl/fx_neve_impacto.png", 6, global_position + Vector2(0, -18), 0.42)
 		else:
 			Fx.burst(level.fx, global_position, Color(0.75, 0.8, 0.85, 0.5), 8, 120, 0.35, 0.05, 50)
 	was_floor = now_floor
@@ -844,7 +842,15 @@ func _update_yeti(dt: float) -> void:
 	if frozen_t > 0.0:
 		rig.position = _smooth_offset()
 		ice_block.position = rig.position + Vector2(sin(t * 60.0) * (1.8 if frozen_t < 0.3 else 0.0), 0)   # treme antes de partir
+		_ice_frame()
 		return
+	if ice_quebra > 0.0:
+		ice_quebra -= dt
+		ice_block.position = rig.position
+		_ice_frame()
+		if ice_quebra <= 0.0:
+			ice_block.visible = false
+			body_spr.visible = true
 	if facing != vis_facing:
 		if on_floor and kick_t <= 0.0 and throw_t <= 0.0 and dash_t <= 0.0 and not dead:
 			turn_t = 0.15
@@ -853,48 +859,47 @@ func _update_yeti(dt: float) -> void:
 	var an := "idle"
 	var pose := -1
 	if dead:
-		an = "jump"
-		pose = 6
+		an = "death"                  # cai e vira um monte de neve
 	elif hurt_t > 0.0:
-		an = "jump"
-		pose = 1
+		an = "hurt"
+		pose = clampi(int((0.3 - hurt_t) / 0.3 * 4.0), 0, 3)
 	elif kick_t > 0.0:
 		an = "kick"
 	elif throw_t > 0.0:
-		# 4 = braço para trás, 5 = arremesso, 6–7 = acompanhamento
+		# 1 = pega a neve, 2 = bola acima da cabeça, 3 = arremesso, 4 = braço esticado
 		an = "throw"
-		pose = 4 if throw_t > SNOW_SPAWN + 0.04 else (5 if throw_t > SNOW_SPAWN - 0.06 else (6 if throw_t > 0.08 else 7))
+		pose = 1 if throw_t > SNOW_SPAWN + 0.06 else (2 if throw_t > SNOW_SPAWN else (3 if throw_t > SNOW_SPAWN - 0.06 else 4))
 	elif dash_t > 0.0:
 		an = "run"
-		pose = 2
+		pose = 7                      # passada longa
 	elif hook != null:
 		an = "jump"
-		pose = 4
+		pose = 2                      # braço erguido, preso à corda
 	elif not on_floor:
-		an = "jump"
-		if velocity.y < -480.0:
-			pose = 2                  # impulso, pernas ainda dobradas
-		elif velocity.y < -200.0:
-			pose = 3
-		elif velocity.y < 250.0:
-			pose = 4
+		if velocity.y < -300.0:
+			an = "jump"
+			pose = 1 if velocity.y < -480.0 else 2
+		elif velocity.y < 120.0:
+			an = "jump"
+			pose = 3                  # encolhido no alto do pulo
 		else:
-			pose = 5
+			an = "fall"
+			pose = [0, 1, 2, 1][int(t * 9.0) % 4]
 	elif land_t > 0.0 and absf(velocity.x) < 120.0:
-		an = "jump"                   # pousou correndo: segue direto na passada
-		pose = 6
+		an = "jump"                   # pousou: agacha
+		pose = 0
 	elif turn_t > 0.0:
-		# 3/4 do lado antigo → de frente → 3/4 do lado novo
+		# 3/4 do lado antigo → de frente
 		an = "turn"
-		pose = 1 if turn_t > 0.1 or turn_t < 0.05 else 0
+		pose = 1 if turn_t > 0.1 else 2
 	elif on_ice and absf(velocity.x) > 60.0 and (controls_locked or Input.get_axis("left", "right") == 0.0):
-		an = "jump"                   # deslizando no gelo, agachado para se equilibrar
-		pose = 1
+		an = "pound"                  # deslizando no gelo, agachado para se equilibrar
+		pose = 4
 	elif absf(velocity.x) > 30.0 or (on_ice and not controls_locked and Input.get_axis("left", "right") != 0.0):
 		an = "run"
 		# o passo acompanha a distância andada: o pé não patina
 		run_phase = fposmod(run_phase + maxf(absf(velocity.x), 200.0 if on_ice else 0.0) * dt / YETI_STRIDE, 1.0)
-		pose = int(run_phase * 12.0) % 12
+		pose = int(run_phase * 8.0) % 8
 	else:
 		run_phase = 0.3               # a próxima corrida começa com as pernas juntas
 	if body_spr.animation != an or (pose < 0 and held_pose):
@@ -920,7 +925,7 @@ func _update_yeti(dt: float) -> void:
 	if inv > 0.0 and inv < 50.0 and not dead and int(t * 20.0) % 2 == 0:
 		a = 0.35
 	rig.modulate = Color(1, 1, 1, a)
-	rig.rotation = lerp_angle(rig.rotation, -vf * 1.2 if dead and on_floor else clampf(-wind * 0.0008, -0.1, 0.1), minf(1.0, dt * 6.0))
+	rig.rotation = lerp_angle(rig.rotation, 0.0 if dead else clampf(-wind * 0.0008, -0.1, 0.1), minf(1.0, dt * 6.0))
 
 
 ## Feixe do ímã sem âncora ao alcance: puxa o drone mais próximo até o chão à frente (D03).
@@ -1220,13 +1225,29 @@ func freeze(dur: float) -> void:
 	jbuf = 0.0
 	body_spr.pause()
 	AudioMgr.sfx("rachadura", Vector2.INF, -2.0, 0.05)
-	Fx.burst(level.fx, global_position + Vector2(0, -44), Color(0.7, 0.93, 1.0, 0.9), 16, 180, 0.4, 0.06, 100)
+	Fx.burst(level.fx, global_position + Vector2(0, -44), Color(0.7, 0.93, 1.0, 0.9), 10, 180, 0.4, 0.06, 100)
+	if form == "yeti":
+		FxAnim.tira(level.fx, "res://assets/nivaria/gl/fx_congelar.png", 6, global_position + Vector2(0, -50), 0.55, 18.0)
+	ice_dur = dur
+	ice_quebra = 0.0
 	if ice_block == null:
-		ice_block = Node2D.new()
+		if form == "yeti":
+			# GL26: o gelo se forma, racha e quebra; mesma escala e âncora (pés) do yeti.png
+			var sp := Sprite2D.new()
+			sp.texture = load("res://assets/nivaria/gl/yeti_congelado.png")
+			sp.hframes = 8
+			sp.offset = Vector2(0, 150 - 290)
+			sp.scale = Vector2.ONE * YETI_SCALE
+			ice_block = sp
+		else:
+			ice_block = Node2D.new()
+			ice_block.draw.connect(_draw_ice_block)
 		ice_block.z_index = 1
-		ice_block.draw.connect(_draw_ice_block)
 		add_child(ice_block)
 	ice_block.visible = true
+	if form == "yeti":
+		body_spr.visible = false
+		_ice_frame()
 
 
 func _frozen(dt: float) -> void:
@@ -1248,8 +1269,27 @@ func _thaw() -> void:
 	freeze_cd = 1.5
 	if ice_block != null:
 		ice_block.visible = false
+		if form == "yeti":
+			ice_quebra = 0.2          # mostra o gelo partindo antes de o Yeti voltar
+			ice_block.visible = true
+			_ice_frame()
 	AudioMgr.sfx("caixa_quebra", Vector2.INF, -5.0, 0.1)
 	Fx.burst(level.fx, global_position + Vector2(0, -44), Color(0.8, 0.95, 1.0, 0.95), 24, 300, 0.5, 0.07, 480)
+
+
+## Quadro do GL26: 0–3 o gelo cobrindo, 3–4 preso (tremendo no fim), 5 rachando, 6–7 partindo.
+func _ice_frame() -> void:
+	var sp := ice_block as Sprite2D
+	if sp == null:
+		return
+	sp.flip_h = vis_facing < 0
+	if ice_quebra > 0.0:
+		sp.frame = 6 if ice_quebra > 0.1 else 7
+	elif frozen_t < 0.35:
+		sp.frame = 5
+	else:
+		var passou := ice_dur - frozen_t
+		sp.frame = mini(3, int(passou / 0.06)) if passou < 0.24 else (3 if fmod(passou, 0.5) < 0.25 else 4)
 
 
 func _draw_ice_block() -> void:

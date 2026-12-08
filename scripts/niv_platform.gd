@@ -24,6 +24,12 @@ extends AnimatableBody2D
 	set(v):
 		altura = v
 		_refresh()
+## Arte das placas de gelo e móveis (GL23): automática pela largura, ou escolhida.
+##  pequena – lasca de gelo · cristal – cristal roxo · larga – placa larga · pilar – coluna de cristal até o chão
+@export_enum("auto", "pequena", "cristal", "larga", "pilar") var arte := "auto":
+	set(v):
+		arte = v
+		_refresh()
 ## Quanto a plataforma anda a partir da posição inicial (só "movel" e "elevador"); vai e volta.
 @export var travel := Vector2.ZERO:
 	set(v):
@@ -37,7 +43,11 @@ var start := Vector2.ZERO
 var t := 0.0
 var icicles: Array = []
 
-const TEX_GELO := "res://assets/nivaria/props/plat_gelo.png"
+const ELEVADOR := preload("res://assets/nivaria/props/elevador.png")
+const TEX_GELO := "res://assets/nivaria/gl/plat_gelo.png"     # GL6_plataforma_gelo
+## GL23: arquivo e onde fica a neve que se pisa (fração da altura, de tools/import_gl_nivaria.py lote3)
+const CRISTAL_ARTE := {"pequena": ["plat_pequena", 0.037], "cristal": ["plat_cristal", 0.04],
+	"larga": ["plat_larga", 0.031], "pilar": ["plat_pilar", 0.012]}
 const TEX_QUEBRA := "res://assets/nivaria/props/plat_quebra.png"
 const QUEBRA_FRAME := Vector2(813, 199)
 const ESPESSURA := 1.35        # a arte é fina demais na proporção original
@@ -64,7 +74,7 @@ func _ready() -> void:
 		return
 	collision_layer = 256   # camada das plataformas atravessáveis
 	collision_mask = 0
-	z_index = 1
+	z_index = -1 if kind == "elevador" else 1      # o elevador encaixa atrás da rocha e da neve
 	start = position
 	# como no SpritePlatform: sync_to_physics ANTES da posição, senão a plataforma vai para (0,0)
 	sync_to_physics = kind == "movel" or kind == "elevador"
@@ -129,11 +139,9 @@ func _draw() -> void:
 	var w := largura
 	var h := altura
 	if kind == "elevador":
-		var b := 58.0
-		draw_colored_polygon(PackedVector2Array([Vector2(-w / 2, 0), Vector2(w / 2, 0), Vector2(w / 2 - 14, b * 0.6), Vector2(w * 0.2, b), Vector2(-w * 0.25, b * 0.85), Vector2(-w / 2 + 10, b * 0.5)]), Color("3F8FD0"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-w / 2, 0), Vector2(-w * 0.1, 0), Vector2(-w * 0.25, b * 0.85), Vector2(-w / 2 + 10, b * 0.5)]), Color("7CC4EE"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.1, 0), Vector2(w * 0.25, 0), Vector2(w * 0.2, b)]), Color("A9E2FF"))
-		draw_line(Vector2(-w / 2, 0), Vector2(w / 2, 0), Color("E9FAFF"), 4.0)
+		# a arte tem os postes nas pontas; o gelo onde o Yeti pisa fica na linha 124 da folha
+		var e := (w + 34.0) / ELEVADOR.get_width()
+		draw_texture_rect(ELEVADOR, Rect2(Vector2(-(w + 34.0) / 2.0, -124.0 * e), ELEVADOR.get_size() * e), false)
 		return
 	if kind == "lago":
 		_draw_lake(w, h)
@@ -155,11 +163,18 @@ func _draw() -> void:
 
 ## Arte das placas de gelo (inteira ou quadro da quebradiça). Devolve false se a imagem ainda não existe.
 func _draw_sprite(w: float) -> bool:
-	var path := TEX_QUEBRA if kind == "quebradica" else TEX_GELO
+	var qual := _arte_cristal(w)
+	var path := TEX_QUEBRA if kind == "quebradica" else ("res://assets/nivaria/gl/%s.png" % CRISTAL_ARTE[qual][0] if qual != "" else TEX_GELO)
 	if tex == null or tex.resource_path != path:
 		tex = load(path) if ResourceLoader.exists(path) else null
 	if tex == null:
 		return false
+	if qual != "":
+		# a neve de cima fica na altura da colisão; a lasca de baixo pendura (o pilar desce até o chão)
+		var ww := w * (1.12 if qual == "pilar" else 1.08)
+		var th2 := ww * tex.get_height() / tex.get_width()
+		draw_texture_rect(tex, Rect2(-ww / 2.0, -4.0 - th2 * float(CRISTAL_ARTE[qual][1]), ww, th2), false)
+		return true
 	if kind != "quebradica":
 		var th := w * tex.get_height() / tex.get_width() * ESPESSURA
 		draw_texture_rect(tex, Rect2(-w * 0.51, -4, w * 1.02, th), false)
@@ -184,6 +199,17 @@ func _draw_sprite(w: float) -> bool:
 	draw_texture_rect_region(tex, Rect2(-w * 0.51 + shake, -4 + drop, w * 1.02, fh),
 		Rect2(frame * QUEBRA_FRAME.x, 0, QUEBRA_FRAME.x, QUEBRA_FRAME.y), Color(1, 1, 1, a))
 	return true
+
+
+## Qual arte do GL23 usar ("" = a placa antiga do GL6).
+func _arte_cristal(w: float) -> String:
+	if kind != "gelo" and kind != "movel":
+		return ""
+	if arte != "auto":
+		return arte
+	if w < 110.0:
+		return "pequena"
+	return "cristal" if w < 230.0 else "larga"
 
 
 ## Quebradiça: racha quando o jogador para em cima, cai, some e volta (se não houver ninguém no lugar).

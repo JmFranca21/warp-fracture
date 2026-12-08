@@ -5,10 +5,30 @@ extends Node2D
 ## (com cristais apoiados no chão, azuis na caverna) e as ruínas da estação de observação no Cume (GL00).
 ## Tudo vem dos nós da cena (Fundos e Decoracao), lidos pelo Nivaria.
 
-## Recortes da folha de cristais (tools/import_piso.py), na ordem de NivPonto.modelo.
-const CRISTAIS := preload("res://assets/nivaria/props/cristais.png")
-const CRISTAL := [Rect2(0, 0, 248, 234), Rect2(252, 0, 301, 242), Rect2(557, 0, 203, 209), Rect2(764, 0, 121, 148), Rect2(889, 0, 172, 124),
-	Rect2(1065, 0, 86, 100), Rect2(1155, 0, 233, 224), Rect2(1392, 0, 160, 173), Rect2(1556, 0, 108, 102), Rect2(1668, 0, 173, 101)]
+## Folha de cristais do GL22 (tools/import_gl_nivaria.py, lote3), na ordem de NivPonto.modelo.
+const CRISTAIS := preload("res://assets/nivaria/gl/cristais.png")
+## Pintura da gruta do início (GL21): monstros presos no gelo.
+const GRUTA := preload("res://assets/nivaria/gl/gruta.png")
+const GRUTA_ESCALA := 1.2                        # unidades do mundo por pixel da pintura
+const GRUTA_CENTRO := Vector2(560, 120)          # ponto do mundo onde fica o meio da pintura
+const GRUTA_COR := Color(0.78, 0.84, 0.95, 0.92)  # um pouco escurecida: a fase na frente continua legível
+## Paredes do poço do elevador (GL32): repete espelhada para baixo.
+const POCO := preload("res://assets/nivaria/gl/fundo_poco.png")
+const POCO_ESCALA := 0.62
+const POCO_COR := Color(0.8, 0.85, 0.95, 1.0)
+## Peças soltas do GL5 (tools/import_gl_nivaria.py).
+const RUINA := preload("res://assets/nivaria/gl/props/ruina_estacao.png")
+const CRISTAL_GRANDE := preload("res://assets/nivaria/gl/props/cristal_grande.png")
+## Objetos (NivPonto.objeto): arquivo, largura no mundo com escala 1, pendurado no teto?
+const OBJETOS := [["pinheiro", 150.0, false], ["pedra_neve", 170.0, false], ["arco_gelo", 280.0, false],
+	["braseiro", 80.0, false], ["ponte_corda", 260.0, false], ["tronco_plataforma", 230.0, false],
+	["barreira_arena", 170.0, false], ["estalactites", 190.0, true]]
+static var _obj_tex := {}
+## azul claro, roxo, verde-água, rosa, azul escuro, branco, âmbar, roxo e azul (lote3.json)
+const CRISTAL := [Rect2(0, 0, 158, 240), Rect2(162, 0, 173, 187), Rect2(339, 0, 177, 195), Rect2(520, 0, 159, 225),
+	Rect2(683, 0, 194, 186), Rect2(881, 0, 168, 203), Rect2(1053, 0, 159, 212), Rect2(1216, 0, 178, 210)]
+const CRISTAL_BRILHO := [Color(0.4, 0.8, 1.0), Color(0.62, 0.42, 1.0), Color(0.25, 0.95, 0.8), Color(1.0, 0.4, 0.8),
+	Color(0.3, 0.5, 1.0), Color(0.85, 0.92, 1.0), Color(1.0, 0.7, 0.3), Color(0.5, 0.6, 1.0)]
 
 var niv: Nivaria
 ## No jogo, a arte de fundo da caverna faz a parede do fundo: a desenhada não aparece.
@@ -31,6 +51,11 @@ func _draw() -> void:
 	for f in g["far_rocks"]:
 		var m := NivRocha.fundo(f["poly"], f["cor"])
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), m["idx"], m["pts"], m["cols"])
+		match f.get("arte", ""):
+			"gruta":
+				_gruta(f["poly"])
+			"poco":
+				_poco(f["poly"])
 	for st: Vector2 in g["stations"]:
 		_station(st)
 	var hollow: PackedVector2Array = g["hollow"]
@@ -43,6 +68,32 @@ func _draw() -> void:
 	# cristais no chão da caverna e da arena, sempre apoiados no piso
 	for c in g["crystals"]:
 		_crystal(c[0], c[1], c[2], hollow.size() > 2 and Geometry2D.is_point_in_polygon(c[0] - Vector2(0, 20), hollow))
+	for ob in g.get("objects", []):
+		_objeto(ob[0], ob[1], ob[2])
+
+
+## A pintura cobre o polígono em coordenadas do mundo; fora dela, repete espelhada.
+func _gruta(poly: PackedVector2Array) -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	var tam := GRUTA.get_size() * GRUTA_ESCALA
+	var canto := GRUTA_CENTRO - tam / 2.0
+	var uvs := PackedVector2Array()
+	for p in poly:
+		uvs.append((p - canto) / tam)
+	draw_colored_polygon(poly, GRUTA_COR, uvs, GRUTA)
+
+
+## Poço do elevador: a pintura repete (espelhada) a partir do canto de cima à esquerda do polígono.
+func _poco(poly: PackedVector2Array) -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	var tam := POCO.get_size() * POCO_ESCALA
+	var canto := Vector2(INF, INF)
+	for p in poly:
+		canto = Vector2(minf(canto.x, p.x), minf(canto.y, p.y))
+	var uvs := PackedVector2Array()
+	for p in poly:
+		uvs.append((p - canto) / tam)
+	draw_colored_polygon(poly, POCO_COR, uvs, POCO)
 
 
 func _cave_wall(r: Rect2, mouth: bool, rng: RandomNumberGenerator) -> void:
@@ -81,43 +132,67 @@ func _cave_wall(r: Rect2, mouth: bool, rng: RandomNumberGenerator) -> void:
 func _crystal(base: Vector2, s: float, modelo: int, blue := false) -> void:
 	var m := modelo - 1
 	if m < 0:
-		var opts: Array = [0, 1, 2, 3] if blue else [2, 3, 0]
-		m = opts[absi(int(base.x / 37.0)) % opts.size()]
+		# automático: as oito cores se alternam (na caverna e na arena, mais azuis e roxos)
+		var opts: Array = [0, 1, 4, 7, 2, 0, 3, 1, 5, 4, 6, 7] if blue else [0, 2, 5, 1, 7, 3, 4, 6]
+		m = opts[absi(int(base.x / 37.0) + int(base.y / 53.0)) % opts.size()]
+	if m == 10:
+		_cristal_grande(base, s)
+		return
+	m %= CRISTAL.size()
 	var r: Rect2 = CRISTAL[m]
 	var chao := niv.ground_at(base)
-	if not Engine.is_editor_hint() and m != 9:
-		var g := Art.glow(Color(0.65, 0.45, 0.98, 0.3) if m in [6, 7, 8] else Color(0.3, 0.7, 1.0, 0.4), r.size.y * 0.55 * s)
+	# só aparece inteiro: em ladeira forte, na beirada ou encostado numa parede ficaria torto ou cortado
+	var meia := r.size.x * s / 5.0
+	for l: float in [-1.0, 1.0]:
+		if absf(chao[1]) > 0.3 or niv._buried(chao[0] + Vector2(l * meia, -30)) or not niv._buried(chao[0] + Vector2(l * meia, 18)):
+			return
+	if not Engine.is_editor_hint():
+		var cor: Color = CRISTAL_BRILHO[m]
+		cor.a = 0.32
+		var g := Art.glow(cor, r.size.y * 0.5 * s)
 		g.position = chao[0] + Vector2(0, -r.size.y * 0.22 * s)
 		add_child(g)
+	# a base de neve da arte fica enterrada: o cristal sai do chão, não flutua sobre ele
 	draw_set_transform(chao[0], chao[1], Vector2(s, s) / 2.0)
-	draw_texture_rect_region(CRISTAIS, Rect2(Vector2(-r.size.x / 2.0, 10.0 - r.size.y), r.size), r)
+	draw_texture_rect_region(CRISTAIS, Rect2(Vector2(-r.size.x / 2.0, r.size.y * 0.12 - r.size.y), r.size), r)
 	draw_set_transform(Vector2.ZERO)
 
 
-## Ruína de estação de observação: cúpula partida sobre colunas, apoiada no degrau de rocha.
+## Ruína de estação de observação (GL5_ruina_estacao), apoiada no degrau de rocha.
 func _station(base: Vector2) -> void:
-	var stone := Color("2A3350")
-	var lit := Color("3E4A6A")
-	draw_rect(Rect2(base.x - 90, base.y - 16, 180, 16), stone)
-	for cx in [-70.0, -24.0, 24.0, 70.0]:
-		draw_rect(Rect2(base.x + cx - 9, base.y - 150, 18, 134), stone)
-		draw_line(Vector2(base.x + cx - 8, base.y - 150), Vector2(base.x + cx - 8, base.y - 16), lit, 2.0)
-	draw_rect(Rect2(base.x - 96, base.y - 168, 192, 20), stone)
-	# cúpula com uma fenda aberta
-	var dome := PackedVector2Array()
-	for i in 17:
-		var a := PI + PI * float(i) / 16.0
-		dome.append(base + Vector2(cos(a) * 84.0, -168.0 + sin(a) * 70.0))
-	draw_colored_polygon(dome, stone)
-	draw_colored_polygon(PackedVector2Array([base + Vector2(10, -238), base + Vector2(40, -226), base + Vector2(22, -170), base + Vector2(4, -170)]), Color("161B2E"))
-	draw_polyline(dome, lit, 2.0, true)
-	# neve na cornija e na cúpula
-	draw_rect(Rect2(base.x - 100, base.y - 174, 200, 7), Nivaria.C_NEVE[2])
-	var cap := PackedVector2Array()
-	for i in range(3, 14):
-		var a := PI + PI * float(i) / 16.0
-		cap.append(base + Vector2(cos(a) * 86.0, -170.0 + sin(a) * 73.0))
-	draw_polyline(cap, Nivaria.C_NEVE[2], 6.0, true)
-	# estandarte roxo pendurado na cornija
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-50, -148), base + Vector2(-30, -148), base + Vector2(-30, -92), base + Vector2(-40, -104), base + Vector2(-50, -92)]), Color("6B3A78"))
-	draw_rect(Rect2(base.x - 44, base.y - 132, 8, 8), Color("C9A2D8"))
+	var tam := RUINA.get_size() * 0.4
+	draw_texture_rect(RUINA, Rect2(base + Vector2(-tam.x / 2.0, 8.0 - tam.y), tam), false)
+
+
+func _cristal_grande(base: Vector2, s: float) -> void:
+	var chao := niv.ground_at(base)
+	var tam := CRISTAL_GRANDE.get_size() * 0.28 * s
+	if not Engine.is_editor_hint():
+		var g := Art.glow(Color(0.6, 0.5, 1.0, 0.35), tam.y * 0.6)
+		g.position = chao[0] + Vector2(0, -tam.y * 0.4)
+		add_child(g)
+	draw_texture_rect(CRISTAL_GRANDE, Rect2(chao[0] + Vector2(-tam.x / 2.0, tam.y * 0.07 - tam.y), tam), false)
+
+
+## Enfeite do GL5 (tools/import_gl_nivaria.py): no chão, com a base um pouco enterrada na neve, ou pendurado no teto.
+func _objeto(base: Vector2, s: float, qual: int) -> void:
+	var d: Array = OBJETOS[clampi(qual, 0, OBJETOS.size() - 1)]
+	var path := "res://assets/nivaria/gl/props/%s.png" % d[0]
+	if not _obj_tex.has(path):
+		_obj_tex[path] = load(path)
+	var tex: Texture2D = _obj_tex[path]
+	var k := float(d[1]) * absf(s) / tex.get_size().x
+	var tam := tex.get_size() * k
+	var p := base
+	if d[2]:
+		draw_set_transform(p, 0.0, Vector2(signf(s), 1.0))
+		draw_texture_rect(tex, Rect2(Vector2(-tam.x / 2.0, -10.0), tam), false)
+	else:
+		p = niv.ground_at(base)[0]
+		draw_set_transform(p, 0.0, Vector2(signf(s), 1.0))
+		draw_texture_rect(tex, Rect2(Vector2(-tam.x / 2.0, minf(tam.y * 0.07, 18.0) + 4.0 - tam.y), tam), false)
+		if qual == 3 and not Engine.is_editor_hint():
+			var g := Art.glow(Color(1.0, 0.6, 0.25, 0.45), 120.0 * absf(s))
+			g.position = p + Vector2(0, -tam.y * 0.85)
+			add_child(g)
+	draw_set_transform(Vector2.ZERO)

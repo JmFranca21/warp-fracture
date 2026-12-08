@@ -34,7 +34,7 @@ var body: StaticBody2D
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	z_index = 1
+	z_index = -1      # presa: a rocha cobre a raiz
 	body = StaticBody2D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -92,6 +92,7 @@ func _cair() -> void:
 	var hit := get_world_2d().direct_space_state.intersect_ray(q)
 	stop_y = (hit["position"].y if not hit.is_empty() else global_position.y + 2000.0) - comprimento + FINCA
 	state = 2
+	z_index = 1
 	queue_redraw()
 
 
@@ -134,6 +135,8 @@ func _draw() -> void:
 	draw_polyline(PackedVector2Array([a, tip, b]), Color(0.85, 0.97, 1.0, 0.8), 1.5, true)
 	# rachaduras na raiz: sinal de que esta cai (as do cenário não têm)
 	if state < 2:
+		# raiz, que entra no teto
+		draw_colored_polygon(PackedVector2Array([a + Vector2(-5, -46), b + Vector2(5, -46), b, a]), Color("5FB8EE"))
 		var c := Color(1, 1, 1, 0.95)
 		draw_polyline(PackedVector2Array([Vector2(-w * 0.8, 7), Vector2(-w * 0.3, 15), Vector2(w * 0.05, 8), Vector2(w * 0.4, 18), Vector2(w * 0.75, 9)]), c, 2.0)
 		draw_line(Vector2(-w * 0.3, 15), Vector2(-w * 0.2, 28), c, 1.5)

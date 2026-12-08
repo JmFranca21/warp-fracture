@@ -9,9 +9,11 @@ extends Node2D
 ##  Placa       – placa com fala da IRIS (o texto vai em "texto")
 ##  Cristal     – cristais de enfeite, que se apoiam sozinhos no chão (tamanho em "escala", desenho em "modelo")
 ##  Estação     – ruína de estação de observação (enfeite do Cume)
+##  Objeto      – enfeite do GL5 apoiado no chão (pinheiro, pedra, arco...); "objeto" escolhe qual, "escala" o tamanho.
+##                Estalactites ficam penduradas: o ponto é o teto. Escala negativa espelha.
 ##  Nota        – recado para o Claude: escreva o pedido em "texto". Não aparece no jogo.
 
-@export_enum("Início", "Checkpoint", "Célula", "Cura", "Placa", "Cristal", "Estação", "Nota") var tipo := 0:
+@export_enum("Início", "Checkpoint", "Célula", "Cura", "Placa", "Cristal", "Estação", "Nota", "Objeto") var tipo := 0:
 	set(v):
 		tipo = v
 		queue_redraw()
@@ -21,11 +23,16 @@ extends Node2D
 		queue_redraw()
 @export var escala := 1.0
 ## Só para Cristal: qual desenho usar (automático: azuis e claros).
-@export_enum("Automático", "Azul", "Azul grande", "Claro", "Azul pequeno", "Pedra com cristal azul", "Azul caído", "Roxo grande", "Roxo", "Pedra com cristal roxo", "Pedra com neve") var modelo := 0
+@export_enum("Automático", "Azul claro", "Roxo", "Verde-água", "Rosa", "Azul escuro", "Branco", "Âmbar", "Roxo e azul", "Azul claro (2)", "Roxo (2)", "Cristal grande (GL5)") var modelo := 0
+## Só para Objeto: qual peça do GL5.
+@export_enum("Pinheiro", "Pedra com neve", "Arco de gelo", "Braseiro", "Ponte de corda", "Tronco", "Barreira", "Estalactites") var objeto := 0:
+	set(v):
+		objeto = v
+		queue_redraw()
 
 const CORES := [Color(0.4, 1.0, 0.5), Color(0.4, 0.95, 1.0), Color(0.35, 0.9, 1.0), Color(1.0, 0.45, 0.45),
-	Color(1.0, 0.9, 0.5), Color(0.7, 0.55, 1.0), Color(0.7, 0.75, 0.9), Color(1.0, 0.6, 0.1)]
-const NOMES := ["INÍCIO", "CHECKPOINT", "", "", "PLACA", "", "", "NOTA"]
+	Color(1.0, 0.9, 0.5), Color(0.7, 0.55, 1.0), Color(0.7, 0.75, 0.9), Color(1.0, 0.6, 0.1), Color(0.6, 0.85, 1.0)]
+const NOMES := ["INÍCIO", "CHECKPOINT", "", "", "PLACA", "", "", "NOTA", ""]
 
 
 func _ready() -> void:

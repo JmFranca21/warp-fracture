@@ -43,7 +43,8 @@ func _physics_process(dt: float) -> void:
 func _pop() -> void:
 	if is_queued_for_deletion():
 		return
-	Fx.burst(get_parent(), global_position, Color(0.95, 0.98, 1.0, 0.95), 12, 200, 0.4, 0.06, 260)
+	Fx.burst(get_parent(), global_position, Color(0.95, 0.98, 1.0, 0.95), 8, 200, 0.4, 0.06, 260)
+	FxAnim.tira(get_parent(), "res://assets/nivaria/gl/fx_bola_impacto.png", 6, global_position, 0.32, 20.0, randf() * TAU)
 	queue_free()
 
 

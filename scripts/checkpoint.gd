@@ -11,7 +11,14 @@ func _setup() -> void:
 	glow = Art.glow(Color(0.4, 0.95, 1.0, 0.4) if theme in ["lab", "deserto", "nivaria"] else Color(0.6, 1.0, 0.7, 0.4), 110)
 	glow.position = Vector2(0, -50)
 	add_child(glow)
-	if theme in ["lab", "deserto", "nivaria"]:
+	if theme == "nivaria":
+		# pilar com estandarte (GL5_checkpoint)
+		var pilar := Props.sprite("res://assets/nivaria/gl/props/checkpoint.png", 0.19)
+		pilar.position = Vector2(0, 6)
+		add_child(pilar)
+		glow.position = Vector2(-10, -100)
+		glow.scale *= 0.8
+	elif theme in ["lab", "deserto"]:
 		var spr := Props.sprite("celula_suporte", 0.55)
 		add_child(spr)
 		glow.position = Vector2(0, -42)
@@ -38,7 +45,7 @@ func _process(dt: float) -> void:
 
 
 func _draw() -> void:
-	if theme in ["lab", "deserto", "nivaria"]:
+	if theme in ["lab", "deserto"]:
 		var k := 0.35 + 0.15 * sin(t * 2.0) + used_t * 0.5
 		draw_arc(Vector2(0, -2), 46.0, 0.0, TAU, 40, Color(0.35, 0.9, 1.0, k * 0.6), 2.0, true)
 		for i in 3:
