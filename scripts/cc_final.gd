@@ -13,10 +13,8 @@ const FALAS := ["Se você fechar, eu fico sozinho de novo.", "Eu lembro de tudo 
 const BARRA_T := 12.0
 const CREDITOS := [
 	["WARP FRACTURE", 40], ["", 20],
-	["Criação, direção e design", 18], ["João Marcelo França Batista", 26], ["", 18],
-	["Fase de Nivária", 18], ["Caio", 26], ["", 18],
-	["Direção de arte", 18], ["Diretor de arte do projeto (padrões DA-01 a DA-04)", 22], ["", 18],
-	["Programação, roteiro das fases 4 e final, som e música", 18], ["Claude (Anthropic)", 22], ["", 18],
+	["Um jogo de", 18], ["", 6],
+	["Andrey", 26], ["Caio Andrade", 26], ["João Marcelo França Batista", 26], ["", 30],
 	["Feito com Godot Engine", 18], ["", 30],
 	["Daymon voltou para casa.", 24], ["O Eco também.", 24], ["", 40],
 	["Obrigado por jogar.", 28],
