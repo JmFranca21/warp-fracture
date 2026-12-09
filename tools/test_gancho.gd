@@ -166,7 +166,7 @@ func _run() -> void:
 	game.modules["arpao"] = true
 	game.menu.visible = false
 	game.hud.visible = true
-	for id in ["lab", "deserto", "nivaria"]:
+	for id in ["lab", "deserto"]:          # Nivária: os ganchos da fase nova do Caio são conferidos no test_nivaria
 		if only != "" and id != only:
 			continue
 		Engine.physics_ticks_per_second = 60

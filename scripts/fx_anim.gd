@@ -56,6 +56,25 @@ static func verd(parent: Node, nome: String, pos: Vector2, mult := 1.0, rot := 0
 	return spawn(parent, d[0], d[1], pos, float(d[2]) * mult, "play", rot)
 
 
+## Efeito numa tira horizontal de n quadros iguais (Nivária, GL8: assets/nivaria/gl/fx_*.png), centrado em pos.
+static func tira(parent: Node, path: String, n: int, pos: Vector2, sc := 0.5, fps := 16.0, rot := 0.0, add := false) -> FxAnim:
+	var chave := "%s#%d#%f" % [path, n, fps]
+	if not _cache.has(chave):
+		var tex: Texture2D = load(path)
+		var sf := SpriteFrames.new()
+		sf.add_animation("play")
+		sf.set_animation_loop("play", false)
+		sf.set_animation_speed("play", fps)
+		var w := tex.get_width() / float(n)
+		for i in n:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(i * w, 0, w, tex.get_height())
+			sf.add_frame("play", at)
+		_cache[chave] = sf
+	return spawn(parent, chave, Vector2.ZERO, pos, sc, "play", rot, add)
+
+
 static func explosion(parent: Node, pos: Vector2, sc := 1.4) -> void:
 	spawn(parent, SpriteMeta.FX_EXPLOSAO_FRAMES, SpriteMeta.FX_EXPLOSAO_OFFSET, pos, sc)
 

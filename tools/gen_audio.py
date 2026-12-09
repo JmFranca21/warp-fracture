@@ -1,12 +1,13 @@
 """Gera todos os efeitos sonoros (WAV) e músicas (OGG) do Warp Fracture por síntese.
 Sem amostras externas: tudo é oscilador + ruído + filtro + envelope.
-uso: python gen_audio.py <pasta_projeto> [--so-fuga | --so-fase2]
+uso: python gen_audio.py <pasta_projeto> [--so-fuga | --so-fase2 | --so-nivaria]
    --so-fuga: gera só os sons e a trilha da Fuga do Eco (v0.7), sem regravar o resto.
    --so-fase2: gera só os sons e a trilha da Fase 2 (Deserto, portais e Forja-Mãe, v0.8).
    --so-umbra: gera só os sons e a trilha de Umbra (Fase 4). A trilha é o tema do Laboratório tocado ao
                contrário, mais grave e com eco (roteiro da Fase 4, seção 11); precisa do laboratorio.ogg.
    --so-final: gera só os sons e as camadas do tema final (Câmara Central): uma base e um instrumento por
                universo, todas com a mesma duração (tocam juntas e entram uma a uma), e o piano da Inversão.
+   --so-nivaria: gera só os sons de Nivária (Fase 3).
 """
 import os, sys, subprocess
 import numpy as np
@@ -643,6 +644,20 @@ if SO_FINAL:
 if SO_UMBRA:
     umbra()
     sys.exit(0)
+def nivaria():
+    """Efeitos de Nivária (vento)."""
+    global rng
+    rng = np.random.default_rng(3031)
+    d = 4.0
+    n = int(SR * d)
+    sobe = np.interp(np.linspace(0, d, n), [0, 1.1, 2.8, d], [0, 1, 0.85, 0])
+    uivo = 0.5 + 0.5 * np.sin(np.linspace(0, 11, n))
+    save_wav("vento", mix(lp(noise(d), 700) * sobe, bp(noise(d), 500, 900) * sobe * uivo * 0.7), 0.6)
+
+
+if "--so-nivaria" in sys.argv:
+    nivaria()
+    sys.exit(0)
 if SO_FASE2:
     fase2()
     sys.exit(0)
@@ -654,3 +669,4 @@ fuga()
 fase2()
 umbra()
 final_()
+nivaria()

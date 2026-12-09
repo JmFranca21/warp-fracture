@@ -114,7 +114,7 @@ timeout ${TO:-60} xvfb-run -a -s "-screen 0 1280x720x24" ./Godot_v4.3-stable_lin
 |---|---|
 | `level=lab` / `level=verdamia` / `level=deserto` | Pula o menu e carrega a fase |
 | `pos=x,y` | Posição inicial |
-| `at=2.0` | Tempo até a captura e o fechamento |
+| `at=2.0` | Tempo até a captura e o fechamento (sem `at` nem `shot`, o jogo fica aberto) |
 | `shot=/tmp/x.png` | Salva uma captura de tela em `at` |
 | `act=acao@t0-t1;acao@t0-t1` | Aperta ações em janelas de tempo (right, left, jump, attack, special, dash, hook, interact, confirm, pause, up, down, map...) |
 | `god` | Invulnerável |
@@ -744,3 +744,18 @@ Pedido do João: as mecânicas de Umbra e da Câmara estavam confusas e pouco ex
 - **CC71 (Inversão):** novo estado "espelho" com o quadro da tela dividida antes da parte jogável; o toque pintado por 2 s antes da dissolução da EC107; a montagem com Verdâmia, Ferrumgrado e Nivária e a UM54 recortada para Umbra (legendas com faixa escura).
 - **CC72 (fim):** epílogo em dois quadros (manhã com o Daymon da CC60 erguendo o olhar; o terminal da IRIS com as falas na área reservada), créditos rolando à esquerda da Máquina desligada e o quinto sinal no vidro do terminal.
 - **Correções:** a `Cena` devolve, no fim, o estado de travamento de antes (não destrava quem já estava travado); a Dobra do Coração inverte também quem passa atravessando (antes o Espectro ficava invertido no teto e não alcançava o Eco).
+
+## 28. Créditos da equipe e merge da Nivária do Caio (08/12/2026)
+
+- **Créditos** (`CcFinal.CREDITOS`): só a equipe, sem agentes de IA: "Um jogo de" Andrey, Caio Andrade e João Marcelo França Batista. Os nomes vêm do histórico do Git (Caio Andrade, João Marcelo França Batista); do Andrey o repositório só tem o primeiro nome.
+- **Merge da `dev/neve-fase`** (commits `e024aee` e `8acac4d` do Caio: mecânicas, inimigos, arte GL dos lotes 2 e 3, relevo, Gigante, Tartaruga, Morcego, cachoeira, estalactites, limpeza de assets antigos) na `dev/fase-final`. Conflitos resolvidos assim:
+  - `scripts/nivaria.gd` e `fases/nivaria.tscn`: a versão do Caio inteira; da cena, saíram de novo os `uid=` das referências de script (o projeto é 4.3).
+  - `scripts/player.gd`: as duas coisas juntas — congelamento do Caio antes da física do Espectro, embalo do gancho mais a aceleração própria do Yeti, pulo curto com o fator 2,0 do Yeti e o embalo do gancho, a função do ombro do Autômato e a folha nova do Yeti (GL2).
+  - `scripts/checkpoint.gd`: a estação do Deserto (DF210) e o pilar de Nivária (GL5) convivem.
+  - `tools/gen_audio.py`: os sons de Umbra, da Câmara e de Nivária (`--so-nivaria`).
+  - `colaboracao/pedidos/GL_lote2_producao.md`: os dois documentos tinham o mesmo nome; o nosso fica, o do Caio virou `GL_lote2_producao_dev_neve.md`.
+  - Cinco `.import` de assets que o Caio apagou: apagados também.
+- **Ajuste por causa do merge:** o perdão de beira de degrau (seção 25) não vale para o Yeti. Nivária usa degraus um pouco acima do pulo dele como barreira (a crista do Cume, o bloco de gelo atrás da cachoeira, a colina das Bolas), e o test_nivaria do Caio pegou isso. O perdão de quina no teto continua.
+- `tools/test_nivaria_chao.gd` (do Caio) entrou na suíte.
+- `test_nivaria`, "Caverna volta: desce a chaminé": a folga passou de 6 para 9 px. O Yeti para em (5.558, 1.406) também na branch do Caio, e a checagem passava ou falhava por meio pixel.
+- `tools/test_gancho.gd`: a varredura automática dos vãos agora cobre só Laboratório e Deserto; os ganchos da Nivária nova (chaminé da caverna) são conferidos no `test_nivaria` do Caio.

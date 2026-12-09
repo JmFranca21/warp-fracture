@@ -143,5 +143,5 @@ func _physics_process(dt: float) -> void:
 		run_dir = -run_dir
 		spr.flip_h = run_dir > 0.0
 		spr.position = Vector2((ANCHOR.x - CELL.x) * ESCALA if spr.flip_h else -ANCHOR.x * ESCALA, -ANCHOR.y * ESCALA)
-	if runner.global_position.y > 1300.0:
+	if runner.global_position.y > 2000.0:
 		queue_free()

@@ -34,7 +34,7 @@ func _physics_process(dt: float) -> void:
 	if active and not ring_done:
 		ring_done = true
 		var c: Vector2 = player.global_position + Vector2(0, -34)
-		Fx.ring(player.level.fx, c, Color(0.9, 0.97, 1.0, 0.7), RADIUS, 0.28, 5)
+		FxAnim.tira(player.level.fx, "res://assets/nivaria/gl/fx_chute_arco.png", 4, c, RADIUS / 80.0, 14.0, 0.0, true)
 		Fx.burst(player.level.fx, player.global_position, Color(0.95, 0.98, 1.0, 0.8), 16, 240, 0.4, 0.06, 80)
 	if active:
 		_hits()
