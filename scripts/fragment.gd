@@ -21,7 +21,10 @@ func _ready() -> void:
 	add_child(cs)
 	g = Art.glow(Color(0.6, 0.85, 1.0, 0.55), 120)
 	add_child(g)
-	spr = Props.centered(SpriteMetaVerd.OBJ_DIR + "fragmento.png", SpriteMetaVerd.OBJ_SCALE)
+	if main != null and main.level != null and main.level.data.get("theme", "") == "nivaria":
+		spr = Props.centered("res://assets/nivaria/gl/props/fragmento.png", 0.125)      # GL5_fragmento
+	else:
+		spr = Props.centered(SpriteMetaVerd.OBJ_DIR + "fragmento.png", SpriteMetaVerd.OBJ_SCALE)
 	add_child(spr)
 	base_y = position.y
 	body_entered.connect(_on_body)

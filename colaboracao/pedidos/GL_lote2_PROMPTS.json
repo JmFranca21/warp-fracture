@@ -1,0 +1,538 @@
+[
+ {
+  "id": "GL10_ambiente",
+  "grupo": "Direção",
+  "nome": "Prancha de ambiente de Nivária",
+  "transparent": false,
+  "refs": "Verdâmia VD00_ambiente.png + Deserto DF00 + GL00_prancha_nivaria.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ENVIRONMENT REFERENCE BOARD 1536x1024, dark navy background, Portuguese title 'NIVÁRIA'. Supplied Verdâmia/Deserto boards are STYLE ONLY: same modular layout, replace materials with snow, ice and frozen rock. Separated samples of: snowy pine, large faceted ice crystal cluster, hanging icicle group, frozen log platform with flat walkable top, snow-capped rock, broken observatory ruin column with dome piece, stone brazier with orange fire, ground section with snow top and dark rock below, ice spike hazard row. Bottom strip a small side-scrolling snow scene with clear walkable top silhouette, ice climbing wall, spike pit, distant mountains under green-teal aurora. No characters."
+ },
+ {
+  "id": "GL11_ficha_yeti",
+  "grupo": "Direção",
+  "nome": "Ficha do Yeti (personagem jogável)",
+  "transparent": false,
+  "refs": "assets/nivaria/Personagem.png + Verdâmia D0_lince.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. CHARACTER REFERENCE BOARD 1536x1024, dark navy background, Portuguese labels. Playable YETI: big shaggy white faceted fur, dark slate face, hands and feet, small pale cyan eyes, heavy long arms, short legs, friendly-but-strong. Side view facing right, front, three quarter, plus details of hand holding a snowball, foot, face expressions (calm, effort, hurt). Same design as supplied Yeti reference, cleaner cel-shaded finish matching Verdâmia lynx board."
+ },
+ {
+  "id": "GL2_yeti_idle",
+  "grupo": "Yeti",
+  "nome": "Parado",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION idle, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. idle breathing loop: chest rise, shoulders settle, fur sway, slight blink, arms hang heavy."
+ },
+ {
+  "id": "GL2_yeti_run",
+  "grupo": "Yeti",
+  "nome": "Corrida",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION run, 8 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. complete heavy bipedal run loop with big arm swing, knuckles near ground on push frames, fur bouncing; not eight copies."
+ },
+ {
+  "id": "GL2_yeti_jump",
+  "grupo": "Yeti",
+  "nome": "Pulo",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION jump, 4 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. crouch anticipation, launch, rising with arms up, apex."
+ },
+ {
+  "id": "GL2_yeti_fall",
+  "grupo": "Yeti",
+  "nome": "Queda",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION fall, 4 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. falling loop with arms raised and fur blown upward, then pre-landing brace."
+ },
+ {
+  "id": "GL2_yeti_snowball",
+  "grupo": "Yeti",
+  "nome": "Ataque bola de neve",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION snowball, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. throw: scoop snow, pack snowball in both hands, wind up behind head, overarm throw forward, release, follow through. Snowball white #E6EEF7 with blue shade."
+ },
+ {
+  "id": "GL2_yeti_spin_kick",
+  "grupo": "Yeti",
+  "nome": "Chute giratório",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION spin_kick, 8 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. spinning kick: plant, twist, airborne horizontal spin with leg extended, full rotation, land; motion blur of fur only, no separate effect."
+ },
+ {
+  "id": "GL2_yeti_ground_pound",
+  "grupo": "Yeti",
+  "nome": "Peso (pancada no chão)",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION ground_pound, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. jump up, curl into heavy ball, slam down feet-first, crouched impact pose, rise."
+ },
+ {
+  "id": "GL2_yeti_wall",
+  "grupo": "Yeti",
+  "nome": "Parede",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION wall, 4 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. clinging to ice wall on right side with claws, sliding slowly, two frames grip and two frames slide."
+ },
+ {
+  "id": "GL2_yeti_hurt",
+  "grupo": "Yeti",
+  "nome": "Dano",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION hurt, 4 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. hit reaction backward, wince, fur puffed, recover."
+ },
+ {
+  "id": "GL2_yeti_death",
+  "grupo": "Yeti",
+  "nome": "Morte",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION death, 8 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. collapse: stagger, knees, fall forward, lying, then body freezes and is covered by snow mound in last two frames."
+ },
+ {
+  "id": "GL2_yeti_turn",
+  "grupo": "Yeti",
+  "nome": "Virar",
+  "transparent": true,
+  "refs": "GL11_ficha_yeti.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION turn, 4 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use provided GL11 Yeti board ONLY as CHARACTER DESIGN REFERENCE; do not reproduce its layout, labels or background. Same Yeti in every frame: big shaggy white faceted fur #E6EEF7 lit, #9FB3CF mid, #4F6386 shadow, dark slate face/hands/feet #2E3550, small pale cyan eyes, long heavy arms, broad shoulders, short legs. Full side view facing RIGHT. Figure about 400px tall, feet at local y472 in every frame; fixed scale across all actions. turn around from facing right to facing left (last frame facing left)."
+ },
+ {
+  "id": "GL3_morcego_fly",
+  "grupo": "Inimigos",
+  "nome": "Morcego de gelo · voo",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. CRYSTAL ICE BAT about 240px wingspan: faceted translucent ice wings #628499/#A4BDCC, navy body, small red eyes #E0303A. Flapping loop."
+ },
+ {
+  "id": "GL3_morcego_dive",
+  "grupo": "Inimigos",
+  "nome": "Morcego de gelo · rasante",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. CRYSTAL ICE BAT about 240px wingspan, attack: wings fold, screech with red eyes glowing, dive diagonally, claws forward, pull up."
+ },
+ {
+  "id": "GL3_morcego_death",
+  "grupo": "Inimigos",
+  "nome": "Morcego de gelo · morte",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. CRYSTAL ICE BAT about 240px wingspan, death: hit, cracks spread, wings shatter into ice shards, falling pieces, last frame few fading shards."
+ },
+ {
+  "id": "GL3_tartaruga_walk",
+  "grupo": "Inimigos",
+  "nome": "Tartaruga glacial · andar",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. GLACIAL TURTLE about 260px long: dark slate body, shell made of faceted ice crystals violet #7A6FC9 and ice blue. Slow walk loop, feet at local y472."
+ },
+ {
+  "id": "GL3_tartaruga_shield",
+  "grupo": "Inimigos",
+  "nome": "Tartaruga glacial · escudo",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. GLACIAL TURTLE retreats into shell and raises a glowing ice shield sphere around it, cyan-white, loop of last two frames."
+ },
+ {
+  "id": "GL3_tartaruga_attack",
+  "grupo": "Inimigos",
+  "nome": "Tartaruga glacial · ataque",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. GLACIAL TURTLE attack: rears back, shell crystals glow, fires ice shard forward from mouth, recoil."
+ },
+ {
+  "id": "GL3_tartaruga_death",
+  "grupo": "Inimigos",
+  "nome": "Tartaruga glacial · morte",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. GLACIAL TURTLE death: shell cracks, crystals fall off, body flips, collapses into ice rubble."
+ },
+ {
+  "id": "GL3_gelinho_idle",
+  "grupo": "Inimigos",
+  "nome": "Gelinho · parado",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. GELINHO small living snowball creature about 240px tall from GL02: round snow body, coal-dark eyes, ice spikes on back. Bouncy idle loop."
+ },
+ {
+  "id": "GL3_gelinho_attack",
+  "grupo": "Inimigos",
+  "nome": "Gelinho · sopro",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. GELINHO puffs up (warning), then blows a short frost breath forward, deflates."
+ },
+ {
+  "id": "GL3_gelinho_death",
+  "grupo": "Inimigos",
+  "nome": "Gelinho · morte",
+  "transparent": true,
+  "refs": "GL02_ficha_inimigos_nivaria_v2.png + assets/nivaria/Morcego, tartaruga",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. ANIMATION, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Use supplied GL02 enemy board / existing sprite ONLY as design reference. Side view facing RIGHT, fixed scale in all frames. GELINHO hit, splits apart, bursts into snow puff, last frames small snow pile."
+ },
+ {
+  "id": "GL4_guardiao_idle_1",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · parado 1/2",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. breathing idle, core pulsing."
+ },
+ {
+  "id": "GL4_guardiao_idle_2",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · parado 2/2",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. breathing idle continued, back to first pose."
+ },
+ {
+  "id": "GL4_guardiao_investida_1",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · investida 1/2",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. foot stomp warning then lean forward."
+ },
+ {
+  "id": "GL4_guardiao_investida_2",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · investida 2/2",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. charging run, then fist punch into wall."
+ },
+ {
+  "id": "GL4_guardiao_sopro_1",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · sopro",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. inhale then frost breath low along floor."
+ },
+ {
+  "id": "GL4_guardiao_estacas_1",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · estacas",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. fist slammed into ground, ice cracks glow red."
+ },
+ {
+  "id": "GL4_guardiao_hurt_1",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · dano/atordoado",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. stunned slumped with stars of ice, then hit flinch with plate cracking."
+ },
+ {
+  "id": "GL4_guardiao_death_1",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · morte 1/2",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. core shatters, kneels."
+ },
+ {
+  "id": "GL4_guardiao_death_2",
+  "grupo": "Chefe",
+  "nome": "Guardião Glacial · morte 2/2",
+  "transparent": true,
+  "refs": "GL03_ficha_guardiao_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. Exactly 1536x1024 transparent PNG, invisible 2 columns x 1 row, each cell 768x1024; 2 frames per sheet. No grid, labels, ground or background. GLACIAL GUARDIAN boss from GL03 board: huge ice golem, about 1000px tall in full scale, here drawn so it fills the cell height (feet at local y500), armored ice chest plates around glowing core, heavy fists. Side view facing LEFT. body crumbles into big snow mound."
+ },
+ {
+  "id": "GL5_pinheiro",
+  "grupo": "Objetos",
+  "nome": "Pinheiro nevado",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. snow-laden pine tree 2.5x character height, faceted needles, snow caps, trunk base flat on ground."
+ },
+ {
+  "id": "GL5_cristal_grande",
+  "grupo": "Objetos",
+  "nome": "Cristal de gelo grande",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. big cluster of faceted ice crystals, violet-blue with soft glow, flat base."
+ },
+ {
+  "id": "GL5_estalactites",
+  "grupo": "Objetos",
+  "nome": "Estalactites penduradas",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. group of hanging icicles from a rock ceiling slab (support at top), sharp tips."
+ },
+ {
+  "id": "GL5_tronco_plataforma",
+  "grupo": "Objetos",
+  "nome": "Tronco congelado (plataforma)",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. fallen frozen log with flat walkable snowy top, icicles beneath, ends cut."
+ },
+ {
+  "id": "GL5_pedra_neve",
+  "grupo": "Objetos",
+  "nome": "Pedra com neve",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. snow-capped rock, low and wide, decorative."
+ },
+ {
+  "id": "GL5_ruina_estacao",
+  "grupo": "Objetos",
+  "nome": "Ruína da estação de observação",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. broken stone observatory ruin: four columns, cornice and cracked dome with snow, purple banner hanging; base flat on rock ledge."
+ },
+ {
+  "id": "GL5_braseiro",
+  "grupo": "Objetos",
+  "nome": "Braseiro",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. stone brazier with warm orange fire, frosted stone, flat base (healing point)."
+ },
+ {
+  "id": "GL5_checkpoint",
+  "grupo": "Objetos",
+  "nome": "Checkpoint",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. checkpoint totem: carved ice-stone post with teal aurora-colored flag and small cyan crystal light, flat base."
+ },
+ {
+  "id": "GL5_barreira_arena",
+  "grupo": "Objetos",
+  "nome": "Barreira da arena",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. vertical gate of thick ice bars with frost and cracks, blocking passage, base flat on ground."
+ },
+ {
+  "id": "GL5_fragmento",
+  "grupo": "Objetos",
+  "nome": "Fragmento",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. floating collectible fragment shard, cyan-white glowing crystal with violet core, small."
+ },
+ {
+  "id": "GL5_arco_gelo",
+  "grupo": "Objetos",
+  "nome": "Arco de gelo",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. natural ice arch with both feet on ground, snow on top, decorative entrance."
+ },
+ {
+  "id": "GL5_ponte_corda",
+  "grupo": "Objetos",
+  "nome": "Ponte de corda",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + GL04_prancha_objetos_v2.png",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PROP 1024x1024 transparent PNG, single object centered, visible support point (flat base on ground, chain or hook on ceiling, or bracket on wall), nothing floating. Match environment board GL10 style exactly. No text, frame or extra objects. short rope bridge segment with snowy wooden planks and two posts, flat walkable top."
+ },
+ {
+  "id": "GL6_chao_neve",
+  "grupo": "Terreno",
+  "nome": "Chão de neve",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 1024x1024. Horizontal repeating ground TOP segment: top surface at y128, flat readable walkable snow edge with soft lumps and a few icicles hanging from the snow lip, dark blue-slate frozen rock from y160 to bottom. Transparent only above snow edge."
+ },
+ {
+  "id": "GL6_chao_gelo",
+  "grupo": "Terreno",
+  "nome": "Chão de gelo escorregadio",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 1024x512. Horizontal repeating slippery ice floor top: glossy translucent ice surface at y96 with light streaks, frozen bubbles inside, rock below. Transparent above."
+ },
+ {
+  "id": "GL6_subsolo",
+  "grupo": "Terreno",
+  "nome": "Subsolo (rocha congelada)",
+  "transparent": false,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 1024x1024, repeats horizontally AND vertically, fully opaque. Dark frozen rock fill with faceted stones and few ice veins, low contrast."
+ },
+ {
+  "id": "GL6_parede_escalada",
+  "grupo": "Terreno",
+  "nome": "Parede de gelo escalável",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 512x1024, repeats vertically. Climbable ice wall with frost grip ledges, readable as climbable. Transparent on the open side (left)."
+ },
+ {
+  "id": "GL6_canto_esquerdo",
+  "grupo": "Terreno",
+  "nome": "Canto esquerdo",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 512x1024. Left end cap of snow ground: rounded snowy edge with rock face falling down, transparent outside."
+ },
+ {
+  "id": "GL6_canto_direito",
+  "grupo": "Terreno",
+  "nome": "Canto direito",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 512x1024. Right end cap of snow ground: rounded snowy edge with rock face falling down, transparent outside."
+ },
+ {
+  "id": "GL6_espinhos",
+  "grupo": "Terreno",
+  "nome": "Espinhos de gelo",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 1024x256. Row of sharp ice spikes, pale tips, dark base, base flat at bottom, reads as DANGER instantly with subtle red tint inside."
+ },
+ {
+  "id": "GL6_plataforma_gelo",
+  "grupo": "Terreno",
+  "nome": "Plataforma de gelo flutuante",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. MODULAR TERRAIN PNG. Left/right edges must match exactly when tiled horizontally; no margin on repeat edges. Match GL10 board. No text or swatches. 1024x256. Floating faceted ice platform segment, flat snowy walkable top at y40, jagged ice underside with icicles."
+ },
+ {
+  "id": "GL7_ceu",
+  "grupo": "Fundo",
+  "nome": "Céu com aurora",
+  "transparent": false,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PARALLAX LAYER 1536x1024, left/right silhouettes and colors match for horizontal repeat. No characters, gameplay elements, text or frame. Large simple two-tone shapes, not detailed painting. Fully opaque. Night sky gradient #13182C to #1B2943, soft green-teal aurora ribbons, sparse small stars, pale moon."
+ },
+ {
+  "id": "GL7_bg_distante",
+  "grupo": "Fundo",
+  "nome": "Cordilheira distante",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PARALLAX LAYER 1536x1024, left/right silhouettes and colors match for horizontal repeat. No characters, gameplay elements, text or frame. Large simple two-tone shapes, not detailed painting. Very distant snowy mountain range silhouettes, low contrast blue-grey, transparent above silhouette, continuous base."
+ },
+ {
+  "id": "GL7_bg_intermediario",
+  "grupo": "Fundo",
+  "nome": "Morros e pinheiros",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PARALLAX LAYER 1536x1024, left/right silhouettes and colors match for horizontal repeat. No characters, gameplay elements, text or frame. Large simple two-tone shapes, not detailed painting. Mid-distance snowy hills with pine tree silhouettes, darker than distant layer, transparent above, continuous base."
+ },
+ {
+  "id": "GL7_fg_neve",
+  "grupo": "Fundo",
+  "nome": "Primeiro plano",
+  "transparent": true,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PARALLAX FOREGROUND 1536x320, transparent. Dark silhouettes of snowy branches, pine tips and snow drifts along the bottom edge, horizontally repeating. "
+ },
+ {
+  "id": "GL7_fundo_caverna",
+  "grupo": "Fundo",
+  "nome": "Fundo da caverna de cristal",
+  "transparent": false,
+  "refs": "",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. PARALLAX LAYER 1536x1024, left/right silhouettes and colors match for horizontal repeat. No characters, gameplay elements, text or frame. Large simple two-tone shapes, not detailed painting. Fully opaque. Inside crystal ice cave: faceted blue ice walls, hanging icicles, dim violet crystals, darker at edges, readable as background."
+ },
+ {
+  "id": "GL8_fx_neve_impacto",
+  "grupo": "Efeitos",
+  "nome": "Impacto de neve (poeira)",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. snow puff burst from ground, white and pale blue, expands and dissipates."
+ },
+ {
+  "id": "GL8_fx_bola_impacto",
+  "grupo": "Efeitos",
+  "nome": "Impacto da bola de neve",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. snowball impact splash: white burst with ice flakes radiating, fading."
+ },
+ {
+  "id": "GL8_fx_chute_arco",
+  "grupo": "Efeitos",
+  "nome": "Arco do chute giratório",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 4 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. circular spin kick trail arc, white-cyan, seed, full circle, apex, dissipating streaks."
+ },
+ {
+  "id": "GL8_fx_pancada",
+  "grupo": "Efeitos",
+  "nome": "Onda da pancada",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. ground pound shockwave: horizontal snow ring and ice debris spreading left and right along the bottom of the cell."
+ },
+ {
+  "id": "GL8_fx_estacas_aviso",
+  "grupo": "Efeitos",
+  "nome": "Aviso das estacas",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 4 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. red glowing ground crack warning line, pulsing (danger red #E0303A)."
+ },
+ {
+  "id": "GL8_fx_estacas",
+  "grupo": "Efeitos",
+  "nome": "Estacas de gelo",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. ice spikes erupting from ground, growing, holding, breaking apart."
+ },
+ {
+  "id": "GL8_fx_sopro",
+  "grupo": "Efeitos",
+  "nome": "Sopro gélido",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. frost breath cone going right, swirling white-blue particles, fading."
+ },
+ {
+  "id": "GL8_fx_congelar",
+  "grupo": "Efeitos",
+  "nome": "Congelamento",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. ice crust forming around a target area, crystals growing, then shattering."
+ },
+ {
+  "id": "GL8_fx_clarao",
+  "grupo": "Efeitos",
+  "nome": "Clarão do fragmento",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. bright cyan-white flash with crystal rays, collect effect."
+ },
+ {
+  "id": "GL8_fx_lasca",
+  "grupo": "Efeitos",
+  "nome": "Lascas de gelo",
+  "transparent": true,
+  "refs": "GL10_ambiente.png + VD_fx_* do mesmo tipo",
+  "prompt": "Use case: stylized-concept. Production raster game asset for Warp Fracture, NIVÁRIA frozen mountain world (snowy summit, crystal ice caves, frozen stone giant, aurora night sky). Match supplied project's official style references (Verdâmia and Deserto de Ferrugem sheets): compact clean cartoon 2D, crisp angular faceted silhouettes, two or three economical cel-shaded tones per surface, restrained local glow. No realism, painterly rendering, 3D, pixel art, text, watermark, scenery or cast shadows in sprite sheets. Palette outline #253045, night sky #13182C/#1B2943, snow #4F6386/#9FB3CF/#E6EEF7, translucent ice #38536B/#628499/#A4BDCC, rock #1E2338/#2E3550/#535D78, crystal violet #483D65/#7A6FC9/#AA9ACF, aurora teal #2EC7E6, danger red #E0303A, warm accent orange #EF9655. EFFECT, 6 frames ONLY. Exactly 1536x1024 transparent PNG, invisible 4 columns x 2 rows, each cell 384x512. Read order left to right, top row then bottom row; unused cells entirely transparent. Each pose confined to own cell with 12px safe margin. No grid, labels, ground, background or cast shadow. Local luminous effect ONLY, anchored at cell center, genuine transparent surrounding pixels; no checkerboard painted, no character. small ice shards bursting outward and falling, for breaking ice."
+ }
+]

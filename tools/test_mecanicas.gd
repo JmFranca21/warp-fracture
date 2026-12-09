@@ -163,7 +163,11 @@ func _run() -> void:
 		await _frames(50)
 		_release_all()
 		await _frames(30)
-		_check(_p().is_on_floor() and absf(_p().global_position.y + alto) < 3.0, "%s: perdão de beira no degrau (%s)" % [f, _p().global_position.round()])
+		if f == "yeti":
+			# o Yeti não sobe beiradas (Nivária usa degraus um pouco acima do pulo dele como barreira)
+			_check(_p().global_position.y > -alto + 20.0, "%s: sem perdão de beira, o degrau segura (%s)" % [f, _p().global_position.round()])
+		else:
+			_check(_p().is_on_floor() and absf(_p().global_position.y + alto) < 3.0, "%s: perdão de beira no degrau (%s)" % [f, _p().global_position.round()])
 		var b: StaticBody2D = blocos.pop_back()
 		b.queue_free()
 		await _frames(3)

@@ -1,0 +1,50 @@
+{
+ "arco_gelo": [
+  640,
+  421
+ ],
+ "barreira_arena": [
+  640,
+  637
+ ],
+ "braseiro": [
+  442,
+  640
+ ],
+ "checkpoint": [
+  417,
+  640
+ ],
+ "cristal_grande": [
+  587,
+  640
+ ],
+ "estalactites": [
+  640,
+  441
+ ],
+ "fragmento": [
+  418,
+  640
+ ],
+ "pedra_neve": [
+  640,
+  223
+ ],
+ "pinheiro": [
+  437,
+  640
+ ],
+ "ponte_corda": [
+  640,
+  284
+ ],
+ "ruina_estacao": [
+  640,
+  625
+ ],
+ "tronco_plataforma": [
+  640,
+  161
+ ]
+}

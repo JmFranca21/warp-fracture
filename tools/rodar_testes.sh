@@ -23,6 +23,7 @@ TESTES=(
 	"test_umbra -- level=umbra at=999"
 	"test_camara -- level=camara arpao at=999"
 	"test_mecanicas -- level=camara arpao at=999"
+	"test_nivaria_chao -- level=nivaria arpao god at=9999"
 	"test_fuga -- level=lab terminals arpao pos=4250,790 save at=999"
 )
 falhas=0

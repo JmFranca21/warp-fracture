@@ -4,7 +4,6 @@ extends Node2D
 ## Argola do Arpão de Fase. A posição do nó é o centro da argola; Daymon para 46 px abaixo dela.
 ## Alcance do Arpão: 380 px a partir do ombro.
 ##  preso_no_teto – desenha o suporte e a corrente subindo até teto_y (caverna e arena)
-##  Os ganchos da Encosta ficam em nós Mastro, não aqui.
 
 @export var preso_no_teto := true:
 	set(v):

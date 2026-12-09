@@ -6,8 +6,10 @@ extends ReferenceRect
 ##  Fundo          – parede de rocha ao fundo (atrás do terreno), com estalactites e blocos escuros
 ##  Fundo caverna  – como Fundo, mas com as bocas abertas nos dois lados e o beiral de rocha na entrada
 ##  Zona           – sala do mapa (id e nome aparecem no mapa)
+##  Vista          – enquanto o Yeti está aqui, a câmera se afasta para mostrar mais da fase
+##  Gelo           – o chão aqui dentro é gelo liso: o Yeti escorrega e desliza ladeira abaixo
 
-@export_enum("Névoa", "Fundo", "Fundo caverna", "Zona") var tipo := 0:
+@export_enum("Névoa", "Fundo", "Fundo caverna", "Zona", "Vista", "Gelo") var tipo := 0:
 	set(v):
 		tipo = v
 		_cor()
@@ -25,7 +27,7 @@ func _init() -> void:
 
 
 func _cor() -> void:
-	border_color = [Color(0.75, 0.4, 1.0, 0.9), Color(0.5, 0.55, 0.7, 0.5), Color(0.5, 0.55, 0.7, 0.5), Color(1.0, 0.85, 0.3, 0.6)][tipo]
+	border_color = [Color(0.75, 0.4, 1.0, 0.9), Color(0.5, 0.55, 0.7, 0.5), Color(0.5, 0.55, 0.7, 0.5), Color(1.0, 0.85, 0.3, 0.6), Color(0.5, 1.0, 0.6, 0.7), Color(0.4, 0.9, 1.0, 0.9)][tipo]
 	queue_redraw()
 
 

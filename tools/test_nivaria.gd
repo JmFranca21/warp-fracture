@@ -1,9 +1,9 @@
 extends SceneTree
 ## Alcance do layout de Nivária (Fase 3), jogado por input real (ações de teclado).
 ## uso: godot --headless --audio-driver Dummy --path . --script res://tools/test_nivaria.gd -- level=nivaria arpao at=999
-## Cobre cada passagem obrigatória das quatro zonas: subida do Cume até o bloco flutuante, plataforma
-## móvel sobre o precipício, os quatro poços da Caverna na ida e na volta, subida da Encosta a pé,
-## argola de cada mastro alcançável dos dois lados, elevador até a Arena e ganchos do teto da Arena.
+## Cobre cada passagem obrigatória das quatro zonas: descida do Cume em zigue-zague,
+## a Caverna (garganta, lago, chaminé e saída) na ida e na volta, subida da colina
+## por dentro do gigante de gelo, elevador até a Arena e ganchos do teto da Arena.
 
 var game
 var fails := 0
@@ -156,155 +156,336 @@ func _swing(dir: String, jump_x: float, release_x: float, hooks := 1, limit := 5
 	return p.global_position if is_instance_valid(p) else Vector2.ZERO
 
 
+## Segura a direção até passar de x (ou acabar o tempo). Com salta, pula quando trava numa parede.
+func _walk(dir: String, x: float, limit := 12.0, salta := false) -> Vector2:
+	var sgn := 1.0 if dir == "right" else -1.0
+	var t := 0.0
+	Input.action_press(dir)
+	while t < limit and (_p().global_position.x - x) * sgn < 0.0:
+		await physics_frame
+		t += 1.0 / 60.0
+		if salta and _p().is_on_floor() and _p().is_on_wall():
+			await _tap("jump", 0.4)
+	_release_all()
+	await _wait(0.4)
+	return _p().global_position
+
+
+func _clear_balls() -> void:
+	for b in game.level.get_children():
+		if b is NivBola:
+			b.queue_free()
+
+
+## Sobe a colina das bolas de neve como um jogador: corre, pula as pequenas e espera as grandes encostado nos degraus.
+func _climb(x: float) -> Vector2:
+	var t := 0.0
+	var abrigos := [7556.0, 8012.0, 8452.0]
+	while t < 60.0 and _p().global_position.x < x and not _p().dead:
+		await physics_frame
+		t += 1.0 / 60.0
+		var p := _p()
+		var px := p.global_position.x
+		var abrigo := false
+		var perto := false            # quase no degrau: melhor correr até ele do que pular
+		for a: float in abrigos:
+			abrigo = abrigo or absf(px - a) < 14.0
+			perto = perto or (a - px > 0.0 and a - px < 170.0)
+		var espera := false
+		var pula := p.is_on_floor() and p.is_on_wall()
+		for b in game.level.get_children():
+			if b is NivBola:
+				var d: float = b.global_position.x - px
+				if b.grande and d > -110.0 and d < 900.0:
+					espera = true
+				elif not b.grande and d > (-90.0 if abrigo else 0.0) and d < (430.0 if abrigo else 190.0):
+					if abrigo:
+						espera = true
+					elif p.is_on_floor() and not perto:
+						pula = true
+		if abrigo and espera:
+			Input.action_release("right")
+			continue
+		Input.action_press("right")
+		if pula:
+			Input.action_press("jump")
+		elif p.velocity.y > -60.0:
+			Input.action_release("jump")
+	_release_all()
+	await _wait(0.4)
+	return _p().global_position
+
+
+## Lança o Arpão parado, encadeia as argolas seguintes e salta da última para o lado dir até pousar.
+func _hook_to(dir: String, hooks := 1, salta := true) -> Vector2:
+	var t := 0.0
+	for k in hooks:
+		await _tap("hook")
+		t = 0.0
+		while t < 1.5 and _p().hook != null and _p().global_position.distance_to(_p().hook.global_position + Vector2(0, 46)) > 60.0:
+			await physics_frame
+			t += 1.0 / 60.0
+	Input.action_press(dir)
+	if salta:
+		await _tap("jump", 0.25)
+	t = 0.0
+	while t < 2.5 and not _p().is_on_floor():
+		await physics_frame
+		t += 1.0 / 60.0
+	_release_all()
+	await _wait(0.4)
+	return _p().global_position
+
+
 func _run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await _wait(0.5)
 	_check(game.level != null and game.level.id == "nivaria", "a fase Nivária carrega com o Yeti")
+	# o percurso é testado sem inimigos; eles têm a própria parte, no vale
+	_check(get_nodes_in_group("enemies").size() >= 7, "os inimigos nascem com a fase (%d)" % get_nodes_in_group("enemies").size())
+	for e in get_nodes_in_group("enemies"):
+		e.queue_free()
 	_check(_p().form == "yeti" and game.modules.has("arpao"), "Yeti com o Arpão de Fase")
 	var hp0 := _p().hp
 
-	# --- A · Cume: desce o pico a pé até o patamar sobre o primeiro abismo
-	await _place(Vector2(-2450, -910))
-	Input.action_press("right")
-	var t := 0.0
-	while t < 8.0 and _p().global_position.x < -1150.0:
-		await physics_frame
-		t += 1.0 / 60.0
-	_release_all()
-	await _wait(0.4)
-	_check(absf(_p().global_position.y + 430.0) < 6.0, "Cume: desce a encosta do pico a pé em %.1f s (%s)" % [t, _p().global_position.round()])
-	# abismo 1: placa de gelo, placa quebradiça e o outro lado
-	var at := await _leap("right", -1080.0, 2.0)
-	_check(absf(at.y + 370.0) < 6.0, "Cume: pula na placa de gelo (%s)" % at.round())
-	at = await _leap("right", -790.0, 2.0)
-	_check(absf(at.y + 330.0) < 6.0, "Cume: pula na placa quebradiça (%s)" % at.round())
-	at = await _leap("right", -490.0, 2.0)
-	_check(at.x > -350.0 and absf(at.y + 250.0) < 6.0, "Cume: atravessa o primeiro abismo antes da placa cair (%s)" % at.round())
-	# a placa quebradiça cai depois de pisada e volta sozinha
-	var crack: NivPlatform = null
+	# --- A · Cume: três andares em zigue-zague em volta da cachoeira congelada
 	var preso: NivPreso = null
 	for n in game.level.get_children():
 		if n is Nivaria:
-			for pl in n.platforms:
-				if pl.kind == "quebradica" and crack == null:
-					crack = pl
 			for c in n._all(n):
-				if c is NivPreso:
+				if c is NivPreso and c.global_position.x < 2400.0:
 					preso = c
-	_check(crack.state >= 2, "Cume: a placa quebradiça caiu depois de pisada")
-	await _wait(3.2)
-	_check(crack.state == 0, "Cume: a placa quebradiça voltou")
-	# alpinista preso no gelo fecha a passagem até ser quebrado
-	await _place(Vector2(-100, -260))
-	Input.action_press("right")
-	await _wait(0.8)
-	_release_all()
-	_check(_p().global_position.x < preso.global_position.x - 20.0, "Cume: o bloco de gelo fecha a passagem (%s)" % _p().global_position.round())
-	for k in 3:
+	var at := await _walk("right", 1640.0, 15.0)
+	await _wait(0.6)
+	_check(absf(_p().global_position.y + 247.0) < 12.0, "Cume: passa por cima da cachoeira e cai no segundo andar (%s)" % _p().global_position.round())
+	at = await _walk("right", 2100.0, 4.0, true)
+	_check(at.x < 1840.0, "Cume: a crista de rocha não deixa pular o resto da descida (%s)" % at.round())
+	at = await _walk("left", 600.0, 8.0, true)
+	_check(at.x > preso.global_position.x, "Cume: o bloco de gelo fecha a passagem atrás da cachoeira (%s)" % at.round())
+	for k in 4:
 		if preso.broken:
 			break
 		await _tap("special")
 		await _wait(0.85)
 	_check(preso.broken, "Cume: o chute giratório quebra o gelo do alpinista")
 	await _wait(1.2)
-	_check(is_instance_valid(preso) and preso.runner != null and preso.runner.global_position.x > preso.global_position.x + 60.0,
+	_check(is_instance_valid(preso) and preso.runner != null and preso.runner.global_position.x < preso.global_position.x - 60.0,
 		"Cume: o alpinista foge para longe do Yeti")
-	# desce a segunda encosta até a beira do segundo abismo
-	Input.action_press("right")
-	t = 0.0
-	while t < 8.0 and _p().global_position.x < 1100.0:
-		await physics_frame
-		t += 1.0 / 60.0
-	_release_all()
-	await _wait(0.4)
-	_check(absf(_p().global_position.y - 190.0) < 6.0, "Cume: passa pelo arco e desce a segunda encosta (%s)" % _p().global_position.round())
-	# segundo abismo: desce andando pelas beiradas (placa quebradiça → placa de gelo → vale)
-	at = await _drop("right")
-	_check(absf(at.y - 320.0) < 6.0, "Cume: desce na segunda placa quebradiça (%s)" % at.round())
-	at = await _drop("right")
-	_check(absf(at.y - 480.0) < 6.0, "Cume: desce na placa de gelo de baixo (%s)" % at.round())
-	at = await _drop("right")
-	_check(at.x > 1750.0 and absf(at.y - 800.0) < 4.0, "Cume: chega ao vale da caverna (%s)" % at.round())
+	at = await _walk("left", -640.0, 14.0)
+	_check(absf(at.y - 430.0) < 6.0, "Cume: cai no terceiro andar e entra na gruta da esquerda (%s)" % at.round())
+	at = await _walk("right", 1900.0, 18.0)
+	_check(at.x > 1890.0 and absf(at.y - 800.0) < 4.0, "Cume: cruza a poça congelada e chega ao vale (%s)" % at.round())
 	_check(_p().hp == hp0, "Cume: nenhum dano na descida")
-	# argola do Cume: alcançável da placa quebradiça, com a célula
-	await _place(Vector2(1330, 310))
-	await _tap("hook")
-	t = 0.0
-	var hooked := false
-	while t < 1.2:
-		await physics_frame
-		t += 1.0 / 60.0
-		if _p().hook != null and _p().global_position.distance_to(Vector2(1480, 196)) < 40.0:
-			hooked = true
-			break
-	_check(hooked, "Cume: a argola sobre o segundo abismo é alcançável da placa")
-	_p().hp = hp0
 
-	# --- B · Caverna, ida: quatro poços
-	await _place(Vector2(2700, 790))
-	at = await _swing("right", 2860.0, 3050.0)
-	_check(at.x > 3220.0 and at.x < 3520.0 and absf(at.y - 800.0) < 4.0, "Caverna ida: o gancho atravessa o poço 1 até o pilar (%s)" % at.round())
-	await _place(Vector2(3300, 790))
-	at = await _swing("right", 3480.0, 3725.0)
-	_check(at.x > 3975.0 and at.x < 4330.0 and absf(at.y - 800.0) < 9.0, "Caverna ida: o gancho atravessa o poço 2 até o patamar (%s)" % at.round())
-	await _place(Vector2(4200, 790))
-	at = await _swing("right", 4340.0, 4530.0)
-	_check(at.x > 4700.0 and at.x < 5000.0 and absf(at.y - 800.0) < 4.0, "Caverna ida: o gancho atravessa o poço 3 até o pilar (%s)" % at.round())
-	await _place(Vector2(4760, 790))
-	at = await _swing("right", 4960.0, 5430.0, 2)
-	_check(at.x > 5620.0 and absf(at.y - 800.0) < 4.0, "Caverna ida: dois ganchos atravessam o poço 4 (%s)" % at.round())
-	_check(_p().hp == hp0, "nenhum dano da névoa na ida")
-
-	# --- B · Caverna, volta: os mesmos poços da direita para a esquerda
-	_p().hp = hp0
-	await _place(Vector2(5800, 790))
-	at = await _swing("left", 5660.0, 5190.0, 2)
-	_check(at.x > 4700.0 and at.x < 5000.0 and absf(at.y - 800.0) < 4.0, "Caverna volta: dois ganchos atravessam o poço 4 até o pilar (%s)" % at.round())
-	await _place(Vector2(4970, 790))
-	at = await _swing("left", 4740.0, 4550.0)
-	_check(at.x > 4020.0 and at.x < 4380.0 and absf(at.y - 800.0) < 9.0, "Caverna volta: o gancho atravessa o poço 3 até o patamar (%s)" % at.round())
-	await _place(Vector2(4150, 790))
-	at = await _swing("left", 4060.0, 3795.0)
-	_check(at.x > 3220.0 and at.x < 3520.0 and absf(at.y - 800.0) < 4.0, "Caverna volta: o gancho atravessa o poço 2 até o pilar (%s)" % at.round())
-	await _place(Vector2(3480, 790))
-	at = await _swing("left", 3260.0, 3070.0)
-	_check(at.x < 2900.0 and absf(at.y - 800.0) < 4.0, "Caverna volta: o gancho atravessa o poço 1 de volta à entrada (%s)" % at.round())
-	_check(_p().hp == hp0, "nenhum dano da névoa na volta")
-
-	# --- C · Encosta a pé até o platô
-	_p().hp = hp0
-	await _place(Vector2(6700, 790))
+	# --- B · Caverna, ida: garganta com o alpinista, lago, chaminé e saída
+	var preso2: NivPreso = null
+	var lago: NivPlatform = null
+	var degraus: Array = []
+	for n in game.level.get_children():
+		if n is Nivaria:
+			for c in n._all(n):
+				if c is NivPreso and c != preso and c.global_position.x > 2400.0:
+					preso2 = c
+				elif c is NivPlatform and c.kind == "lago":
+					lago = c
+				elif c is NivEstalactite and not c.cai_sozinha:
+					degraus.append(c)
+	await _place(Vector2(2500, 790))
+	# vento: leve o bastante para não arrastar quem está parado; só deixa a corrida um pouco mais lenta
+	await _place(Vector2(1850, 795))
+	await _wait(3.0)
+	_check(absf(_p().global_position.x - 1850.0) < 3.0, "Vento: parado, o Yeti não é arrastado (%s)" % _p().global_position.round())
 	Input.action_press("right")
-	t = 0.0
-	while t < 25.0 and _p().global_position.x < 11000.0:
-		await physics_frame
-		t += 1.0 / 60.0
+	await _wait(0.6)
+	_check(_p().velocity.x > 215.0 and _p().velocity.x < 245.0, "Vento: contra ele, o Yeti corre só um pouco mais devagar (%d px/s)" % _p().velocity.x)
 	_release_all()
-	_check(_p().global_position.x >= 11000.0 and absf(_p().global_position.y - Nivaria.slope_y(INF)) < 4.0,
-		"Encosta: sobe a pé até o platô em %.1f s (%s)" % [t, _p().global_position.round()])
+	await _place(Vector2(2300, 795))
+	at = await _walk("right", 3400.0, 5.0, true)
+	_check(at.x < preso2.global_position.x, "Caverna ida: o alpinista fecha a garganta, nem pulando passa (%s)" % at.round())
+	for k in 4:
+		if preso2.broken:
+			break
+		await _tap("special")
+		await _wait(0.85)
+	_check(preso2.broken, "Caverna ida: o chute liberta o alpinista")
+	at = await _walk("right", 4595.0)
+	_check(lago.state == 0 and absf(at.y - 1400.0) < 6.0, "Caverna ida: desce a garganta e o gelo do lago aguenta andar (%s)" % at.round())
+	await _tap("jump", 0.4)
+	await _wait(1.2)
+	_check(lago.state == 0 and _p().global_position.y < 1404.0, "Caverna ida: o gelo do lago aguenta um pulo")
+	at = await _walk("right", 5400.0)
+	_check(absf(at.y - 1400.0) < 6.0, "Caverna ida: atravessa o salão (%s)" % at.round())
+	at = await _walk("right", 5790.0, 4.0, true)
+	_check(absf(at.y - 1300.0) < 6.0, "Chaminé: sobe na prateleira da direita (%s)" % at.round())
+	at = await _hook_to("left")
+	_check(absf(at.y - 1080.0) < 6.0, "Chaminé: o primeiro gancho leva à prateleira da esquerda (%s)" % at.round())
+	at = await _hook_to("right", 2)
+	_check(at.x > 5745.0 and at.y < 805.0, "Chaminé: da prateleira, os dois ganchos levam à saída (%s)" % at.round())
+	await _place(Vector2(5800, 1290))
+	at = await _hook_to("right", 2)
+	_check(at.x > 5745.0 and at.y < 805.0, "Chaminé: os dois ganchos seguidos, sem parar na prateleira (%s)" % at.round())
+	await _place(Vector2(5800, 1290))
+	at = await _hook_to("right", 2, false)
+	_check(at.x > 5745.0 and at.y < 805.0, "Chaminé: o segundo gancho alcança a saída mesmo sem pular (%s)" % at.round())
+	at = await _walk("right", 6700.0)
+	_check(at.x > 6690.0 and absf(at.y - 800.0) < 4.0, "Caverna ida: sai na Encosta (%s)" % at.round())
+	print("     dano na ida: %d" % (hp0 - _p().hp))
 
-	# --- C · argola de cada mastro, alcançável de baixo e de cima da encosta
-	var reached := 0
-	var tries := 0
-	for h: Vector2 in Nivaria.slope_hooks():
-		for side in [-150.0, 150.0]:
-			tries += 1
-			var sx: float = h.x + side
-			await _place(Vector2(sx, Nivaria.slope_y(sx) - 10))
-			await _tap("hook")
-			t = 0.0
-			var ok := false
-			while t < 1.5:
-				await physics_frame
-				t += 1.0 / 60.0
-				if _p().hook != null and _p().global_position.distance_to(h + Vector2(0, 46)) < 40.0:
-					ok = true
-					break
-			reached += 1 if ok else 0
-			if not ok:
-				print("     mastro em x=%d não alcançado do lado %s" % [h.x, "de baixo" if side < 0 else "de cima"])
-	_check(reached == tries, "Encosta: %d de %d argolas dos mastros alcançadas do chão" % [reached, tries])
+	# --- B · Caverna, volta
+	_p().hp = hp0
+	at = await _walk("left", 5600.0)
+	await _wait(1.5)
+	# o chão da caverna em x 5.558 fica uns 6 px abaixo de 1.400 (relevo): a folga de 6 px ficava no limite
+	_check(absf(_p().global_position.y - 1400.0) < 9.0 or absf(_p().global_position.y - 1080.0) < 6.0, "Caverna volta: desce a chaminé (%s)" % _p().global_position.round())
+	at = await _walk("left", 2500.0, 25.0)
+	_check(at.x <= 2510.0 and absf(at.y - 800.0) < 4.0, "Caverna volta: cruza o lago e sobe a garganta a pé (%s)" % at.round())
+	_check(_p().hp == hp0, "Caverna volta: nenhum dano")
+
+	# --- B · Estalactites viram degraus até o mirante; a queda do mirante parte o gelo
+	await _place(Vector2(3960, 1390))
+	for e: NivEstalactite in degraus:
+		var b := Snowball.new()
+		b.player = _p()
+		var alvo := e.global_position + Vector2(0, 50)
+		b.position = alvo + Vector2(-160, 60)
+		b.dir = (alvo - b.position).normalized()
+		game.level.add_fx(b)
+		await _wait(1.8)
+		_check(e.state == 3, "Estalactite derrubada pela bola de neve finca no chão (topo em %s)" % e.global_position.round())
+	await _place(Vector2(4020, 1290))
+	at = await _leap("right", 4030.0)
+	_check(absf(at.y - 1205.0) < 12.0, "Mirante: do primeiro degrau ao segundo (%s)" % at.round())
+	at = await _leap("right", at.x - 1.0)
+	_check(absf(at.y - 1110.0) < 15.0, "Mirante: do segundo degrau ao mirante (%s)" % at.round())
+	at = await _drop("right")
+	_check(lago.state == 3, "Lago: a queda do mirante parte o gelo")
+	await _wait(3.5)
+	_check(lago.state == 3 and _p().global_position.y > 1450.0, "Lago: não congela com o Yeti embaixo (%s)" % _p().global_position.round())
+	await _place(Vector2(4210, 1690))
+	at = await _leap("right", 4215.0)
+	_check(absf(at.y - 1610.0) < 6.0, "Sala secreta: sobe na primeira placa (%s)" % at.round())
+	await _place(Vector2(4420, 1600))
+	at = await _leap("right", 4470.0)
+	_check(absf(at.y - 1510.0) < 6.0, "Sala secreta: sobe na segunda placa (%s)" % at.round())
+	await _place(Vector2(4620, 1500))
+	at = await _leap("right", 4690.0)
+	_check(absf(at.y - 1400.0) < 6.0, "Sala secreta: volta ao salão (%s)" % at.round())
+	await _walk("right", 4900.0)
+	await _wait(3.5)
+	_check(lago.state == 0, "Lago: congela de novo depois que o Yeti sai")
+
+	# --- Inimigos
+	var onde := {}
+	for n in game.level.get_children():
+		if n is Nivaria:
+			for i in n.get_node("Inimigos").get_children():
+				onde[String(i.name)] = i
+	_p().hp = hp0
+	await _place(Vector2(1790, 795))
+	_p().facing = 1
+	var tart: NivBicho = onde["TartarugaCume"].criar(game.level)
+	tart.global_position = Vector2(1900, 800)
+	tart.casa_x = 1900.0
+	await _wait(0.1)
+	_p().use_mouse = false
+	_p().inv = 0.0
+	await _tap("attack")
+	await _wait(0.7)
+	_check(is_instance_valid(tart) and not tart.dead and _p().hp == hp0 - 1, "Tartaruga: o escudo devolve a bola de neve e ela fere o Yeti (vida %d de %d)" % [_p().hp, hp0])
+	_p().hp = hp0
+	_p().inv = 0.0
+	var tt := 0.0
+	var chutes := 0
+	while tt < 10.0 and is_instance_valid(tart):
+		await physics_frame
+		tt += 1.0 / 60.0
+		if absf(tart.global_position.x - _p().global_position.x) < 105.0 and _p().kick_cd <= 0.0:
+			chutes += 1
+			await _tap("special")
+			await _wait(0.6)
+	_check(not is_instance_valid(tart) and chutes == 2 and _p().hp == hp0, "Tartaruga: aguenta 2 chutes, e dá para vencer sem dano (%d chutes, vida %d)" % [chutes, _p().hp])
+	await _place(Vector2(1800, 795))
+	var morc: NivBicho = onde["MorcegoVale"].criar(game.level)
+	tt = 0.0
+	while tt < 6.0 and _p().frozen_t <= 0.0:
+		await physics_frame
+		tt += 1.0 / 60.0
+	var px: float = _p().global_position.x
+	_check(_p().frozen_t > 0.0 and _p().hp == hp0, "Morcego: a lasca congela o Yeti sem tirar vida (%.1f s)" % tt)
+	Input.action_press("right")
+	await _wait(0.8)
+	_check(absf(_p().global_position.x - px) < 4.0, "Morcego: congelado, o Yeti não anda")
+	await _wait(0.7)
+	_check(_p().frozen_t <= 0.0 and _p().global_position.x > px + 20.0, "Morcego: depois de 1 s ele se solta")
+	_release_all()
+	if is_instance_valid(morc):
+		morc.take_hit(1, _p().global_position)
+	await _wait(0.1)
+	_check(not is_instance_valid(morc), "Morcego: uma bola de neve o derruba")
+	_p().hp = hp0
+
+	# --- C · Bolas de neve: sobe a colina com elas descendo, esperando as grandes nos degraus
+	var bolas: NivBolas = null
+	for n in game.level.get_children():
+		if n is Nivaria:
+			bolas = n.get_node("Colina/BolasDeNeve")
+	_p().hp = hp0
+	await _place(Vector2(7545, 600))
+	bolas.ligado = false
+	_clear_balls()
+	for degrau in [Vector2(7545, 600), Vector2(8003, 382), Vector2(8443, 166)]:
+		await _place(degrau)
+		for grande in [true, false]:
+			var b := bolas.solta(grande)
+			b.global_position = degrau + Vector2(250, -320)
+			await _wait(2.2)
+	_check(_p().hp == hp0, "Bolas: encostado em qualquer um dos três degraus, nenhuma acerta")
+	_clear_balls()
+	await _place(Vector2(7300, 640))
+	var alvo := bolas.solta(false)
+	alvo.global_position = Vector2(7420, 560)
+	await _tap("special")
+	await _wait(0.5)
+	_check(not is_instance_valid(alvo) and _p().hp == hp0, "Bolas: o chute quebra a pequena")
+	alvo = bolas.solta(true)
+	alvo.global_position = Vector2(7500, 500)
+	await _wait(1.2)
+	_check(_p().hp == hp0 - 1, "Bolas: a grande fere quem está no caminho")
+	_p().hp = hp0
+	_p().inv = 0.0
+	_clear_balls()
+	bolas.ligado = true
+	await _place(Vector2(6600, 790))
+	at = await _climb(8800.0)
+	_check(at.x > 8790.0 and _p().hp == hp0, "Bolas: dá para subir a colina inteira sem levar dano (%s, vida %d)" % [at.round(), _p().hp])
+	bolas.ligado = false
+	_clear_balls()
+
+	# --- C · Colina: sobe pelos degraus de abrigo até a boca do gigante e atravessa por dentro
+	_p().hp = hp0
+	await _place(Vector2(6800, 790))
+	at = await _walk("right", 8800.0, 25.0, true)
+	_check(at.x > 8790.0 and absf(at.y + 20.0) < 6.0, "Colina: sobe até a boca do gigante (%s)" % at.round())
+	at = await _walk("right", 9900.0, 12.0)
+	_check(absf(at.y - 110.0) < 15.0, "Gigante: entra pela boca e desce até o peito (%s)" % at.round())
+	at = await _walk("right", 10450.0, 6.0, true)
+	_check(absf(at.y) < 6.0, "Gigante: sobe no primeiro degrau do peito (%s)" % at.round())
+	at = await _leap("left", 10410.0)
+	_check(absf(at.y + 105.0) < 10.0, "Gigante: primeira costela (%s)" % at.round())
+	at = await _leap("left", 10150.0)
+	_check(absf(at.y + 205.0) < 10.0, "Gigante: segunda costela (%s)" % at.round())
+	at = await _leap("right", 10020.0)
+	_check(absf(at.y + 305.0) < 10.0, "Gigante: terceira costela (%s)" % at.round())
+	at = await _leap("right", 10300.0)
+	_check(absf(at.y + 400.0) < 6.0, "Gigante: sai do peito pela saída de cima (%s)" % at.round())
+	at = await _walk("right", 11000.0)
+	_check(at.x > 10990.0 and absf(at.y + 400.0) < 6.0, "Gigante: chega ao platô do elevador (%s)" % at.round())
+	# volta inteira
+	at = await _walk("left", 8800.0, 30.0)
+	_check(at.x < 8810.0, "Colina volta: atravessa o gigante no sentido contrário (%s)" % at.round())
+	at = await _walk("left", 6800.0, 20.0)
+	_check(at.x < 6810.0 and absf(at.y - 800.0) < 4.0 and _p().hp == hp0, "Colina volta: desce até a saída da caverna sem dano (%s)" % at.round())
 
 	# --- D · elevador até a Arena
 	var elev: NivPlatform = null
@@ -313,27 +494,28 @@ func _run() -> void:
 			for pl in n.platforms:
 				if pl.kind == "elevador":
 					elev = pl
-	await _place(Vector2(elev.start.x - 150.0, Nivaria.slope_y(INF) - 10))
-	t = 0.0
-	while t < 14.0 and elev.position.y > Nivaria.slope_y(INF) + 4.0:
+	await _place(Vector2(elev.start.x - 250.0, -410.0))
+	await _wait(8.5)
+	_check(elev.position.y < -399.0, "Elevador: espera em cima enquanto o Yeti está no platô")
+	at = await _walk("right", elev.start.x, 4.0)
+	var t := 0.0
+	while t < 14.0 and _p().global_position.y < 789.0:
 		await physics_frame
 		t += 1.0 / 60.0
-	Input.action_press("right")
-	await _wait(0.4)
-	_release_all()
-	t = 0.0
-	while t < 14.0 and _p().global_position.y < 780.0:
-		await physics_frame
-		t += 1.0 / 60.0
-	_check(absf(_p().global_position.y - 800.0) < 20.0, "Arena: o elevador desce até o chão em %.1f s (%s)" % [t, _p().global_position.round()])
-	Input.action_press("right")
-	await _wait(1.4)
-	_release_all()
-	_check(_p().global_position.x > elev.start.x + 210.0, "Arena: passa por baixo da parede e entra na arena (%s)" % _p().global_position.round())
+	_check(t > 6.5 and t < 8.2, "Elevador: desce até o fundo do poço em %.1f s (%s)" % [t, _p().global_position.round()])
+	at = await _walk("right", 12400.0)
+	_check(at.x > 12390.0 and absf(at.y - 800.0) < 4.0, "Arena: passa por baixo do polegar e entra na mão (%s)" % at.round())
 	# ganchos do teto da arena
-	await _place(Vector2(12000, 790))
-	at = await _leap("right", 12020.0, 4.0, true, 12180.0)
-	_check(_p().hp == hp0 and at.x > 12150.0, "Arena: o gancho do teto funciona (%s)" % at.round())
+	for gx: float in [12676.0, 13136.0]:
+		await _place(Vector2(gx - 100.0, 790))
+		await _tap("hook")
+		await _wait(0.4)
+		_check(_p().global_position.y < 640.0, "Arena: o gancho do teto em x=%d funciona (%s)" % [gx, _p().global_position.round()])
+	at = await _walk("right", 13700.0, 4.0)
+	_check(at.x < 13606.0, "Arena: os dedos fecham o lado direito (%s)" % at.round())
+	await _place(Vector2(11350, -410))
+	await _wait(8.5)
+	_check(elev.position.y < -399.0, "Elevador: sobe para buscar o Yeti no platô")
 	print("     comprimento da fase: %d px" % game.level.data["bounds"].size.x)
 
 	print("RESULTADO: ", "PASS" if fails == 0 else "FAIL (%d)" % fails)

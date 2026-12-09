@@ -77,4 +77,4 @@ Sem a cópia de forma com atraso. Cada ato tem **uma regra** e cada passagem é 
 ### Mecânicas revisadas
 
 - **Lince:** encostar na parede basta (sem precisar empurrar); o pulo apertado um instante antes de chegar na parede vira pulo na parede (não gasta o pulo duplo); pular da parede devolve o pulo duplo e a esquiva no ar; o controle no ar volta em 0,12 s + 0,3 s de rampa (antes ficava preso a 900 de aceleração).
-- **Todas as formas:** perdão de quina no teto (10 px) e de beira de degrau (12 px), no Espectro também invertido. Bancada `tools/test_mecanicas.gd` na suíte.
+- **Todas as formas:** perdão de quina no teto (10 px) e de beira de degrau (12 px; não vale para o Yeti, por causa das barreiras de Nivária), no Espectro também invertido. Bancada `tools/test_mecanicas.gd` na suíte.
