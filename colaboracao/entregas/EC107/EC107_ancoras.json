@@ -1,0 +1,1210 @@
+{
+  "agarrar": {
+    "arquivo": "EC107_agarrar.png",
+    "celula": [
+      768,
+      512
+    ],
+    "pivo": [
+      384,
+      496
+    ],
+    "fator_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "agarrar",
+        "fileira": 1,
+        "loop": false,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              77,
+              94,
+              423,
+              499
+            ],
+            "bbox_daymon": [
+              324,
+              96,
+              421,
+              496
+            ],
+            "bbox_eco": [
+              78,
+              132,
+              342,
+              449
+            ],
+            "apoio_eco": [
+              245,
+              506
+            ],
+            "garra_eco": null
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              768,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              90,
+              94,
+              424,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              422,
+              496
+            ],
+            "bbox_eco": [
+              92,
+              120,
+              355,
+              445
+            ],
+            "apoio_eco": [
+              263,
+              504
+            ],
+            "garra_eco": null
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              119,
+              94,
+              426,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              424,
+              496
+            ],
+            "bbox_eco": [
+              121,
+              103,
+              390,
+              444
+            ],
+            "apoio_eco": [
+              280,
+              504
+            ],
+            "garra_eco": [
+              352,
+              211
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              2304,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              120,
+              94,
+              428,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              426,
+              496
+            ],
+            "bbox_eco": [
+              121,
+              144,
+              403,
+              438
+            ],
+            "apoio_eco": [
+              294,
+              506
+            ],
+            "garra_eco": [
+              373,
+              213
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              3072,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              133,
+              94,
+              427,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              425,
+              496
+            ],
+            "bbox_eco": [
+              135,
+              155,
+              424,
+              433
+            ],
+            "apoio_eco": [
+              300,
+              511
+            ],
+            "garra_eco": [
+              377,
+              216
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              3840,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              133,
+              94,
+              426,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              424,
+              496
+            ],
+            "bbox_eco": [
+              135,
+              157,
+              424,
+              435
+            ],
+            "apoio_eco": [
+              300,
+              513
+            ],
+            "garra_eco": [
+              375,
+              219
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "espelho": {
+    "arquivo": "EC107_espelho.png",
+    "celula": [
+      768,
+      512
+    ],
+    "pivo": [
+      384,
+      496
+    ],
+    "fator_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "eco",
+        "fileira": 1,
+        "loop": true,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              264,
+              96,
+              450,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              266,
+              97,
+              450,
+              495
+            ],
+            "refletir_x_no_jogo": true,
+            "nucleo": [
+              401,
+              232
+            ]
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              768,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              265,
+              96,
+              451,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              267,
+              96,
+              451,
+              495
+            ],
+            "refletir_x_no_jogo": true,
+            "nucleo": [
+              403,
+              232
+            ]
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              265,
+              95,
+              451,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              267,
+              96,
+              451,
+              495
+            ],
+            "refletir_x_no_jogo": true,
+            "nucleo": [
+              403,
+              232
+            ]
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              2304,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              264,
+              95,
+              450,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              266,
+              95,
+              450,
+              495
+            ],
+            "refletir_x_no_jogo": true,
+            "nucleo": [
+              401,
+              232
+            ]
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              3072,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              262,
+              95,
+              450,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              264,
+              96,
+              449,
+              495
+            ],
+            "refletir_x_no_jogo": true,
+            "nucleo": [
+              399,
+              232
+            ]
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              3840,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              262,
+              96,
+              450,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              264,
+              96,
+              449,
+              495
+            ],
+            "refletir_x_no_jogo": true,
+            "nucleo": [
+              399,
+              232
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mao": {
+    "arquivo": "EC107_mao.png",
+    "celula": [
+      768,
+      512
+    ],
+    "pivo": [
+      384,
+      496
+    ],
+    "fator_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "daymon",
+        "fileira": 1,
+        "loop": false,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              322,
+              94,
+              423,
+              499
+            ],
+            "bbox_daymon": [
+              324,
+              96,
+              421,
+              496
+            ],
+            "bbox_eco": null,
+            "mao": [
+              396,
+              330
+            ],
+            "refletir_x_no_jogo": false
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              768,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              322,
+              94,
+              432,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              431,
+              496
+            ],
+            "bbox_eco": null,
+            "mao": [
+              427,
+              320
+            ],
+            "refletir_x_no_jogo": false
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              322,
+              94,
+              462,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              462,
+              496
+            ],
+            "bbox_eco": null,
+            "mao": [
+              460,
+              300
+            ],
+            "refletir_x_no_jogo": false
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              2304,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              324,
+              94,
+              488,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              488,
+              496
+            ],
+            "bbox_eco": null,
+            "mao": [
+              488,
+              271
+            ],
+            "refletir_x_no_jogo": false
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              3072,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              506,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              506,
+              496
+            ],
+            "bbox_eco": null,
+            "mao": [
+              506,
+              249
+            ],
+            "refletir_x_no_jogo": false
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              3840,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              521,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              521,
+              496
+            ],
+            "bbox_eco": null,
+            "mao": [
+              518,
+              241
+            ],
+            "refletir_x_no_jogo": false
+          }
+        ]
+      },
+      {
+        "nome": "eco",
+        "fileira": 2,
+        "loop": false,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              512
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              264,
+              96,
+              450,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              266,
+              96,
+              450,
+              495
+            ],
+            "mao": [
+              403,
+              326
+            ],
+            "refletir_x_no_jogo": true
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              768,
+              512
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              264,
+              96,
+              451,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              266,
+              96,
+              450,
+              495
+            ],
+            "mao": [
+              423,
+              321
+            ],
+            "refletir_x_no_jogo": true
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1536,
+              512
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              265,
+              96,
+              457,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              267,
+              96,
+              457,
+              495
+            ],
+            "mao": [
+              454,
+              302
+            ],
+            "refletir_x_no_jogo": true
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              2304,
+              512
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              265,
+              96,
+              472,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              267,
+              96,
+              472,
+              495
+            ],
+            "mao": [
+              471,
+              275
+            ],
+            "refletir_x_no_jogo": true
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              3072,
+              512
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              265,
+              96,
+              490,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              267,
+              96,
+              490,
+              495
+            ],
+            "mao": [
+              489,
+              252
+            ],
+            "refletir_x_no_jogo": true
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              3840,
+              512
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              265,
+              96,
+              502,
+              496
+            ],
+            "bbox_daymon": null,
+            "bbox_eco": [
+              267,
+              96,
+              502,
+              495
+            ],
+            "mao": [
+              498,
+              241
+            ],
+            "refletir_x_no_jogo": true
+          }
+        ]
+      }
+    ]
+  },
+  "dissolver": {
+    "arquivo": "EC107_dissolver.png",
+    "celula": [
+      768,
+      512
+    ],
+    "pivo": [
+      384,
+      496
+    ],
+    "fator_jogo": 0.2275,
+    "fileiras": [
+      {
+        "nome": "dupla",
+        "fileira": 1,
+        "loop": false,
+        "quadros": [
+          {
+            "quadro": 1,
+            "origem_atlas": [
+              0,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              752,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              521,
+              496
+            ],
+            "bbox_eco": [
+              515,
+              96,
+              750,
+              495
+            ],
+            "mao_daymon": [
+              518,
+              241
+            ],
+            "apoio_eco": [
+              632,
+              496
+            ],
+            "mao_eco": [
+              518,
+              241
+            ],
+            "faixa_mix_violeta": 0
+          },
+          {
+            "quadro": 2,
+            "origem_atlas": [
+              768,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              752,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              521,
+              496
+            ],
+            "bbox_eco": [
+              515,
+              97,
+              750,
+              488
+            ],
+            "mao_daymon": [
+              518,
+              241
+            ],
+            "apoio_eco": [
+              632,
+              496
+            ],
+            "mao_eco": [
+              518,
+              241
+            ],
+            "faixa_mix_violeta": 0.48
+          },
+          {
+            "quadro": 3,
+            "origem_atlas": [
+              1536,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              752,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              521,
+              496
+            ],
+            "bbox_eco": [
+              515,
+              106,
+              749,
+              463
+            ],
+            "mao_daymon": [
+              518,
+              241
+            ],
+            "apoio_eco": [
+              632,
+              496
+            ],
+            "mao_eco": [
+              518,
+              241
+            ],
+            "faixa_mix_violeta": 1
+          },
+          {
+            "quadro": 4,
+            "origem_atlas": [
+              2304,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              751,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              521,
+              496
+            ],
+            "bbox_eco": null,
+            "mao_daymon": [
+              518,
+              241
+            ],
+            "apoio_eco": [
+              632,
+              496
+            ],
+            "mao_eco": [
+              518,
+              241
+            ],
+            "faixa_mix_violeta": 1
+          },
+          {
+            "quadro": 5,
+            "origem_atlas": [
+              3072,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              751,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              521,
+              496
+            ],
+            "bbox_eco": null,
+            "mao_daymon": [
+              518,
+              241
+            ],
+            "apoio_eco": [
+              632,
+              496
+            ],
+            "mao_eco": [
+              518,
+              241
+            ],
+            "faixa_mix_violeta": 1
+          },
+          {
+            "quadro": 6,
+            "origem_atlas": [
+              3840,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              746,
+              503
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              506,
+              496
+            ],
+            "bbox_eco": null,
+            "mao_daymon": [
+              506,
+              249
+            ],
+            "apoio_eco": [
+              627,
+              504
+            ],
+            "mao_eco": [
+              513,
+              249
+            ],
+            "faixa_mix_violeta": 1
+          },
+          {
+            "quadro": 7,
+            "origem_atlas": [
+              4608,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              323,
+              94,
+              750,
+              503
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              506,
+              496
+            ],
+            "bbox_eco": null,
+            "mao_daymon": [
+              506,
+              249
+            ],
+            "apoio_eco": [
+              632,
+              504
+            ],
+            "mao_eco": [
+              518,
+              249
+            ],
+            "faixa_mix_violeta": 1
+          },
+          {
+            "quadro": 8,
+            "origem_atlas": [
+              5376,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              324,
+              94,
+              488,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              488,
+              496
+            ],
+            "bbox_eco": null,
+            "mao_daymon": [
+              488,
+              271
+            ],
+            "apoio_eco": null,
+            "mao_eco": null,
+            "faixa_mix_violeta": 0.56
+          },
+          {
+            "quadro": 9,
+            "origem_atlas": [
+              6144,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              322,
+              94,
+              462,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              462,
+              496
+            ],
+            "bbox_eco": null,
+            "mao_daymon": [
+              460,
+              300
+            ],
+            "apoio_eco": null,
+            "mao_eco": null,
+            "faixa_mix_violeta": 0.01
+          },
+          {
+            "quadro": 10,
+            "origem_atlas": [
+              6912,
+              0
+            ],
+            "pivo": [
+              384,
+              496
+            ],
+            "bbox_alpha": [
+              322,
+              94,
+              432,
+              499
+            ],
+            "bbox_daymon": [
+              325,
+              96,
+              431,
+              496
+            ],
+            "bbox_eco": null,
+            "mao_daymon": [
+              427,
+              320
+            ],
+            "apoio_eco": null,
+            "mao_eco": null,
+            "faixa_mix_violeta": 0
+          }
+        ],
+        "ms_previa": [
+          150,
+          95,
+          200,
+          200,
+          200,
+          200,
+          200,
+          170,
+          130,
+          390
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1063 @@
+{
+  "id": "CC60",
+  "grade": [
+    4,
+    2
+  ],
+  "celula": [
+    384,
+    512
+  ],
+  "tamanho": [
+    1536,
+    1024
+  ],
+  "ordem": "esquerda para direita, cima para baixo",
+  "escala_autoria_D": 400,
+  "escala_jogo": 0.2275,
+  "apoio": [
+    192,
+    472
+  ],
+  "ombro_armado": [
+    206.368,
+    232.536
+  ],
+  "rig_importado": {
+    "celula": [
+      120,
+      150
+    ],
+    "apoio": [
+      78.33,
+      146.5
+    ],
+    "ombro": [
+      83.502414,
+      60.293103
+    ],
+    "deslocamento_jogo": [
+      3,
+      -50
+    ],
+    "fator_sprite": 0.58,
+    "altura_px": 144
+  },
+  "arquivos": {
+    "instalar": {
+      "arquivo": "CC60_instalar.png",
+      "cena": "C7",
+      "loop": false,
+      "quadros": [
+        {
+          "indice": 1,
+          "celula": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            213,
+            313
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            229,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            230,
+            474
+          ],
+          "duracao_ms": 100
+        },
+        {
+          "indice": 2,
+          "celula": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            239,
+            303
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            248,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            248,
+            474
+          ],
+          "duracao_ms": 85
+        },
+        {
+          "indice": 3,
+          "celula": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            263,
+            271
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            273,
+            472
+          ],
+          "caixa_alfa_6": [
+            131,
+            70,
+            273,
+            474
+          ],
+          "duracao_ms": 85
+        },
+        {
+          "indice": 4,
+          "celula": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            287,
+            235
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            297,
+            472
+          ],
+          "caixa_alfa_6": [
+            131,
+            70,
+            297,
+            474
+          ],
+          "duracao_ms": 85
+        },
+        {
+          "indice": 5,
+          "celula": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            306,
+            209
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            131,
+            71,
+            315,
+            472
+          ],
+          "caixa_alfa_6": [
+            130,
+            70,
+            315,
+            474
+          ],
+          "duracao_ms": 85
+        },
+        {
+          "indice": 6,
+          "celula": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            313,
+            200
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            71,
+            322,
+            472
+          ],
+          "caixa_alfa_6": [
+            131,
+            70,
+            322,
+            474
+          ],
+          "duracao_ms": 145
+        },
+        {
+          "indice": 7,
+          "celula": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            271,
+            253
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            280,
+            472
+          ],
+          "caixa_alfa_6": [
+            131,
+            70,
+            281,
+            474
+          ],
+          "duracao_ms": 85
+        },
+        {
+          "indice": 8,
+          "celula": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            228,
+            312
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            237,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            238,
+            474
+          ],
+          "duracao_ms": 120
+        }
+      ],
+      "duracao_ms": 790,
+      "confirmar_encaixe_no_quadro": 6
+    },
+    "alavanca": {
+      "arquivo": "CC60_alavanca.png",
+      "cena": "C8",
+      "loop": false,
+      "quadros": [
+        {
+          "indice": 1,
+          "celula": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            229,
+            288
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            239,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            239,
+            474
+          ],
+          "duracao_ms": 100,
+          "angulo_alavanca_rad": null
+        },
+        {
+          "indice": 2,
+          "celula": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            268,
+            218
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            71,
+            275,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            275,
+            474
+          ],
+          "duracao_ms": 95,
+          "angulo_alavanca_rad": null
+        },
+        {
+          "indice": 3,
+          "celula": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            303,
+            140
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            71,
+            320,
+            472
+          ],
+          "caixa_alfa_6": [
+            131,
+            69,
+            320,
+            474
+          ],
+          "duracao_ms": 150,
+          "angulo_alavanca_rad": -0.5
+        },
+        {
+          "indice": 4,
+          "celula": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            283,
+            153
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            131,
+            71,
+            300,
+            472
+          ],
+          "caixa_alfa_6": [
+            130,
+            70,
+            300,
+            474
+          ],
+          "duracao_ms": 110,
+          "angulo_alavanca_rad": -0.58
+        },
+        {
+          "indice": 5,
+          "celula": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            255,
+            173
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            272,
+            472
+          ],
+          "caixa_alfa_6": [
+            131,
+            70,
+            272,
+            474
+          ],
+          "duracao_ms": 120,
+          "angulo_alavanca_rad": -0.69
+        },
+        {
+          "indice": 6,
+          "celula": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            231,
+            196
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            243,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            243,
+            474
+          ],
+          "duracao_ms": 240,
+          "angulo_alavanca_rad": -0.8
+        }
+      ],
+      "duracao_ms": 815
+    },
+    "agarrado": {
+      "arquivo": "CC60_agarrado.png",
+      "cena": "C8",
+      "loop": false,
+      "quadros": [
+        {
+          "indice": 1,
+          "celula": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            228,
+            303
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            237,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            237,
+            474
+          ],
+          "duracao_ms": 90
+        },
+        {
+          "indice": 2,
+          "celula": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            249,
+            251
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            259,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            259,
+            474
+          ],
+          "duracao_ms": 85
+        },
+        {
+          "indice": 3,
+          "celula": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            254,
+            170
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            121,
+            76,
+            265,
+            472
+          ],
+          "caixa_alfa_6": [
+            120,
+            74,
+            265,
+            474
+          ],
+          "duracao_ms": 160
+        },
+        {
+          "indice": 4,
+          "celula": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            251,
+            185
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            263,
+            472
+          ],
+          "caixa_alfa_6": [
+            133,
+            71,
+            263,
+            474
+          ],
+          "duracao_ms": 210
+        }
+      ],
+      "duracao_ms": 545
+    },
+    "mao": {
+      "arquivo": "CC60_mao.png",
+      "cena": "C8",
+      "loop": false,
+      "quadros": [
+        {
+          "indice": 1,
+          "celula": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            204,
+            306
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            229,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            230,
+            474
+          ],
+          "duracao_ms": 100
+        },
+        {
+          "indice": 2,
+          "celula": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            235,
+            296
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            239,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            240,
+            474
+          ],
+          "duracao_ms": 100
+        },
+        {
+          "indice": 3,
+          "celula": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            268,
+            276
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            270,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            270,
+            474
+          ],
+          "duracao_ms": 100
+        },
+        {
+          "indice": 4,
+          "celula": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            296,
+            247
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            296,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            296,
+            474
+          ],
+          "duracao_ms": 100
+        },
+        {
+          "indice": 5,
+          "celula": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            314,
+            225
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            314,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            314,
+            474
+          ],
+          "duracao_ms": 115
+        },
+        {
+          "indice": 6,
+          "celula": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": [
+            326,
+            217
+          ],
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            72,
+            329,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            329,
+            474
+          ],
+          "duracao_ms": 170
+        }
+      ],
+      "duracao_ms": 685
+    },
+    "monitor": {
+      "arquivo": "CC60_monitor.png",
+      "cena": "C9",
+      "loop": false,
+      "quadros": [
+        {
+          "indice": 1,
+          "celula": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": null,
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            132,
+            72,
+            229,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            71,
+            230,
+            474
+          ],
+          "duracao_ms": 180
+        },
+        {
+          "indice": 2,
+          "celula": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": null,
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            71,
+            226,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            227,
+            474
+          ],
+          "duracao_ms": 125
+        },
+        {
+          "indice": 3,
+          "celula": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": null,
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            71,
+            223,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            224,
+            474
+          ],
+          "duracao_ms": 170
+        },
+        {
+          "indice": 4,
+          "celula": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "apoio": [
+            192,
+            472
+          ],
+          "ombro_armado": [
+            206.368,
+            232.536
+          ],
+          "mao_contato": null,
+          "braco_armado_visivel": false,
+          "caixa_alfa_128": [
+            133,
+            71,
+            223,
+            472
+          ],
+          "caixa_alfa_6": [
+            132,
+            70,
+            224,
+            474
+          ],
+          "duracao_ms": 380
+        }
+      ],
+      "duracao_ms": 855
+    }
+  }
+}

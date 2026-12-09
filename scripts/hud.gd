@@ -25,6 +25,14 @@ var pause_list := MenuList.new()
 var map_open := false
 var victory := false
 var victory_t := 0.0
+var victory_kind := "fim"    # "fim": fim da versão (fragmento do Deserto)
+var objetivo := ""          # linha de objetivo no topo (capítulos de Umbra, atos da Câmara)
+var objetivo_t := 0.0
+var medidor: Array = []      # [rótulo, valor 0–1, marca (-1 = nenhuma), cor]: o tempo das salas do Instante
+var medidor_vida := 0.0
+var say_lines: Array = []    # falas de IRIS em fila (caixa de diálogo curta)
+var say_t := 0.0
+const SAY_TIME := 4.2
 
 
 func _ready() -> void:
@@ -42,10 +50,26 @@ func reset() -> void:
 	paused_shown = false
 	map_open = false
 	victory = false
+	say_lines = []
+	objetivo = ""
 
 
 func set_prompt(s: String) -> void:
 	prompt = s
+
+
+## Barra embaixo do objetivo; precisa ser renovada a cada quadro (some 0,2 s depois do último pedido).
+func set_medidor(rotulo: String, v: float, marca := -1.0, cor := Color(1.0, 0.8, 0.5)) -> void:
+	medidor = [rotulo, clampf(v, 0.0, 1.0), marca, cor]
+	medidor_vida = 0.2
+
+
+## Troca a linha de objetivo do topo da tela ("" esconde).
+func set_objetivo(s: String) -> void:
+	if s == objetivo:
+		return
+	objetivo = s
+	objetivo_t = 0.0
 
 
 func show_tip(s: String) -> void:
@@ -73,6 +97,17 @@ func show_banner(a: String, b: String) -> void:
 	banner_t = 0.0
 
 
+## Fala curta na caixa de diálogo (não pausa o jogo). Cada linha fica SAY_TIME s.
+func say(lines: Array, troca := false) -> void:
+	if troca:
+		say_lines.clear()          # a fala nova substitui o que sobrou da anterior
+		say_t = 0.0
+	for l in lines:
+		say_lines.append(String(l))
+	if say_t <= 0.0:
+		say_t = SAY_TIME
+
+
 func damage() -> void:
 	dmg_t = 0.35
 
@@ -95,6 +130,8 @@ func _process(dt: float) -> void:
 	t += dt
 	tip_a = move_toward(tip_a, 1.0 if tip != "" else 0.0, dt * 4.0)
 	notice_t -= dt
+	objetivo_t += dt
+	medidor_vida -= dt
 	if title_t >= 0.0:
 		title_t += dt
 		if title_t > 4.5:
@@ -108,6 +145,11 @@ func _process(dt: float) -> void:
 	denied_t = maxf(0.0, denied_t - dt)
 	if victory:
 		victory_t += dt
+	if not say_lines.is_empty():
+		say_t -= dt
+		if say_t <= 0.0:
+			say_lines.pop_front()
+			say_t = SAY_TIME if not say_lines.is_empty() else 0.0
 	if main != null and is_instance_valid(main.player):
 		energy_disp = lerpf(energy_disp, main.player.energy, 1.0 - exp(-dt * 10.0))
 	queue_redraw()
@@ -123,6 +165,10 @@ func _draw() -> void:
 	var p: Player = main.player
 	if p != null and is_instance_valid(p) and not victory:
 		_draw_stats(p)
+	if objetivo != "" and not victory and title_t < 0.0:
+		_draw_objetivo(sz)
+	if medidor_vida > 0.0 and not medidor.is_empty() and not victory and title_t < 0.0:
+		_draw_medidor(sz)
 	if title_t >= 0.0:
 		_draw_title(sz)
 	if banner_t >= 0.0:
@@ -136,6 +182,13 @@ func _draw() -> void:
 		draw_rect(r, Color(0.02, 0.04, 0.07, 0.72 * tip_a))
 		draw_line(r.position, Vector2(r.end.x, r.position.y), Color(0.5, 0.85, 1.0, 0.6 * tip_a), 1.5)
 		draw_multiline_string(Art.font(), r.position + Vector2(18, 28), tip, HORIZONTAL_ALIGNMENT_CENTER, w - 36.0, 17, 3, Color(0.88, 0.94, 1.0, tip_a))
+	if not say_lines.is_empty() and not victory:
+		var sw := minf(760.0, sz.x - 80.0)
+		var sr := Rect2((sz.x - sw) / 2.0, sz.y - 236.0, sw, 70.0)
+		var sa := clampf(minf(say_t, SAY_TIME - say_t) * 4.0, 0.0, 1.0)
+		draw_rect(sr, Color(0.02, 0.04, 0.08, 0.82 * sa))
+		draw_rect(Rect2(sr.position, Vector2(4, sr.size.y)), Color(0.35, 0.9, 1.0, 0.9 * sa))
+		draw_multiline_string(Art.font(), sr.position + Vector2(20, 28), say_lines[0], HORIZONTAL_ALIGNMENT_LEFT, sw - 40.0, 17, 3, Color(0.88, 0.96, 1.0, sa))
 	if prompt != "" and not victory:
 		var pr := Rect2(sz.x / 2.0 - 190.0, sz.y - 62.0, 380.0, 36.0)
 		draw_rect(pr, Color(0.02, 0.04, 0.07, 0.75))
@@ -143,6 +196,9 @@ func _draw() -> void:
 		Art.text(self, pr.position + Vector2(0, 24), prompt, 18, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x)
 	if main.level != null and main.level.boss_active and main.level.boss != null and is_instance_valid(main.level.boss):
 		_draw_boss_bar(sz, main.level.boss)
+	if p != null and is_instance_valid(p) and not victory and main.level != null and bool(main.level.data.get("seletor", false)) \
+			and (main.events.has("seletor") or (main.level.camara != null and main.level.camara.seletor_travado)):
+		_draw_seletor(sz, p)
 	if map_open:
 		_draw_map(sz)
 	elif paused_shown:
@@ -184,12 +240,11 @@ func _draw_stats(p: Player) -> void:
 			var sh := Art.shard(c, 1.0)
 			sh.append(sh[0])
 			draw_polyline(sh, Color(0.5, 0.6, 0.7, 0.6), 1.5, true)
-	if main.modules.has("arpao"):
-		var mc := Vector2(62, 118)
-		draw_arc(mc, 11.0, 0, TAU, 24, Color(0.35, 0.92, 1.0, 0.85), 2.0, true)
-		draw_line(mc + Vector2(-5, 5), mc + Vector2(4, -4), Color(1, 1, 1), 2.0, true)
-		draw_arc(mc + Vector2(4, -1), 4.0, -PI * 0.9, PI * 0.4, 10, Color(1, 1, 1), 2.0, true)
-		Art.text(self, mc + Vector2(16, 5), "F", 13, Color(0.75, 0.85, 0.95))
+	_draw_abilities(p)
+	if p.form == "inverno":
+		_draw_geada(p, Vector2(222, 88))
+	elif p.form == "espectro":
+		_draw_exposicao(p, Vector2(226, 90))
 	var cc := Vector2(126, 90)
 	var s := 1.0 + cell_pulse * 1.5
 	Art.poly(self, PackedVector2Array([cc + Vector2(0, -8) * s, cc + Vector2(5, 0) * s, cc + Vector2(0, 8) * s, cc + Vector2(-5, 0) * s]), Color(0.55, 0.95, 1.0))
@@ -204,6 +259,136 @@ func _draw_stats(p: Player) -> void:
 		else:
 			pts2.append(pts2[0])
 			draw_polyline(pts2, Color(0.5, 0.6, 0.7, 0.6), 1.5, true)
+
+
+## Habilidades da forma atual, abaixo do orbe de energia: tecla, ícone e nome (revisão geral).
+## O especial que custa energia acende quando há 1/3 do orbe; apagado, fica cinza.
+func _draw_abilities(p: Player) -> void:
+	var rows := []          # [tecla, nome, ícone, pronto]
+	var pronto := energy_disp >= 32.5
+	match p.form:
+		"automato":
+			rows = [["F", "ÍMÃ: argola ou drone", "ima", true], ["K", "PULSO MAGNÉTICO", "pulso", pronto]]
+		"lince":
+			rows = [["K", "CLARÃO", "pulso", pronto]]
+		"espectro":
+			rows = [["K", "INVERSÃO", "inversao", true], ["SHIFT", "ATRAVESSAR", "atravessar", true],
+				["J", "TOQUE DRENANTE", "toque", true], ["F", "ECLIPSE", "eclipse", pronto]]
+		"yeti":
+			if main.modules.has("arpao"):
+				rows.append(["F", "ARPÃO", "arpao", true])
+			rows.append(["K", "CHUTE GIRATÓRIO", "chute", true])
+		_:
+			if main.modules.has("arpao"):
+				rows.append(["F", "ARPÃO", "arpao", true])
+			rows.append(["K", "TIRO CARREGADO", "carga", pronto])
+	var y := 118.0
+	for r in rows:
+		var mc := Vector2(62, y)
+		var on: bool = r[3]
+		var col := Color(0.35, 0.92, 1.0, 0.9) if on else Color(0.5, 0.58, 0.66, 0.6)
+		var white := Color(1, 1, 1, 0.95) if on else Color(0.7, 0.75, 0.8, 0.6)
+		draw_circle(mc, 13.0, Color(0.02, 0.03, 0.05, 0.75))
+		match r[2]:
+			"arpao":
+				draw_arc(mc, 11.0, 0, TAU, 24, col, 2.0, true)
+				draw_line(mc + Vector2(-5, 5), mc + Vector2(4, -4), white, 2.0, true)
+				draw_arc(mc + Vector2(4, -1), 4.0, -PI * 0.9, PI * 0.4, 10, white, 2.0, true)
+			"ima":
+				draw_arc(mc + Vector2(0, -1), 6.0, PI, TAU, 12, col, 4.0, true)
+				draw_line(mc + Vector2(-6, -1), mc + Vector2(-6, 6), col, 4.0)
+				draw_line(mc + Vector2(6, -1), mc + Vector2(6, 6), col, 4.0)
+				draw_line(mc + Vector2(-8, 6), mc + Vector2(-4, 6), white, 3.0)
+				draw_line(mc + Vector2(4, 6), mc + Vector2(8, 6), white, 3.0)
+			"pulso":
+				var k := 0.5 + 0.5 * sin(t * 5.0) if on else 0.0
+				draw_circle(mc, 3.0, white)
+				draw_arc(mc, 6.5 + k * 1.5, 0, TAU, 20, col, 2.0, true)
+				draw_arc(mc, 10.5, 0, TAU, 24, Color(col, col.a * (0.4 + 0.4 * k)), 1.5, true)
+			"carga":
+				draw_circle(mc, 5.0 + (1.0 if on else 0.0), col)
+				draw_line(mc + Vector2(-10, 0), mc + Vector2(-6, 0), white, 2.0)
+			"inversao":
+				draw_line(mc + Vector2(-3, -9), mc + Vector2(-3, 9), col, 2.0)
+				draw_colored_polygon(PackedVector2Array([mc + Vector2(-7, 4), mc + Vector2(1, 4), mc + Vector2(-3, 10)]), col)
+				draw_line(mc + Vector2(4, 9), mc + Vector2(4, -9), white, 2.0)
+				draw_colored_polygon(PackedVector2Array([mc + Vector2(0, -4), mc + Vector2(8, -4), mc + Vector2(4, -10)]), white)
+			"atravessar":
+				for k2 in 3:
+					draw_line(mc + Vector2(-9 + k2 * 4, -7), mc + Vector2(-9 + k2 * 4, 7), Color(col, 0.35 + 0.3 * k2), 2.0)
+				draw_line(mc + Vector2(5, -9), mc + Vector2(5, 9), Color(0.55, 0.36, 0.96, 0.9), 3.0)
+			"toque":
+				draw_line(mc + Vector2(-8, 4), mc + Vector2(6, -2), col, 2.5, true)
+				for f in 3:
+					draw_line(mc + Vector2(6, -2), mc + Vector2(10, -6 + f * 3), white, 1.5, true)
+			"eclipse":
+				draw_circle(mc, 8.0, col)
+				draw_circle(mc + Vector2(3, -2), 7.0, Color(0.02, 0.03, 0.05, 1.0))
+			"chute":
+				draw_arc(mc, 8.0, 0.4, TAU - 0.4, 18, col, 2.5, true)
+				draw_colored_polygon(PackedVector2Array([mc + Vector2(8, -6), mc + Vector2(12, 1), mc + Vector2(4, 0)]), col)
+		# contorno escuro: sem ele o texto sumia contra o céu claro e a areia do Deserto
+		Art.text(self, mc + Vector2(18, 5), "%s  %s" % [r[0], r[1]], 13, Color(0.85, 0.94, 1.0, 1.0) if on else Color(0.62, 0.68, 0.74, 0.9),
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, 4, Color(0.02, 0.03, 0.06, 0.85))
+		y += 30.0
+
+
+## Geada de Nivária: floco com três pontas que se enchem; pisca quando o traje congela.
+func _draw_geada(p: Player, c: Vector2) -> void:
+	var frozen: bool = p.frozen_t > 0.0
+	var base := Color(0.85, 0.94, 1.0) if not frozen else Color(1.0, 1.0, 1.0, 0.5 + 0.5 * sin(t * 18.0))
+	for i in 3:
+		var a := -PI / 2.0 + TAU * i / 3.0
+		var ponta := c + Vector2(cos(a), sin(a)) * 13.0
+		var on: bool = i < p.geada or frozen
+		draw_line(c, ponta, base if on else Color(0.45, 0.55, 0.65, 0.6), 3.0 if on else 1.5, true)
+		draw_circle(ponta, 3.5 if on else 2.5, Color(0.75, 0.9, 1.0) if on else Color(0.3, 0.38, 0.46, 0.8))
+	draw_circle(c, 3.0, base)
+	if frozen:
+		Art.text(self, c + Vector2(20, 6), "CONGELADO", 13, Color(0.85, 0.95, 1.0))
+
+
+## Exposição de Umbra: olho com três pétalas que se enchem de branco (lê sem cor); pisca perto do dano.
+func _draw_exposicao(p: Player, c: Vector2) -> void:
+	var e: float = p.exposure
+	var q := clampi(int(e * 3.0 + 0.001), 0, 3)
+	if e >= 0.9 and fmod(t, 0.5) < 0.25:
+		q = 4
+	# célula de 64 × 64 a 0,53125×: 34 × 34 px no HUD
+	UmArt.draw_cell(self, "UM90_exposicao", q, 64, 64, 5, Rect2(c - Vector2(17, 17), Vector2(34, 34)))
+	if e > 0.05:
+		Art.text(self, c + Vector2(22, 6), "EXPOSIÇÃO", 12, Color(1, 1, 1, 0.5 + 0.5 * e), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 4, Color(0.02, 0.03, 0.06, 0.85))
+
+
+## Objetivo atual, numa pílula no topo, no centro; pisca ao trocar.
+func _draw_objetivo(sz: Vector2) -> void:
+	var f := Art.font()
+	var txt := objetivo
+	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 56.0
+	var r := Rect2((sz.x - w) / 2.0, 14.0, w, 30.0)
+	var novo := clampf(1.0 - objetivo_t / 1.2, 0.0, 1.0)
+	draw_rect(r, Color(0.02, 0.04, 0.07, 0.62))
+	draw_rect(r, Color(0.5, 0.85, 1.0, 0.25 + 0.6 * novo * (0.5 + 0.5 * sin(t * 12.0))), false, 1.5)
+	draw_colored_polygon(PackedVector2Array([r.position + Vector2(16, 15), r.position + Vector2(22, 9),
+		r.position + Vector2(28, 15), r.position + Vector2(22, 21)]), Color(0.5, 0.85, 1.0, 0.9))
+	Art.text(self, r.position + Vector2(36, 21), txt, 16, Color(0.88, 0.95, 1.0, 0.95), HORIZONTAL_ALIGNMENT_LEFT, -1, 3)
+
+
+func _draw_medidor(sz: Vector2) -> void:
+	var w := 300.0
+	var r := Rect2((sz.x - w) / 2.0, 54.0 if objetivo != "" else 16.0, w, 12.0)
+	var cor: Color = medidor[3]
+	var v: float = medidor[1]
+	Art.text(self, Vector2(0, r.position.y - 2.0), String(medidor[0]), 13, Color(cor, 0.9), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 3)
+	r.position.y += 6.0
+	draw_rect(r.grow(2.0), Color(0.02, 0.03, 0.06, 0.7))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * v, r.size.y)), Color(cor, 0.85))
+	draw_rect(r, Color(cor, 0.6), false, 1.0)
+	var m: float = medidor[2]
+	if m >= 0.0:
+		var x := r.position.x + r.size.x * m
+		draw_line(Vector2(x, r.position.y - 4.0), Vector2(x, r.end.y + 4.0), Color(1, 1, 1, 0.9), 2.0)
+	draw_circle(Vector2(r.position.x + r.size.x * v, r.get_center().y), 5.0, Color(1, 1, 1, 0.95))
 
 
 func _draw_title(sz: Vector2) -> void:
@@ -231,13 +416,66 @@ func _draw_banner(sz: Vector2) -> void:
 	Art.text(self, Vector2(0, y + 28), banner_b, 16, Color(0.85, 0.95, 0.9, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
 
 
-func _draw_boss_bar(sz: Vector2, b: Queen) -> void:
+func _draw_boss_bar(sz: Vector2, b) -> void:
+	if b is EcoFinal:
+		_draw_barra_eco(sz, b)
+		return
 	var w := 520.0
 	var r := Rect2((sz.x - w) / 2.0, sz.y - 40.0, w, 10.0)
 	draw_rect(r, Color(0.05, 0.03, 0.08, 0.85))
 	draw_rect(Rect2(r.position, Vector2(w * clampf(float(b.hp) / b.max_hp, 0, 1), 10)), Color(0.7, 0.5, 1.0))
 	draw_rect(r, Color(0.9, 0.85, 1.0, 0.6), false, 1.0)
-	Art.text(self, Vector2(0, r.position.y - 8), "RAINHA MICÉLIA", 15, Color(0.9, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
+	Art.text(self, Vector2(0, r.position.y - 8), String(b.get("boss_name")) if b.get("boss_name") != null else "RAINHA MICÉLIA", 15, Color(0.9, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
+
+
+## Barra do Eco (CC55): moldura de 600 × 32 com uma janela por ato. O ato em curso enche por hp / max_hp; os
+## atos vencidos ficam vazios e os que faltam, cheios e apagados.
+const JANELAS_ECO := [Rect2(12, 12, 186.5, 9), Rect2(207, 12, 186, 9), Rect2(401.5, 12, 186.5, 9)]
+
+
+func _draw_barra_eco(sz: Vector2, b: EcoFinal) -> void:
+	var base := UmArt.tex("CC55_barra_eco_base")
+	var carga := UmArt.tex("CC55_barra_eco_carga")
+	var o := Vector2(sz.x / 2.0, sz.y - 35.0) - Vector2(300, 16)
+	draw_texture(base, o)
+	for i in 3:
+		var j: Rect2 = JANELAS_ECO[i]
+		var ato := i + 1
+		var k := 0.0
+		var a := 1.0
+		if ato == b.ato:
+			k = clampf(float(b.hp) / maxf(1.0, b.max_hp), 0.0, 1.0)
+		elif ato > b.ato:
+			k = 1.0
+			a = 0.28
+		if k > 0.0:
+			var src := Rect2(j.position, Vector2(j.size.x * k, j.size.y))
+			draw_texture_rect_region(carga, Rect2(o + src.position, src.size), src, Color(1, 1, 1, a))
+	Art.text(self, Vector2(0, o.y - 5.0), String(b.boss_name), 15, Color(0.92, 0.86, 1.0), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 4)
+
+
+## Seletor de Dobra (Câmara Central, CC55): a roda das cinco formas no canto de baixo à direita, com a tecla de cada
+## uma. Apagada com o Seletor travado; a forma em uso fica selecionada; a recarga corre no aro do meio.
+func _draw_seletor(sz: Vector2, p: Player) -> void:
+	var c := Vector2(sz.x - 96.0, sz.y - 112.0)
+	var travado: bool = main.level.camara != null and main.level.camara.seletor_travado
+	draw_texture(UmArt.tex("CC55_roda"), c - Vector2(96, 96))
+	var cd: float = clampf(main.seletor_cd / main.SELETOR_CD, 0.0, 1.0)
+	if cd > 0.0:
+		draw_arc(c, 14.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - cd), 24, Color(1, 1, 1, 0.75), 3.0, true)
+	var arte := {"human": "humano", "lince": "lince", "automato": "automato", "yeti": "yeti", "espectro": "espectro"}
+	for i in main.FORMAS.size():
+		var f: String = main.FORMAS[i]
+		var a: float = -PI / 2.0 + TAU * i / 5.0
+		var q := c + Vector2(cos(a), sin(a)) * 44.0
+		var estado := "selecionado" if f == p.form else ("apagado" if travado else "disponivel")
+		draw_texture(UmArt.tex("CC55_%s_%s" % [arte[f], estado]), q - Vector2(24, 24))
+		var tq := c + Vector2(cos(a), sin(a)) * 76.0      # a tecla, por fora do ícone, ainda dentro do aro
+		Art.text(self, tq + Vector2(-20, 5), str(i + 1), 12, Color(1, 1, 1, 0.3 if travado else 0.7), HORIZONTAL_ALIGNMENT_CENTER, 40, 3)
+	var flash: float = clampf(1.0 - main.seletor_t / 0.35, 0.0, 1.0)
+	if flash > 0.0:
+		draw_circle(c, 96.0 + 20.0 * (1.0 - flash), Color(main.FORMA_COR[p.form], 0.2 * flash))
+	Art.text(self, c + Vector2(-110, -104), main.FORMA_NOME[p.form], 14, main.FORMA_COR[p.form], HORIZONTAL_ALIGNMENT_CENTER, 220, 3)
 
 
 func open_pause() -> void:
@@ -390,8 +628,12 @@ func _draw_victory(sz: Vector2) -> void:
 	Art.text(self, Vector2(0, y), "FRAGMENTO RECUPERADO", 46, Color(0.75, 0.92, 1.0, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x, 8)
 	Art.text(self, Vector2(0, y + 48), "%d / 4" % main.fragments, 28, Color(0.95, 0.97, 1.0, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 	var secs := int(main.play_time)
+	@warning_ignore("integer_division")
 	var stats := "Tempo  %02d:%02d     ·     Células de Fase  %d     ·     Quedas  %d" % [secs / 60, secs % 60, main.cells, main.deaths]
 	Art.text(self, Vector2(0, y + 110), stats, 19, Color(0.8, 0.88, 0.95, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
-	Art.text(self, Vector2(0, y + 170), "Fim do protótipo. Hidrópolis, Ferrumgrado e Umbra chegam nas próximas versões.", 17, Color(0.7, 0.78, 0.86, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+	var fim := "Fim da versão atual do protótipo."
+	if main.fragments >= 4:
+		fim = "Os quatro fragmentos. Fim da versão atual: a luta final na Câmara Central chega na próxima."
+	Art.text(self, Vector2(0, y + 170), fim, 17, Color(0.7, 0.78, 0.86, a), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
 	if victory_t > 1.5:
-		Art.text(self, Vector2(0, y + 240), "ENTER — voltar ao menu", 20, Color(1, 1, 1, 0.6 + 0.4 * sin(t * 3.0)), HORIZONTAL_ALIGNMENT_CENTER, sz.x)
+		Art.text(self, Vector2(0, y + 240), "ENTER — continuar explorando     ESC — menu", 20, Color(1, 1, 1, 0.6 + 0.4 * sin(t * 3.0)), HORIZONTAL_ALIGNMENT_CENTER, sz.x)

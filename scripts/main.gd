@@ -12,6 +12,14 @@ void fragment() {
 """
 
 var state := "menu"
+const MUSIC := {"lab": "laboratorio", "verd": "verdamia", "deserto": "deserto", "nivaria": "menu", "umbra": "umbra",
+	"camara": ""}   # Nivária: trilha própria no lote 2; a Câmara Central toca as camadas do tema final (camara.gd)
+## Seletor de Dobra (Câmara Central, roteiro 7.3): as cinco formas, na ordem das teclas 1–5.
+const FORMAS := ["human", "lince", "automato", "yeti", "espectro"]
+const FORMA_COR := {"human": Color(0.4, 0.9, 1.0), "lince": Color(0.72, 1.0, 0.35), "automato": Color(1.0, 0.68, 0.25),
+	"yeti": Color(1.0, 0.55, 0.8), "espectro": Color(0.62, 0.42, 1.0)}
+const FORMA_NOME := {"human": "HUMANO", "lince": "LINCE-VAGALUME", "automato": "AUTÔMATO", "yeti": "YETI", "espectro": "ESPECTRO"}
+const SELETOR_CD := 0.8
 var world: Node2D
 var level: Level
 var player: Player
@@ -19,6 +27,7 @@ var cam: Camera2D
 var hud: Hud
 var menu: MainMenu
 var calib: Calibration
+var dest_select: DestSelect
 var bench_panel: BenchPanel
 var log_panel: LogPanel
 var fade_rect: ColorRect
@@ -35,6 +44,8 @@ var visited := {}        # salas exploradas ("lab:A") — usadas pelo mapa
 var modules := {}        # módulos da arma conquistados ("arpao")
 var upgrades := {}       # melhorias compradas na bancada
 var events := {}         # eventos únicos já vividos ("fuga_lab")
+var installed := {}      # fragmentos instalados no Receptáculo da Máquina ("verdamia")
+var portal_cal := {}     # destinos já calibrados no Arco do Hélix ("verdamia", "deserto")
 var checkpoint_level := "lab"
 var checkpoint_pos := Vector2.ZERO
 var interact_target: Node = null
@@ -42,14 +53,48 @@ var shake := 0.0
 var transitioning := false
 var calib_portal: Node = null
 var _hitstop := false
+var seletor_cd := 0.0     # recarga do Seletor de Dobra
+var cena: Cena = null      # cutscene em andamento (Cena): a câmera segue ela, não o jogador
+var seletor_t := 0.0      # tempo desde a última troca (flash e roda do HUD)
 
 # Automação de testes (argumentos depois de "--")
 var auto := {}
+var preview := false      # "Prévia de Umbra" do menu: joga sem tocar no save
 var auto_t := 0.0
 var _auto_pressed := {}
 
 
+## Sair do jogo (menu ou X da janela): para a música e os efeitos, espera o servidor de áudio soltar o
+## que estava tocando e só então fecha. Fechar com a música do menu tocando deixava a mensagem
+## "2 resources still in use at exit" (menu.ogg e o OggPacketSequence dela) no console.
+func quit_game() -> void:
+	if AudioMgr.inst != null:
+		AudioMgr.inst.shutdown()
+	for i in 3:
+		await get_tree().process_frame
+	get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+
+## Ao fechar o jogo, solta as texturas e materiais guardados em variáveis estáticas (brilho, caches de
+## arte). Sem isso o Godot avisava "2 resources still in use at exit" (Art._glow e Art._add).
+func _exit_tree() -> void:
+	Art._glow = null
+	Art._add = null
+	EnergyField._cache.clear()
+	FxAnim._cache.clear()
+	DFArt._cache.clear()
+	NvArt._cache.clear()
+	Props._cache.clear()
+	LevelData._cache.clear()
+
+
 func _ready() -> void:
+	get_tree().auto_accept_quit = false      # o X da janela passa por quit_game()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	randomize()
 	_setup_input()
@@ -89,6 +134,10 @@ func _ready() -> void:
 	calib.main = self
 	cl.add_child(calib)
 	calib.done.connect(_on_calib_done)
+	dest_select = DestSelect.new()
+	dest_select.main = self
+	cl.add_child(dest_select)
+	dest_select.done.connect(_on_dest_chosen)
 	bench_panel = BenchPanel.new()
 	bench_panel.main = self
 	cl.add_child(bench_panel)
@@ -123,6 +172,19 @@ func _ready() -> void:
 			terminals = {"A": true, "B": true}
 		if auto.has("fugadone"):
 			events["fuga_lab"] = true
+		if auto.has("frags"):
+			for f in String(auto["frags"]).split(","):
+				frags[f] = true
+			fragments = frags.size()
+		if auto.has("installed"):
+			for f in String(auto["installed"]).split(","):
+				installed[f] = true
+		if auto.has("cal"):
+			for f in String(auto["cal"]).split(","):
+				portal_cal[f] = true
+		if auto.has("bossdone"):
+			for f in String(auto["bossdone"]).split(","):
+				boss_done[f] = true
 		menu.visible = false
 		hud.visible = true
 		var lid: String = auto["level"]
@@ -159,6 +221,11 @@ func _setup_input() -> void:
 	_act("confirm", [_k(KEY_ENTER), _k(KEY_KP_ENTER), _k(KEY_SPACE), _jb(JOY_BUTTON_A)])
 	_act("quit_menu", [_k(KEY_Q)])
 	_act("map", [_k(KEY_TAB), _k(KEY_M), _jb(JOY_BUTTON_BACK)])
+	# Seletor de Dobra (só na Câmara Central): 1–5 escolhem a forma; roda do mouse e gatilhos passam para a próxima
+	for i in FORMAS.size():
+		_act("forma_%d" % (i + 1), [_k(KEY_1 + i), _k(KEY_KP_1 + i)])
+	_act("forma_prox", [_mbw(MOUSE_BUTTON_WHEEL_DOWN), _ja(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
+	_act("forma_ant", [_mbw(MOUSE_BUTTON_WHEEL_UP), _ja(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 
 
 func _act(n: String, evs: Array) -> void:
@@ -179,6 +246,13 @@ func _k(code: Key) -> InputEventKey:
 func _mb(b: MouseButton) -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()
 	e.button_index = b
+	return e
+
+
+func _mbw(b: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	e.pressed = true
 	return e
 
 
@@ -232,8 +306,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				toggle_pause()
 			elif event.is_action_pressed("map"):
 				open_map()
+			elif event is InputEventMouseButton and event.pressed and seletor_ativo():
+				# a roda do mouse não passa pelo "just_pressed" (aperta e solta no mesmo quadro): trata o evento aqui
+				if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+					_forma_passo(1)
+				elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+					_forma_passo(-1)
 		"victory":
 			if event.is_action_pressed("confirm"):
+				close_victory()
+			elif event.is_action_pressed("pause"):
+				save_now()
 				show_menu()
 
 
@@ -245,9 +328,12 @@ func _on_menu(action: String) -> void:
 			start_game(false)
 		"continue":
 			start_game(true)
+		"preview_umbra":
+			start_preview()
+		"preview_camara":
+			start_preview("camara")
 		"quit":
-			AudioMgr.inst.shutdown()
-			get_tree().quit()
+			quit_game()
 
 
 var paused_for_logs := false
@@ -286,7 +372,7 @@ func apply_upgrades() -> void:
 
 
 func save_now() -> void:
-	if not auto.is_empty() and not auto.has("save"):
+	if preview or (not auto.is_empty() and not auto.has("save")):
 		return
 	SaveGame.write(self)
 
@@ -319,6 +405,8 @@ func _reset_progress() -> void:
 	modules = {}
 	upgrades = {}
 	events = {}
+	installed = {}
+	portal_cal = {}
 	cells = 0
 	deaths = 0
 	play_time = 0.0
@@ -347,6 +435,7 @@ func start_game(from_save := false) -> void:
 	if transitioning:
 		return
 	transitioning = true
+	preview = false
 	_reset_progress()
 	checkpoint_level = "lab"
 	checkpoint_pos = LevelData.get_level("lab")["spawn"]
@@ -367,6 +456,8 @@ func start_game(from_save := false) -> void:
 		if checkpoint_level != "lab" or not frags.is_empty():
 			events["fuga_lab"] = true
 		fragments = frags.size()
+		installed = SaveGame.to_set(d.get("installed", []))
+		portal_cal = SaveGame.portal_cal_set(d, frags)
 		cells = int(d.get("cells", 0))
 		deaths = int(d.get("deaths", 0))
 		play_time = float(d.get("play_time", 0.0))
@@ -379,7 +470,43 @@ func start_game(from_save := false) -> void:
 	transitioning = false
 
 
+## Prévias do menu, sem ler nem gravar o save: Umbra (com os três primeiros fragmentos) e a Câmara Central
+## (com os quatro instalados no Receptáculo). Existem enquanto Nivária (Caio) não liga a campanha até o fim.
+func start_preview(lid := "umbra") -> void:
+	if transitioning:
+		return
+	transitioning = true
+	_reset_progress()
+	preview = true
+	var fs := ["verdamia", "deserto", "nivaria"] if lid == "umbra" else ["verdamia", "deserto", "nivaria", "umbra"]
+	for f in fs:
+		frags[f] = true
+		installed[f] = true
+		portal_cal[f] = true
+	fragments = frags.size()
+	modules["arpao"] = true
+	events["fuga_lab"] = true
+	for f in ["forma_automato", "forma_espectro", "forma_yeti"]:
+		if lid == "camara":
+			events[f] = true
+	checkpoint_level = lid
+	checkpoint_pos = LevelData.get_level(lid)["spawn"]
+	await _fade_to(Color(0, 0, 0, 1), 0.5)
+	menu.visible = false
+	hud.visible = true
+	hud.reset()
+	load_level(lid, checkpoint_pos, true)
+	_form_banner()
+	await _fade_to(Color(0, 0, 0, 0), 0.9)
+	transitioning = false
+
+
 func _clear_world() -> void:
+	if cena != null and is_instance_valid(cena):
+		cena.queue_free()          # uma cena não atravessa a troca de fase
+		cena = null
+		Engine.time_scale = 1.0
+		hud.visible = true
 	for c in world.get_children():
 		world.remove_child(c)
 		c.queue_free()
@@ -392,10 +519,13 @@ func _clear_world() -> void:
 func load_level(id: String, pos: Vector2, show_title: bool) -> void:
 	_clear_world()
 	var d: Dictionary = LevelData.get_level(id)
-	level = Level.new()
+	var arq := LevelData.scene_path(id)
+	level = load(arq).instantiate() if arq != "" else Level.new()   # Laboratório e Verdâmia: cenas prontas
 	level.main = self
 	level.id = id
 	level.data = d
+	if level.montada:
+		level.preparar()      # referências e estado salvo, antes de os nós da cena ficarem prontos
 	world.add_child(level)
 	player = Player.new()
 	player.main = self
@@ -411,11 +541,12 @@ func load_level(id: String, pos: Vector2, show_title: bool) -> void:
 	cam.limit_bottom = int(b.end.y)
 	world.add_child(cam)
 	cam.zoom = Vector2(1.1, 1.1)
+	cam.ignore_rotation = false
 	cam.make_current()
 	cam.position = _cam_target()
 	cam.reset_smoothing()
 	state = "level"
-	AudioMgr.music("laboratorio" if d["theme"] == "lab" else "verdamia")
+	AudioMgr.music(MUSIC.get(String(d["theme"]), "laboratorio"))
 	hud.set_prompt("")
 	hud.hide_tip()
 	if show_title:
@@ -423,13 +554,21 @@ func load_level(id: String, pos: Vector2, show_title: bool) -> void:
 
 
 func _cam_target() -> Vector2:
+	if cena != null and is_instance_valid(cena) and cena.cam_pos != Vector2.INF:
+		return cena.cam_pos
 	if player == null:
 		return Vector2.ZERO
 	var look := 0.0
 	if player.is_on_floor() and Input.is_action_pressed("down") and absf(player.velocity.x) < 5.0:
 		look = 140.0
 	var tg := player.global_position + Vector2(player.facing * 70.0, -165.0 + look)
+	if player.spec != null and player.spec.down != Vector2.DOWN:
+		# Espectro invertido ou numa Corrente lateral: a câmera segue o referencial dele
+		# (invertido, o corpo pende do teto e a câmera espelha: mostra o teto e o chão lá embaixo)
+		tg = player.global_position - player.spec.down * 165.0 + player.spec.side() * player.facing * 70.0
 	if level != null and level.boss_active:
+		if level.boss_cam != Vector2.INF:
+			return level.boss_cam
 		tg.x = 4380.0
 	return tg
 
@@ -438,8 +577,12 @@ func _process(delta: float) -> void:
 	if state == "level" and not get_tree().paused:
 		play_time += delta
 		_track_rooms()
+
 	if cam != null and is_instance_valid(player):
 		cam.position = cam.position.lerp(_cam_target(), 1.0 - exp(-delta * 6.0))
+		# Correntes laterais de Umbra: a câmera gira para o "para baixo" da zona ficar embaixo na tela
+		var rot_alvo: float = player.spec.cam_angle() if player.spec != null else 0.0
+		cam.rotation = lerp_angle(cam.rotation, rot_alvo, 1.0 - exp(-delta * 7.0))
 		cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake
 	shake = move_toward(shake, 0.0, delta * 45.0)
 	_auto_process(delta)
@@ -531,14 +674,14 @@ func add_cells(n: int) -> void:
 	hud.pulse_cells()
 
 
-func open_calibration(portal: Node) -> void:
+func open_calibration(portal: Node, pattern := "verdamia") -> void:
 	if transitioning:
 		return
 	calib_portal = portal
 	state = "calib"
 	get_tree().paused = true
 	hud.set_prompt("")
-	calib.open()
+	calib.open(pattern)
 
 
 func _on_calib_done(ok: bool) -> void:
@@ -546,12 +689,146 @@ func _on_calib_done(ok: bool) -> void:
 	state = "level"
 	if ok:
 		AudioMgr.sfx("calibra_ok")
-	if ok and is_instance_valid(calib_portal):
+	if not is_instance_valid(calib_portal):
+		return
+	if ok and calib.pattern in ["deserto", "nivaria", "umbra"]:
+		# D02 passo 9: o diafragma abre, mas só o último E começa a viagem
+		portal_cal[calib.pattern] = true
+		calib_portal.arm(calib.pattern)
+		if calib.pattern == "deserto":
+			hud.say(["IRIS: \"Sinal travado. O Deserto está do outro lado. Quando estiver pronto, atravesse.\""])
+		elif calib.pattern == "umbra":
+			hud.say(["IRIS: \"Travado. Não tem chão do outro lado, Daymon. Tem um avesso.\"",
+				"IRIS: \"O traje vai fazer o que puder. Fique longe de qualquer luz.\""])
+		else:
+			hud.say(["IRIS: \"Sinal travado. Do outro lado faz quarenta graus negativos. O traje vai se adaptar.\""])
+		save_now()
+	elif ok:
+		portal_cal[calib_portal.target] = true
 		calib_portal.activate()
 		await get_tree().create_timer(0.7).timeout
 		enter_portal(calib_portal.target, calib_portal.global_position)
-	elif is_instance_valid(calib_portal) and calib_portal.player_near:
-		hud.set_prompt(calib_portal.prompt)
+	else:
+		calib_portal.refresh_state()
+		if calib_portal.player_near:
+			hud.set_prompt(calib_portal.prompt)
+
+
+# ---------------------------------------------------------------- Arco de Dobra (D02)
+## O que o Arco do Hélix faz agora: destino mostrado, estado visual e texto do E.
+func portal_action() -> Dictionary:
+	if not frags.has("verdamia"):
+		return {"target": "verdamia", "state": "sinal", "prompt": "[E] Calibrar o portal"}
+	if installed.is_empty():
+		return {"target": "verdamia", "state": "bloqueado", "prompt": "[E] Portal sem energia"}
+	var tg := "verdamia"
+	if not frags.has("deserto"):
+		tg = "deserto"
+	elif installed.has("deserto") and not frags.has("nivaria"):
+		tg = "nivaria"
+	elif installed.has("nivaria") and not frags.has("umbra"):
+		tg = "umbra"
+	return {"target": tg, "state": "sinal", "prompt": "[E] Escolher destino"}
+
+
+func portal_interact(portal: Portal) -> void:
+	if transitioning:
+		return
+	if not frags.has("verdamia"):
+		open_calibration(portal)
+	elif installed.is_empty():
+		hud.say(["IRIS: \"Sem energia para outra travessia. Instale o fragmento no Receptáculo, ao lado do portal.\""])
+	else:
+		calib_portal = portal
+		state = "dest"
+		get_tree().paused = true
+		hud.set_prompt("")
+		var items := [{"id": "verdamia", "nome": "Verdâmia", "status": "estável"}]
+		items.append({"id": "deserto", "nome": "Deserto de Ferrugem",
+			"status": "calibrado" if portal_cal.has("deserto") else "sinal fraco · calibração necessária"})
+		var pick := 1 if not frags.has("deserto") else 0
+		if installed.has("deserto"):
+			items.append({"id": "nivaria", "nome": "Nivária",
+				"status": "calibrado" if portal_cal.has("nivaria") else "sinal frio · calibração necessária"})
+			if not frags.has("nivaria"):
+				pick = 2
+		if installed.has("nivaria"):
+			items.append({"id": "umbra", "nome": "Umbra",
+				"status": "calibrado" if portal_cal.has("umbra") else "sinal invertido · calibração necessária"})
+			if not frags.has("umbra"):
+				pick = 3
+		dest_select.open(items, pick)
+
+
+func _on_dest_chosen(choice: String) -> void:
+	get_tree().paused = false
+	state = "level"
+	var portal: Portal = calib_portal
+	if choice == "" or not is_instance_valid(portal):
+		if is_instance_valid(portal):
+			portal.refresh_state()
+		return
+	if choice in ["deserto", "nivaria", "umbra"] and not portal_cal.has(choice):
+		portal.target = choice
+		open_calibration(portal, choice)
+		return
+	portal.arm(choice)
+	if choice == "verdamia":
+		# Verdâmia é estável: atravessa direto
+		await get_tree().create_timer(0.5).timeout
+		enter_portal("verdamia", portal.global_position)
+
+
+## Fragmento recuperado e ainda não instalado ("" se nenhum).
+func pending_install() -> String:
+	for f in Receptacle.ORDER:
+		if frags.has(f) and not installed.has(f):
+			return f
+	return ""
+
+
+func install_fragment(f: String, rec: Node) -> void:
+	installed[f] = true
+	AudioMgr.sfx("modulo", Vector2.INF, 0.0, 0.0)
+	add_shake(7.0)
+	checkpoint_level = level.id
+	checkpoint_pos = rec.global_position + Vector2(-60, -10)
+	if is_instance_valid(player):
+		player.hp = player.max_hp
+	if level.portal != null:
+		level.portal.refresh_state()
+	if f == "verdamia":
+		hud.show_banner("FRAGMENTO INSTALADO · 1/4", "O Arco de Dobra ganhou energia para outra travessia")
+		hud.say(["IRIS: \"Com um fragmento na máquina, consigo separar os sinais...\"",
+			"IRIS: \"Há um segundo: calor, metal, ferrugem. E uma fábrica que ainda funciona sozinha.\"",
+			"IRIS: \"Escolha o destino no portal. O sinal do Deserto é fraco: vamos ter de calibrar.\""])
+		collected["log_09"] = true
+		hud.notice("Registro novo: Análise de IRIS — segundo sinal (Pausa → Registros)")
+	elif f == "deserto":
+		hud.show_banner("FRAGMENTO INSTALADO · 2/4", "A Máquina de Dobra está mais estável")
+		hud.say(["IRIS: \"Dois fragmentos. O terceiro sinal é frio, muito frio: uma noite que não termina.\"",
+			"IRIS: \"Os picos de lá estão perdendo calor para alguma coisa. Acho que é o fragmento.\"",
+			"IRIS: \"Escolha Nivária no portal. Vamos ter de calibrar de novo.\""])
+		collected["log_10"] = true
+		hud.notice("Registro novo: Análise de IRIS — terceiro sinal (Pausa → Registros)")
+	elif f == "umbra":
+		hud.show_banner("FRAGMENTO INSTALADO · 4/4", "A Máquina de Dobra está completa")
+		hud.say(["IRIS: \"Os quatro. A Câmara Central está liberada.\"",
+			"IRIS: \"E o sinal do Eco... está lá dentro, Daymon. Esperando você.\""])
+		save_now()
+		await get_tree().create_timer(4.0, false).timeout
+		if level != null and level.id == "lab":
+			level.open_camara_rift(true)      # a fenda para a Câmara Central (fase final)
+			hud.say(["IRIS: \"A Máquina rasgou um caminho até a Câmara Central. Atravesse quando estiver pronto.\""])
+		return
+	elif f == "nivaria":
+		hud.show_banner("FRAGMENTO INSTALADO · 3/4", "A Máquina de Dobra quase completa")
+		hud.say(["IRIS: \"Três fragmentos. O último sinal... não é um sinal, Daymon. É um buraco.\"",
+			"IRIS: \"Fica entre os universos, por onde as fraturas passam. Chamei de Umbra.\"",
+			"IRIS: \"A onda está invertida. Vamos ter de calibrar ao contrário.\""])
+	else:
+		hud.show_banner("FRAGMENTO INSTALADO · %d/4" % installed.size(), "A Máquina de Dobra está mais estável")
+	save_now()
 
 
 func enter_portal(target: String, portal_pos: Vector2) -> void:
@@ -566,15 +843,130 @@ func enter_portal(target: String, portal_pos: Vector2) -> void:
 	add_shake(14.0)
 	await get_tree().create_timer(0.9).timeout
 	await _fade_to(Color(0.85, 0.95, 1.0, 1.0), 0.45)
-	var sp: Vector2 = LevelData.get_level(target)["spawn"]
+	var sp := arrival_point(target)
 	checkpoint_level = target
 	checkpoint_pos = sp
 	load_level(target, sp, true)
 	save_now()
-	hud.show_banner("NOVA FORMA: LINCE-VAGALUME", "Pulo duplo  ·  Salto de parede  ·  Garras  ·  Clarão")
+	_form_banner()
+	if level.arrival_rift != null and level.arrival_rift.global_position.distance_to(sp) < 260.0:
+		level.arrival_rift.open_now()
+		level.arrival_rift.close_anim()     # a fenda de chegada se fecha atrás do jogador
 	await _fade_to(Color(0.85, 0.95, 1.0, 0.0), 1.4)
 	fade_rect.color = Color(0, 0, 0, 0)
 	transitioning = false
+	if target == "lab" and pending_install() != "":
+		hud.say(["IRIS: \"Bem-vindo de volta. Leve o fragmento até o Receptáculo da Máquina.\"",
+			"IRIS: \"Sem ele, o portal não tem força para outra travessia.\""])
+
+
+## Onde o jogador aparece ao atravessar para cada universo.
+func arrival_point(target: String) -> Vector2:
+	var d: Dictionary = LevelData.get_level(target)
+	if target == "lab":
+		return Vector2(6470, 680)
+	if d.has("return_rift") and frags.has(target):
+		return Vector2(d["return_rift"].x - 50.0, d["return_rift"].y - 10.0)
+	return d["spawn"]
+
+
+func _form_banner() -> void:
+	if level != null and level.id == "camara":
+		return            # na Câmara Central a forma é escolhida no Seletor de Dobra (o HUD mostra a roda)
+	match player.form:
+		"lince":
+			hud.show_banner("NOVA FORMA: LINCE-VAGALUME", "Pulo duplo  ·  Salto de parede  ·  Garras  ·  Clarão")
+		"inverno":
+			var first := not events.has("forma_inverno")
+			events["forma_inverno"] = true
+			hud.show_banner("CAMADA POLAR" if first else "NIVÁRIA · CAMADA POLAR",
+				"Arpão de Fase (F)  ·  Estabilizador  ·  Pulso Térmico (clique direito / K)")
+			if first:
+				hud.say(["IRIS: \"Temperatura externa crítica. Ativando camada polar.\"",
+					"IRIS: \"Golpes de frio vão cobrir o traje de geada. Se congelar, aqueça as resistências: Pulso Térmico.\""])
+		"automato":
+			var first := not events.has("forma_automato")
+			events["forma_automato"] = true
+			hud.show_banner("NOVA FORMA: AUTÔMATO" if first else "FORMA: AUTÔMATO",
+				"Ímã de Fase (F)  ·  Rebitadeira  ·  Pulso Magnético  ·  Arranque")
+		"espectro":
+			var first := not events.has("forma_espectro")
+			events["forma_espectro"] = true
+			hud.show_banner("NOVA FORMA: ESPECTRO" if first else "UMBRA · ESPECTRO",
+				"Inversão (K)  ·  Atravessar (Shift)  ·  Toque Drenante (J)  ·  Eclipse (F)")
+			if first:
+				player.spec.play_transform()
+				hud.say(["IRIS: \"Assinatura física... instável. Daymon, você está virando sombra.\"",
+					"IRIS: \"Fique longe da luz. E se o chão acabar, procure o teto.\""])
+		"yeti":
+			var first := not events.has("forma_yeti")
+			events["forma_yeti"] = true
+			hud.show_banner("NOVA FORMA: YETI" if first else "FORMA: YETI",
+				"Bola de neve (clique esquerdo, mira)  ·  Chute giratório (clique direito)  ·  Pesado")
+		_:
+			hud.show_banner("FORMA HUMANA", "Estabilizador de Fase  ·  Arpão de Fase")
+
+
+# ---------------------------------------------------------------- Seletor de Dobra (Câmara Central)
+## Liberado depois que os quatro fragmentos entram na Máquina (events["seletor"]), só nas fases com "seletor".
+func seletor_ativo() -> bool:
+	return level != null and bool(level.data.get("seletor", false)) and events.has("seletor") \
+		and is_instance_valid(player) and not player.dead and not player.warping and not transitioning \
+		and not (level.camara != null and level.camara.seletor_travado)
+
+
+func _forma_passo(d: int) -> void:
+	var i := FORMAS.find(player.form)
+	trocar_forma(FORMAS[posmod(i + d, FORMAS.size())])
+
+
+## Troca instantânea de forma (roteiro 7.3): um Player novo assume o lugar do antigo com a mesma posição,
+## velocidade, Integridade, energia e invulnerabilidade. Inclusive no ar: a velocidade é preservada.
+func trocar_forma(nova: String, forcar := false) -> void:
+	if not forcar and (not seletor_ativo() or seletor_cd > 0.0 or player.controls_locked):
+		return
+	if nova == player.form or not FORMAS.has(nova):
+		return
+	var old: Player = player
+	var c := old.global_position + Vector2(0, -31)          # centro do corpo antigo
+	if old.spec != null:
+		c = old.spec.center()
+	var np := Player.new()
+	np.main = self
+	np.level = level
+	np.form = nova
+	var h: float = {"human": 62.0, "automato": 62.0, "lince": 34.0, "yeti": 76.0, "espectro": Espectro.H}[nova]
+	# os pés ficam embaixo do mesmo centro; trocando no chão, a forma nova continua apoiada no chão
+	np.position = c + Vector2(0, h / 2.0)
+	if old.is_on_floor() and (old.spec == null or old.spec.down == Vector2.DOWN):
+		np.position = old.global_position
+	level.entities.remove_child(old)
+	level.add_player(np)
+	np.hp = old.hp
+	np.max_hp = old.max_hp
+	np.energy = old.energy
+	np.velocity = old.velocity
+	np.facing = old.facing
+	np.inv = maxf(old.inv, 0.25)
+	np.last_safe = old.last_safe
+	np.air_dash = old.air_dash
+	np.aim = old.aim
+	np.use_mouse = old.use_mouse
+	player = np
+	if interact_target != null and is_instance_valid(interact_target):
+		hud.set_prompt(interact_target.prompt)
+	old.queue_free()
+	seletor_cd = SELETOR_CD
+	seletor_t = 0.0
+	var col: Color = FORMA_COR[nova]
+	AudioMgr.sfx("forma_" + nova, Vector2.INF, -2.0, 0.0)
+	# flash de troca (EC106): uma fileira por forma, centrada no corpo antigo
+	UmArt.efeito(level.fx, "EC106_troca", FORMAS.find(nova), 6, 512, 512, 6, Vector2(256, 256), 0.284375, 1000.0 / 60.0, c)
+	Fx.burst(level.fx, c, Color(col, 0.8), 10, 240, 0.35, 0.05, 0)
+	if nova == "espectro":
+		np.spec.transform_t = 0.0
+	if level.camara != null:
+		level.camara.on_forma(nova)
 
 
 func gain_module(id: String) -> void:
@@ -601,19 +993,65 @@ func boss_defeated() -> void:
 	hud.notice("A Rainha Micélia recua para as raízes...")
 
 
-func collect_fragment() -> void:
+## Fragmento recuperado (D02 passo 1): sem tela de vitória. Controles travam ~3 s, o cristal
+## entra no Traje, o HUD acende, o letreiro aparece e o jogo salva. Depois a fenda de retorno se abre.
+func collect_fragment(at := Vector2.INF) -> void:
 	var lid: String = level.id if level != null else ""
 	if frags.has(lid):
 		return   # um fragmento por fase: nunca conta duas vezes
 	frags[lid] = true
 	fragments = frags.size()
 	AudioMgr.sfx("cura", Vector2.INF, 2.0)
-	AudioMgr.music("menu")
-	state = "victory"
-	player.controls_locked = true
 	add_shake(10.0)
-	hud.show_victory()
+	if is_instance_valid(player):
+		player.controls_locked = true
+		player.velocity = Vector2.ZERO
+	hud.show_banner("FRAGMENTO RECUPERADO · %d/4" % fragments, "O Traje Âncora absorveu o fragmento")
+	if at != Vector2.INF:
+		checkpoint_level = lid
+		checkpoint_pos = at
+	elif is_instance_valid(player):
+		checkpoint_level = lid
+		checkpoint_pos = player.global_position + Vector2(0, -10)
 	save_now()
+	await get_tree().create_timer(3.0, false).timeout
+	if level == null or level.id != lid:
+		return
+	if is_instance_valid(player):
+		player.controls_locked = false
+	level.open_return_rift(true)
+	if lid == "deserto":
+		hud.say(["IRIS: \"Segundo fragmento estável. A porta da Câmara abriu, e a fenda atrás dela leva de volta ao Hélix.\"",
+			"IRIS: \"Instale-o no Receptáculo: há outro sinal esperando.\""])
+	elif lid == "nivaria":
+		# Nivária não termina mais o jogo: o terceiro fragmento abre o caminho para Umbra (Fase 4)
+		hud.say(["IRIS: \"Terceiro fragmento estável. Olhe o céu, Daymon: está clareando.\"",
+			"IRIS: \"Leve-o ao Receptáculo. Falta um sinal, e ele não se parece com nenhum outro.\""])
+	elif lid == "umbra":
+		hud.say(["IRIS: \"Quarto fragmento. Daymon... aquilo tinha o seu rosto.\"",
+			"IRIS: \"A fenda leva de volta ao Hélix. E acho que ele também está indo para lá.\""])
+	else:
+		hud.say(["IRIS: \"Sinal estável. O fragmento abriu um caminho de volta ao Hélix. Quando estiver pronto, atravesse.\""])
+
+
+## Fim da versão atual (fragmento do Deserto): resumo por cima do jogo; ENTER continua, ESC vai ao menu.
+func show_victory() -> void:
+	state = "victory"
+	AudioMgr.music("menu")
+	if is_instance_valid(player):
+		player.controls_locked = true
+	hud.show_victory()
+
+
+func close_victory() -> void:
+	if hud.victory_t < 1.0:
+		return
+	hud.victory = false
+	state = "level"
+	if is_instance_valid(player):
+		player.controls_locked = false
+	if level != null:
+		AudioMgr.music(MUSIC.get(String(level.data["theme"]), "laboratorio"))
 
 
 # ---------------------------------------------------------------- automação (testes)
@@ -621,6 +1059,18 @@ var phys_t := 0.0
 
 
 func _physics_process(delta: float) -> void:
+	if state == "level" and not get_tree().paused:
+		# Seletor de Dobra: lido no passo da física, como os outros comandos do jogador
+		seletor_cd = maxf(0.0, seletor_cd - delta)
+		seletor_t += delta
+		if seletor_ativo():
+			for i in FORMAS.size():
+				if Input.is_action_just_pressed("forma_%d" % (i + 1)):
+					trocar_forma(FORMAS[i])
+			if Input.is_action_just_pressed("forma_prox"):
+				_forma_passo(1)
+			elif Input.is_action_just_pressed("forma_ant"):
+				_forma_passo(-1)
 	if auto.is_empty():
 		return
 	phys_t += delta
@@ -653,6 +1103,9 @@ func _parse_args() -> void:
 			auto[kv[0]] = kv[1]
 		else:
 			auto[a] = "1"
+	if Nivaria.direct_play and auto.is_empty():
+		# F6 em fases/nivaria.tscn: entra direto na fase, com o Arpão, sem salvar e sem fechar sozinho
+		auto = {"level": "nivaria", "arpao": "1", "at": "1e12"}
 
 
 func _auto_process(delta: float) -> void:
@@ -670,7 +1123,7 @@ func _auto_process(delta: float) -> void:
 		level.boss.take_hit(999, level.boss.global_position)
 	if auto.has("victory") and not auto.has("_v") and auto_t > 0.3:
 		auto["_v"] = 1
-		collect_fragment()
+		show_victory()
 	if auto.has("pause") and not auto.has("_p") and auto_t > 0.3:
 		auto["_p"] = 1
 		toggle_pause()
@@ -691,11 +1144,10 @@ func _auto_process(delta: float) -> void:
 			print("STATE pos=", player.global_position, " hp=", player.hp, "/", player.max_hp, " energy=", player.energy,
 				" cells=", cells, " terminals=", terminals.keys(), " state=", state, " enemies=",
 				get_tree().get_nodes_in_group("enemies").size(), " aim=", player.aim, " mouse=", player.use_mouse,
-				" anim=", player.body_spr.animation if player.body_spr != null else "-",
+				" anim=", str(player.body_spr.animation) if player.body_spr != null else "-",
 				" armrot=", snappedf(player.arm_pivot.rotation, 0.01) if player.arm_pivot != null else 0.0,
 				" sons=", AudioMgr.inst.played, " faltando=", AudioMgr.inst.cache.values().count(null), " musica=", AudioMgr.inst.current_track)
 		if auto.has("shot"):
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(String(auto["shot"]))
-		AudioMgr.inst.shutdown()
-		get_tree().quit()
+		quit_game()

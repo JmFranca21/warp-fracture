@@ -3,7 +3,7 @@ extends RefCounted
 ## Salvamento em user://warp_save.json (nas Estações de Recarga e ao trocar de área).
 
 const PATH := "user://warp_save.json"
-const VERSION := 1
+const VERSION := 2
 
 
 static func exists() -> bool:
@@ -27,6 +27,8 @@ static func write(main) -> void:
 		"modules": main.modules.keys(),
 		"upgrades": main.upgrades,
 		"events": main.events.keys(),
+		"installed": main.installed.keys(),
+		"portal_cal": main.portal_cal.keys(),
 	}
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f != null:
@@ -75,6 +77,17 @@ static func fragment_set(d: Dictionary) -> Dictionary:
 	return out
 
 
+## Destinos já calibrados no Arco do Hélix. Saves da versão 1 não tinham o campo: quem já esteve
+## em Verdâmia (ou tem o fragmento dela) calibrou o portal para lá.
+static func portal_cal_set(d: Dictionary, frags: Dictionary) -> Dictionary:
+	if d.has("portal_cal"):
+		return to_set(d["portal_cal"])
+	var out := {}
+	if String(d.get("level", "lab")) == "verdamia" or frags.has("verdamia"):
+		out["verdamia"] = true
+	return out
+
+
 ## resumo curto para o menu ("Laboratório Hélix · 12:34 · 1/4 fragmentos")
 static func summary() -> String:
 	var d := read()
@@ -82,4 +95,5 @@ static func summary() -> String:
 		return ""
 	var lv: String = LevelData.get_level(String(d.get("level", "lab")))["name"]
 	var secs := int(d.get("play_time", 0.0))
+	@warning_ignore("integer_division")
 	return "%s  ·  %02d:%02d  ·  %d/4 fragmentos" % [lv.capitalize(), secs / 60, secs % 60, fragment_set(d).size()]

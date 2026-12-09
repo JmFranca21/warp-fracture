@@ -12,6 +12,7 @@ var t := 0.0
 var gl: Sprite2D
 var sprite := ""            # "esporo_verde" / "esporo_violeta" (arte de Verdâmia); vazio = projétil de energia
 var spr: Sprite2D
+var arte: Node2D             # arte própria (filha), quando há: o desenho em código não aparece
 
 
 func _ready() -> void:
@@ -82,7 +83,7 @@ func pop() -> void:
 
 
 func _draw() -> void:
-	if spr != null:
+	if spr != null or arte != null:
 		return
 	if delay > 0.0:
 		var r := radius * (1.6 + 0.4 * sin(t * 25.0))

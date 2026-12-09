@@ -4,7 +4,10 @@ extends Node2D
 ## O jogador com o módulo "arpao" se puxa até ele (tecla F / botão do meio / RB).
 
 var level
-var ceil_y := NAN       # altura do teto onde o suporte está preso
+@export var ceil_y := NAN       # altura do teto onde o suporte está preso
+## Quanto abaixo do gancho o corpo (pés) para no fim do puxão. 46 nos ganchos de teto; a âncora do
+## martelo da Forja usa menos, para o Autômato parar em cima da chapa e não dentro dela.
+var drop := 46.0
 var t := 0.0
 var lit := 0.0          # brilho quando está ao alcance
 var glow: Sprite2D
@@ -22,7 +25,7 @@ func _process(dt: float) -> void:
 	t += dt
 	var p = level.player if level != null else null
 	var target := 0.0
-	if is_instance_valid(p) and p.has_module("arpao") and p.hook_candidate() == self:
+	if is_instance_valid(p) and (p.has_module("arpao") or p.form == "automato" or p.form == "inverno") and p.hook_candidate() == self:
 		target = 1.0
 	lit = move_toward(lit, target, dt * 6.0)
 	glow.modulate.a = 0.25 + 0.15 * sin(t * 3.0) + lit * 0.5
@@ -30,6 +33,12 @@ func _process(dt: float) -> void:
 
 
 func _draw() -> void:
+	if level != null and level.data.get("theme", "") in ["deserto", "nivaria"]:
+		# a argola (DF57 no Deserto, gancho GL04 em Nivária) já está na arte; aqui só o brilho de alcance
+		if lit > 0.05:
+			var cl := Color(0.35, 0.92, 1.0)
+			draw_arc(Vector2.ZERO, 20.0 + 3.0 * sin(t * 8.0), 0, TAU, 32, Color(cl, 0.5 * lit), 2.0, true)
+		return
 	if not is_nan(ceil_y):
 		var top := ceil_y - global_position.y
 		draw_rect(Rect2(-12, top, 24, 9), Color("1c2a3e"))

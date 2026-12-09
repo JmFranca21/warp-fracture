@@ -1,0 +1,519 @@
+[gd_scene load_steps=38 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_wh0qr"]
+[ext_resource type="Script" path="res://scripts/sign.gd" id="2_3aqjm"]
+[ext_resource type="Script" path="res://scripts/rift.gd" id="3_8knco"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="4_xejlg"]
+[ext_resource type="Script" path="res://scripts/bench.gd" id="5_6ar7g"]
+[ext_resource type="Script" path="res://scripts/grapple_hook.gd" id="6_0jtgj"]
+[ext_resource type="Script" path="res://scripts/cc_soquete.gd" id="7_awtj6"]
+[ext_resource type="Script" path="res://scripts/eco_final.gd" id="8_m3fve"]
+[ext_resource type="Script" path="res://scripts/camara.gd" id="9_blgam"]
+[ext_resource type="Script" path="res://scripts/previa_editor.gd" id="10_i2whv"]
+
+[sub_resource type="Gradient" id="Gradient_67ddu"]
+colors = PackedColorArray(0.0196078, 0.0156863, 0.0470588, 1, 0.0862745, 0.0705882, 0.14902, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_73ioo"]
+gradient = SubResource("Gradient_67ddu")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_anbfg"]
+size = Vector2(3780, 300)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ufgbv"]
+size = Vector2(2000, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_54fxn"]
+size = Vector2(60, 800)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rrrio"]
+size = Vector2(1780, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_smoyh"]
+size = Vector2(120, 960)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gnrhj"]
+size = Vector2(140, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ntw58"]
+size = Vector2(140, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a7msv"]
+size = Vector2(60, 3640)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dhifp"]
+size = Vector2(60, 3640)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_un4gk"]
+size = Vector2(364, 800)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_26xfo"]
+size = Vector2(364, 800)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oy5jn"]
+size = Vector2(300, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_148ff"]
+size = Vector2(300, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n6mgf"]
+size = Vector2(600, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_isa5j"]
+size = Vector2(1020, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4meeu"]
+size = Vector2(260, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_11m5c"]
+size = Vector2(260, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f1f8u"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qixbq"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qmlui"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_obx7f"]
+size = Vector2(270, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lo40x"]
+size = Vector2(230, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gg1qu"]
+size = Vector2(230, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yi6bf"]
+size = Vector2(230, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3ktqg"]
+size = Vector2(410, 24)
+
+[node name="CamaraCentral" type="Node2D"]
+script = ExtResource("1_wh0qr")
+montada = true
+nome = "CÂMARA CENTRAL"
+subtitulo = "O Hélix fraturado"
+tema = "camara"
+forma = "human"
+limites = Rect2(-300, -4700, 3780, 5000)
+kill_y = 600.0
+salas = [["corredor", Rect2(-300, -440, 2000, 740), "Hélix fraturado"], ["camara", Rect2(1700, -960, 1780, 1260), "Câmara Central"], ["poco", Rect2(2050, -4600, 1020, 3640), "Poço da Máquina"]]
+porta_requer = []
+chefe = {}
+
+[node name="Ceu" type="CanvasLayer" parent="."]
+layer = -20
+
+[node name="Gradiente" type="TextureRect" parent="Ceu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("GradientTexture2D_73ioo")
+expand_mode = 1
+
+[node name="Solido_01" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_01"]
+position = Vector2(1590, 150)
+shape = SubResource("RectangleShape2D_anbfg")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_02" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_02"]
+position = Vector2(700, -410)
+shape = SubResource("RectangleShape2D_ufgbv")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_03" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_03"]
+position = Vector2(1730, -560)
+shape = SubResource("RectangleShape2D_54fxn")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_04" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_04"]
+position = Vector2(2590, -930)
+shape = SubResource("RectangleShape2D_rrrio")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_05" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_05"]
+position = Vector2(3420, -480)
+shape = SubResource("RectangleShape2D_smoyh")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_06" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_06"]
+position = Vector2(1830, -550)
+shape = SubResource("RectangleShape2D_gnrhj")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_07" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_07"]
+position = Vector2(3290, -550)
+shape = SubResource("RectangleShape2D_ntw58")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_08" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_08"]
+position = Vector2(2080, -2780)
+shape = SubResource("RectangleShape2D_a7msv")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_09" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_09"]
+position = Vector2(3040, -2780)
+shape = SubResource("RectangleShape2D_dhifp")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_10" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_10"]
+position = Vector2(2292, -1360)
+shape = SubResource("RectangleShape2D_un4gk")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_11" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_11"]
+position = Vector2(2828, -1360)
+shape = SubResource("RectangleShape2D_26xfo")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_12" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_12"]
+position = Vector2(2750, -3475)
+shape = SubResource("RectangleShape2D_oy5jn")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_13" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_13"]
+position = Vector2(2400, -3765)
+shape = SubResource("RectangleShape2D_148ff")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_14" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_14"]
+position = Vector2(2410, -4050)
+shape = SubResource("RectangleShape2D_n6mgf")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_15" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_15"]
+position = Vector2(2560, -4570)
+shape = SubResource("RectangleShape2D_isa5j")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Objetos" type="Node2D" parent="."]
+z_index = 2
+
+[node name="Placa_01" type="Area2D" parent="Objetos"]
+position = Vector2(420, 0)
+script = ExtResource("2_3aqjm")
+text = "O corredor da fuga do Eco, tomado pelas fraturas.
+A Câmara Central fica no fim."
+theme = "camara"
+
+[node name="Placa_02" type="Area2D" parent="Objetos"]
+position = Vector2(1500, 0)
+script = ExtResource("2_3aqjm")
+text = "A Máquina de Dobra: quatro soquetes,
+um para cada fragmento."
+theme = "camara"
+
+[node name="Placa_03" type="Area2D" parent="Objetos"]
+position = Vector2(1840, 0)
+script = ExtResource("2_3aqjm")
+text = "Dois soquetes ficam nas plataformas:
+Arpão de Fase (F) nos ganchos acima delas."
+theme = "camara"
+
+[node name="FendaDeChegada_01" type="Area2D" parent="Objetos"]
+position = Vector2(60, 0)
+script = ExtResource("3_8knco")
+target = "lab"
+theme = "lab"
+
+[node name="Item_log_17" type="Area2D" parent="Objetos"]
+position = Vector2(1180, -20)
+script = ExtResource("4_xejlg")
+kind = "registro"
+pid = "log_17"
+respawn = 0.0
+
+[node name="Banco_01" type="Area2D" parent="Objetos"]
+position = Vector2(760, 0)
+script = ExtResource("5_6ar7g")
+theme = "lab"
+
+[node name="Gancho_01" type="Node2D" parent="Objetos"]
+position = Vector2(2120, -390)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_02" type="Node2D" parent="Objetos"]
+position = Vector2(3000, -390)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_03" type="Node2D" parent="Objetos"]
+position = Vector2(2490, -2030)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_04" type="Node2D" parent="Objetos"]
+position = Vector2(2830, -2210)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_05" type="Node2D" parent="Objetos"]
+position = Vector2(2490, -2390)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_06" type="Node2D" parent="Objetos"]
+position = Vector2(2830, -2570)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_07" type="Node2D" parent="Objetos"]
+position = Vector2(2490, -2750)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_08" type="Node2D" parent="Objetos"]
+position = Vector2(2830, -2930)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_09" type="Node2D" parent="Objetos"]
+position = Vector2(2490, -3110)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Gancho_10" type="Node2D" parent="Objetos"]
+position = Vector2(2820, -3290)
+script = ExtResource("6_0jtgj")
+ceil_y = nan
+
+[node name="Soquete_1" type="Area2D" parent="Objetos"]
+position = Vector2(2330, 0)
+script = ExtResource("7_awtj6")
+idx = 0
+theme = "camara"
+
+[node name="Soquete_2" type="Area2D" parent="Objetos"]
+position = Vector2(2790, 0)
+script = ExtResource("7_awtj6")
+idx = 1
+theme = "camara"
+
+[node name="Soquete_3" type="Area2D" parent="Objetos"]
+position = Vector2(2120, -300)
+script = ExtResource("7_awtj6")
+idx = 2
+theme = "camara"
+
+[node name="Soquete_4" type="Area2D" parent="Objetos"]
+position = Vector2(3000, -300)
+script = ExtResource("7_awtj6")
+idx = 3
+theme = "camara"
+
+[node name="Entidades" type="Node2D" parent="."]
+z_index = 5
+
+[node name="Eco" type="CharacterBody2D" parent="Entidades"]
+visible = false
+position = Vector2(2560, -480)
+script = ExtResource("8_m3fve")
+
+[node name="Efeitos" type="Node2D" parent="."]
+z_index = 8
+
+[node name="Camara" type="Node2D" parent="."]
+script = ExtResource("9_blgam")
+montada = true
+cfg = {
+"alavanca": Vector2(2170, -4070),
+"beirais": [Rect2(1990, -300, 260, 24), Rect2(2870, -300, 260, 24), Rect2(2400, -1940, 180, 20), Rect2(2740, -2120, 180, 20), Rect2(2400, -2300, 180, 20), Rect2(2740, -2480, 270, 20), Rect2(2370, -2660, 230, 20), Rect2(2720, -2840, 230, 20), Rect2(2370, -3020, 230, 20), Rect2(2600, -3200, 410, 24)],
+"lampadas": [Vector2(2120, -420), Vector2(3000, -420)],
+"soquetes": [Vector2(2330, 0), Vector2(2790, 0), Vector2(2120, -300), Vector2(3000, -300)]
+}
+
+[node name="Escuridao" type="CanvasModulate" parent="Camara"]
+
+[node name="Lampada_01" type="PointLight2D" parent="Camara"]
+position = Vector2(2120, -420)
+enabled = false
+color = Color(1, 0.92, 0.7, 1)
+energy = 1.3
+texture_scale = 1.6
+
+[node name="Lampada_02" type="PointLight2D" parent="Camara"]
+position = Vector2(3000, -420)
+enabled = false
+color = Color(1, 0.92, 0.7, 1)
+energy = 1.3
+texture_scale = 1.6
+
+[node name="Farol" type="PointLight2D" parent="Camara"]
+position = Vector2(2560, -880)
+enabled = false
+color = Color(1, 0.9, 0.65, 1)
+energy = 1.1
+offset = Vector2(0, 256)
+
+[node name="LuzDoJogador" type="PointLight2D" parent="Camara"]
+enabled = false
+color = Color(0.5, 0.9, 1, 1)
+energy = 0.7
+texture_scale = 0.8
+
+[node name="Frente" type="Node2D" parent="Camara"]
+z_index = 30
+z_as_relative = false
+
+[node name="Beiral_01" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_01"]
+position = Vector2(2120, -288)
+shape = SubResource("RectangleShape2D_4meeu")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_02" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_02"]
+position = Vector2(3000, -288)
+shape = SubResource("RectangleShape2D_11m5c")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_03" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_03"]
+position = Vector2(2490, -1930)
+shape = SubResource("RectangleShape2D_f1f8u")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_04" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_04"]
+position = Vector2(2830, -2110)
+shape = SubResource("RectangleShape2D_qixbq")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_05" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_05"]
+position = Vector2(2490, -2290)
+shape = SubResource("RectangleShape2D_qmlui")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_06" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_06"]
+position = Vector2(2875, -2470)
+shape = SubResource("RectangleShape2D_obx7f")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_07" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_07"]
+position = Vector2(2485, -2650)
+shape = SubResource("RectangleShape2D_lo40x")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_08" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_08"]
+position = Vector2(2835, -2830)
+shape = SubResource("RectangleShape2D_gg1qu")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_09" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_09"]
+position = Vector2(2485, -3010)
+shape = SubResource("RectangleShape2D_yi6bf")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Beiral_10" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Beiral_10"]
+position = Vector2(2805, -3188)
+shape = SubResource("RectangleShape2D_3ktqg")
+one_way_collision = true
+one_way_collision_margin = 8.0
+
+[node name="Marcadores" type="Node2D" parent="."]
+
+[node name="Inicio" type="Marker2D" parent="Marcadores"]
+position = Vector2(150, 0)
+
+[node name="PreviaEditor" type="Node2D" parent="Marcadores"]
+script = ExtResource("10_i2whv")
+mostrar = true
+mostrar_salas = true

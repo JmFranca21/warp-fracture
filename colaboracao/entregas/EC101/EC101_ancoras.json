@@ -1,0 +1,546 @@
+{
+  "nome": "EC101_lince.png",
+  "celula": [
+    384,
+    512
+  ],
+  "apoio": [
+    192,
+    472
+  ],
+  "orientacao": "direita",
+  "origem_pixels": "canto superior esquerdo da célula",
+  "escala_producao_para_jogo": 0.2275,
+  "referencia_runtime": {
+    "celula": [
+      157,
+      178
+    ],
+    "apoio": [
+      85.52,
+      147.18
+    ],
+    "escala": 0.5
+  },
+  "animacoes": {
+    "idle": {
+      "fileira": 1,
+      "loop": true,
+      "correcao_y_equivalencia_runtime": 0,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            0
+          ],
+          "nucleo": [
+            250,
+            367
+          ],
+          "lanterna": [
+            95,
+            313
+          ],
+          "bbox_alpha": [
+            47,
+            227,
+            302,
+            475
+          ],
+          "quadro_lince": 0
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            384,
+            0
+          ],
+          "nucleo": [
+            252,
+            360
+          ],
+          "lanterna": [
+            99,
+            312
+          ],
+          "bbox_alpha": [
+            49,
+            224,
+            304,
+            475
+          ],
+          "quadro_lince": 1
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            768,
+            0
+          ],
+          "nucleo": [
+            253,
+            340
+          ],
+          "lanterna": [
+            93,
+            310
+          ],
+          "bbox_alpha": [
+            49,
+            216,
+            297,
+            475
+          ],
+          "quadro_lince": 2
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            1152,
+            0
+          ],
+          "nucleo": [
+            251,
+            365
+          ],
+          "lanterna": [
+            101,
+            314
+          ],
+          "bbox_alpha": [
+            49,
+            153,
+            316,
+            475
+          ],
+          "quadro_lince": 3
+        },
+        {
+          "quadro": 5,
+          "origem_atlas": [
+            1536,
+            0
+          ],
+          "nucleo": [
+            252,
+            367
+          ],
+          "lanterna": [
+            91,
+            295
+          ],
+          "bbox_alpha": [
+            45,
+            225,
+            304,
+            475
+          ],
+          "quadro_lince": 4
+        },
+        {
+          "quadro": 6,
+          "origem_atlas": [
+            1920,
+            0
+          ],
+          "nucleo": [
+            252,
+            368
+          ],
+          "lanterna": [
+            99,
+            314
+          ],
+          "bbox_alpha": [
+            49,
+            229,
+            304,
+            475
+          ],
+          "quadro_lince": 5
+        }
+      ]
+    },
+    "salto_parede": {
+      "fileira": 2,
+      "loop": false,
+      "correcao_y_equivalencia_runtime": 39,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            512
+          ],
+          "nucleo": [
+            195,
+            309
+          ],
+          "lanterna": [
+            86,
+            339
+          ],
+          "bbox_alpha": [
+            49,
+            177,
+            262,
+            473
+          ],
+          "quadro_lince": 24
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            384,
+            512
+          ],
+          "nucleo": [
+            193,
+            309
+          ],
+          "lanterna": [
+            77,
+            330
+          ],
+          "bbox_alpha": [
+            38,
+            177,
+            264,
+            478
+          ],
+          "quadro_lince": 25
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            768,
+            512
+          ],
+          "nucleo": [
+            191,
+            307
+          ],
+          "lanterna": [
+            78,
+            324
+          ],
+          "bbox_alpha": [
+            41,
+            168,
+            262,
+            473
+          ],
+          "quadro_lince": 26
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            1152,
+            512
+          ],
+          "nucleo": [
+            259,
+            316
+          ],
+          "lanterna": [
+            103,
+            286
+          ],
+          "bbox_alpha": [
+            45,
+            181,
+            317,
+            480
+          ],
+          "quadro_lince": 15
+        }
+      ]
+    },
+    "mergulho_quique": {
+      "fileira": 3,
+      "loop": false,
+      "correcao_y_equivalencia_runtime": 0,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            1024
+          ],
+          "nucleo": [
+            228,
+            386
+          ],
+          "lanterna": [
+            74,
+            312
+          ],
+          "bbox_alpha": [
+            34,
+            258,
+            304,
+            466
+          ],
+          "quadro_lince": 31
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            384,
+            1024
+          ],
+          "nucleo": [
+            226,
+            384
+          ],
+          "lanterna": [
+            71,
+            277
+          ],
+          "bbox_alpha": [
+            34,
+            233,
+            302,
+            479
+          ],
+          "quadro_lince": 32
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            768,
+            1024
+          ],
+          "nucleo": [
+            227,
+            391
+          ],
+          "lanterna": [
+            161,
+            376
+          ],
+          "bbox_alpha": [
+            45,
+            220,
+            324,
+            510
+          ],
+          "quadro_lince": 33
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            1152,
+            1024
+          ],
+          "nucleo": [
+            232,
+            379
+          ],
+          "lanterna": [
+            69,
+            299
+          ],
+          "bbox_alpha": [
+            30,
+            253,
+            302,
+            477
+          ],
+          "quadro_lince": 34
+        }
+      ]
+    },
+    "preso_raizes": {
+      "fileira": 4,
+      "loop": true,
+      "correcao_y_equivalencia_runtime": 0,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            1536
+          ],
+          "nucleo": [
+            242,
+            413
+          ],
+          "lanterna": [
+            105,
+            338
+          ],
+          "bbox_alpha": [
+            50,
+            271,
+            324,
+            475
+          ],
+          "quadro_lince": 14
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            384,
+            1536
+          ],
+          "nucleo": [
+            242,
+            413
+          ],
+          "lanterna": [
+            105,
+            338
+          ],
+          "bbox_alpha": [
+            47,
+            274,
+            322,
+            475
+          ],
+          "quadro_lince": 14
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            768,
+            1536
+          ],
+          "nucleo": [
+            242,
+            413
+          ],
+          "lanterna": [
+            105,
+            338
+          ],
+          "bbox_alpha": [
+            44,
+            271,
+            321,
+            475
+          ],
+          "quadro_lince": 14
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            1152,
+            1536
+          ],
+          "nucleo": [
+            242,
+            412
+          ],
+          "lanterna": [
+            105,
+            338
+          ],
+          "bbox_alpha": [
+            47,
+            268,
+            322,
+            475
+          ],
+          "quadro_lince": 14
+        }
+      ]
+    },
+    "nucleo_exposto": {
+      "fileira": 5,
+      "loop": true,
+      "correcao_y_equivalencia_runtime": 0,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            2048
+          ],
+          "nucleo": [
+            252,
+            367
+          ],
+          "lanterna": [
+            95,
+            313
+          ],
+          "bbox_alpha": [
+            50,
+            227,
+            305,
+            475
+          ],
+          "quadro_lince": 0
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            384,
+            2048
+          ],
+          "nucleo": [
+            250,
+            369
+          ],
+          "lanterna": [
+            95,
+            313
+          ],
+          "bbox_alpha": [
+            47,
+            230,
+            302,
+            475
+          ],
+          "quadro_lince": 0
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            768,
+            2048
+          ],
+          "nucleo": [
+            248,
+            367
+          ],
+          "lanterna": [
+            95,
+            313
+          ],
+          "bbox_alpha": [
+            44,
+            227,
+            299,
+            475
+          ],
+          "quadro_lince": 0
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            1152,
+            2048
+          ],
+          "nucleo": [
+            250,
+            365
+          ],
+          "lanterna": [
+            95,
+            313
+          ],
+          "bbox_alpha": [
+            47,
+            224,
+            302,
+            475
+          ],
+          "quadro_lince": 0
+        }
+      ]
+    }
+  }
+}

@@ -4,8 +4,8 @@ extends Node2D
 ## dispara o alarme e libera Rastejadores pelas fendas (uma vez).
 
 var level
-var side := 1                 # 1 = olha para a direita, -1 = esquerda
-var spawns: Array = []        # pontos de onde saem os Rastejadores
+@export var side := 1                 # 1 = olha para a direita, -1 = esquerda
+@export var spawns: Array = []        # pontos de onde saem os Rastejadores
 var range_px := 700.0
 var floor_y := 800.0
 var half := deg_to_rad(15.0)
@@ -69,8 +69,8 @@ func _draw() -> void:
 	for poly in Geometry2D.intersect_polygons(pts, clip):
 		draw_colored_polygon(poly, c)
 	var dirv := Vector2.from_angle(a)
-	var len := range_px
+	var comp := range_px
 	if dirv.y > 0.01:
-		len = minf(range_px, (fy - eye.y) / dirv.y)
-	draw_line(eye, eye + dirv * len, Color(1.0, 0.3, 0.25, 0.25), 1.0, true)
+		comp = minf(range_px, (fy - eye.y) / dirv.y)
+	draw_line(eye, eye + dirv * comp, Color(1.0, 0.3, 0.25, 0.25), 1.0, true)
 	draw_circle(eye, 3.5, Color(1.0, 0.3, 0.25, 0.9))

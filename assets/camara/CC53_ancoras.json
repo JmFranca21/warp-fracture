@@ -1,0 +1,713 @@
+{
+  "id": "CC53",
+  "escala_uniforme_no_jogo": 0.5,
+  "sistema_coordenadas": "origem superior esquerda e bordas exclusivas",
+  "poco": {
+    "x": [
+      2110,
+      3010
+    ],
+    "largura": 900,
+    "y_nominal": [
+      -4560,
+      -960
+    ],
+    "y_visivel": [
+      -4540,
+      -960
+    ],
+    "paredes_x_plenas": [
+      2050,
+      3070
+    ]
+  },
+  "trechos_cenograficos": {
+    "verdamia": [
+      -1760,
+      -960
+    ],
+    "ferrumgrado": [
+      -2560,
+      -1760
+    ],
+    "nivaria": [
+      -3280,
+      -2560
+    ],
+    "umbra": [
+      -4540,
+      -3280
+    ]
+  },
+  "bordas_chamine_verdamia_mundo": [
+    2474,
+    2646
+  ],
+  "bordas_chamine_verdamia_png": [
+    728,
+    1072
+  ],
+  "inicio_funcional_y": [
+    -960,
+    -1760,
+    -2480,
+    -3200
+  ],
+  "juntas_cenograficas_y": [
+    -1760,
+    -2560,
+    -3280
+  ],
+  "ferrumgrado_beirais": [
+    [
+      2400,
+      -1940,
+      180,
+      20
+    ],
+    [
+      2740,
+      -2120,
+      180,
+      20
+    ],
+    [
+      2400,
+      -2300,
+      180,
+      20
+    ],
+    [
+      2740,
+      -2480,
+      270,
+      20
+    ]
+  ],
+  "nivaria_beirais": [
+    [
+      2370,
+      -2660,
+      230,
+      20
+    ],
+    [
+      2720,
+      -2840,
+      230,
+      20
+    ],
+    [
+      2370,
+      -3020,
+      230,
+      20
+    ],
+    [
+      2600,
+      -3200,
+      410,
+      24
+    ]
+  ],
+  "ganchos_magneticos": [
+    [
+      2490,
+      -2030
+    ],
+    [
+      2830,
+      -2210
+    ],
+    [
+      2490,
+      -2390
+    ],
+    [
+      2830,
+      -2570
+    ]
+  ],
+  "ganchos_gelo": [
+    [
+      2490,
+      -2750
+    ],
+    [
+      2830,
+      -2930
+    ],
+    [
+      2490,
+      -3110
+    ],
+    [
+      2820,
+      -3290
+    ]
+  ],
+  "umbra_lajes": [
+    [
+      2600,
+      -3490,
+      300,
+      30
+    ],
+    [
+      2250,
+      -3780,
+      300,
+      30
+    ]
+  ],
+  "patamar_topo": [
+    2110,
+    -4070,
+    600,
+    40
+  ],
+  "maquina_topo": [
+    2400,
+    -4070
+  ],
+  "alavanca": [
+    2170,
+    -4070
+  ],
+  "paleta": {
+    "helix": [
+      "#101923",
+      "#141B26",
+      "#253045",
+      "#3A4A5E",
+      "#7192AE",
+      "#E8F4FF"
+    ],
+    "verde": [
+      "#101923",
+      "#172D35",
+      "#1F4043",
+      "#375C58",
+      "#70936F",
+      "#A6E05A"
+    ],
+    "ferro": [
+      "#1D2A3C",
+      "#2B2126",
+      "#48302E",
+      "#754339",
+      "#AD7050",
+      "#F2B24C"
+    ],
+    "gelo": [
+      "#1D2A3C",
+      "#202A40",
+      "#2D4965",
+      "#42668A",
+      "#81A8C6",
+      "#D8EBFF"
+    ],
+    "umbra": [
+      "#101923",
+      "#1A1730",
+      "#2C2650",
+      "#4A3F7A",
+      "#715C92",
+      "#B98CFF"
+    ]
+  },
+  "pecas": {
+    "trecho_verdamia": {
+      "arquivo": "CC53_trecho_verdamia.png",
+      "celula": [
+        1800,
+        1600
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        0
+      ],
+      "bbox_alfa_ge_25": [
+        0,
+        0,
+        1800,
+        1600
+      ],
+      "repetir": "Y",
+      "passo_jogo": 800,
+      "bordas_y": [
+        0,
+        1600
+      ],
+      "envelope_jogo": [
+        900,
+        800
+      ]
+    },
+    "trecho_ferrumgrado": {
+      "arquivo": "CC53_trecho_ferrumgrado.png",
+      "celula": [
+        1800,
+        1600
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        0
+      ],
+      "bbox_alfa_ge_25": [
+        122,
+        0,
+        1662,
+        1600
+      ],
+      "repetir": "Y",
+      "passo_jogo": 800,
+      "bordas_y": [
+        0,
+        1600
+      ],
+      "envelope_jogo": [
+        900,
+        800
+      ]
+    },
+    "trecho_nivaria": {
+      "arquivo": "CC53_trecho_nivaria.png",
+      "celula": [
+        1800,
+        1600
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        0
+      ],
+      "bbox_alfa_ge_25": [
+        93,
+        0,
+        1758,
+        1600
+      ],
+      "repetir": "Y",
+      "passo_jogo": 800,
+      "bordas_y": [
+        0,
+        1600
+      ],
+      "envelope_jogo": [
+        900,
+        800
+      ]
+    },
+    "trecho_umbra": {
+      "arquivo": "CC53_trecho_umbra.png",
+      "celula": [
+        1800,
+        1600
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        0
+      ],
+      "bbox_alfa_ge_25": [
+        20,
+        0,
+        1780,
+        1600
+      ],
+      "repetir": "Y",
+      "passo_jogo": 800,
+      "bordas_y": [
+        0,
+        1600
+      ],
+      "envelope_jogo": [
+        900,
+        800
+      ]
+    },
+    "paredes_maquina": {
+      "arquivo": "CC53_paredes_maquina.png",
+      "celula": [
+        2040,
+        1600
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        0
+      ],
+      "bbox_alfa_ge_25": [
+        0,
+        0,
+        2040,
+        1600
+      ],
+      "repetir": "Y",
+      "passo_jogo": 800,
+      "vazio_interno_x": [
+        120,
+        1920
+      ],
+      "origem_mundo_x": 2050
+    },
+    "transicao": {
+      "arquivo": "CC53_transicao.png",
+      "celula": [
+        2040,
+        256
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        0,
+        128
+      ],
+      "bbox_alfa_ge_25": [
+        76,
+        12,
+        1964,
+        244
+      ],
+      "eixo_juncao_y": 128,
+      "origem_mundo_x": 2050
+    },
+    "trilho_magnetico": {
+      "arquivo": "CC53_trilho_magnetico.png",
+      "celula": [
+        512,
+        512
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        256,
+        256
+      ],
+      "bbox_alfa_ge_25": [
+        127,
+        193,
+        385,
+        236
+      ],
+      "ancora_gancho": [
+        256,
+        256
+      ],
+      "ancora_visual_trilho": [
+        256,
+        236
+      ]
+    },
+    "beiral_ferrumgrado_180": {
+      "arquivo": "CC53_beiral_ferrumgrado_180.png",
+      "celula": [
+        1024,
+        192
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        512,
+        48
+      ],
+      "bbox_alfa_ge_25": [
+        332,
+        48,
+        692,
+        140
+      ],
+      "apoio": [
+        [
+          332,
+          48
+        ],
+        [
+          692,
+          48
+        ]
+      ],
+      "largura_jogo": 180.0
+    },
+    "beiral_ferrumgrado_270": {
+      "arquivo": "CC53_beiral_ferrumgrado_270.png",
+      "celula": [
+        1024,
+        192
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        512,
+        48
+      ],
+      "bbox_alfa_ge_25": [
+        242,
+        48,
+        782,
+        140
+      ],
+      "apoio": [
+        [
+          242,
+          48
+        ],
+        [
+          782,
+          48
+        ]
+      ],
+      "largura_jogo": 270.0
+    },
+    "beiral_nivaria_230": {
+      "arquivo": "CC53_beiral_nivaria_230.png",
+      "celula": [
+        1024,
+        192
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        512,
+        48
+      ],
+      "bbox_alfa_ge_25": [
+        282,
+        46,
+        742,
+        182
+      ],
+      "apoio": [
+        [
+          282,
+          48
+        ],
+        [
+          742,
+          48
+        ]
+      ],
+      "largura_jogo": 230.0
+    },
+    "beiral_nivaria_410": {
+      "arquivo": "CC53_beiral_nivaria_410.png",
+      "celula": [
+        1024,
+        192
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        512,
+        48
+      ],
+      "bbox_alfa_ge_25": [
+        102,
+        46,
+        922,
+        182
+      ],
+      "apoio": [
+        [
+          102,
+          48
+        ],
+        [
+          922,
+          48
+        ]
+      ],
+      "largura_jogo": 410.0
+    },
+    "laje_umbra_chao": {
+      "arquivo": "CC53_laje_umbra_chao.png",
+      "celula": [
+        1024,
+        224
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        512,
+        52
+      ],
+      "bbox_alfa_ge_25": [
+        212,
+        45,
+        812,
+        145
+      ],
+      "apoio": [
+        [
+          212,
+          52
+        ],
+        [
+          812,
+          52
+        ]
+      ],
+      "apoio_inferior": [
+        [
+          212,
+          112
+        ],
+        [
+          812,
+          112
+        ]
+      ],
+      "largura_jogo": 300,
+      "altura_colisao_jogo": 30,
+      "leitura_primaria": "topo"
+    },
+    "laje_umbra_teto": {
+      "arquivo": "CC53_laje_umbra_teto.png",
+      "celula": [
+        1024,
+        224
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        512,
+        52
+      ],
+      "bbox_alfa_ge_25": [
+        212,
+        19,
+        812,
+        119
+      ],
+      "apoio": [
+        [
+          212,
+          52
+        ],
+        [
+          812,
+          52
+        ]
+      ],
+      "apoio_inferior": [
+        [
+          212,
+          112
+        ],
+        [
+          812,
+          112
+        ]
+      ],
+      "largura_jogo": 300,
+      "altura_colisao_jogo": 30,
+      "leitura_primaria": "base"
+    },
+    "gancho_gelo": {
+      "arquivo": "CC53_gancho_gelo.png",
+      "celula": [
+        512,
+        512
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        256,
+        256
+      ],
+      "bbox_alfa_ge_25": [
+        215,
+        117,
+        297,
+        267
+      ],
+      "ancora_gancho": [
+        256,
+        256
+      ]
+    },
+    "patamar_topo": {
+      "arquivo": "CC53_patamar_topo.png",
+      "celula": [
+        1280,
+        192
+      ],
+      "grade": [
+        1,
+        1
+      ],
+      "quadros": 1,
+      "pivo": [
+        640,
+        48
+      ],
+      "bbox_alfa_ge_25": [
+        40,
+        48,
+        1240,
+        156
+      ],
+      "apoio": [
+        [
+          40,
+          48
+        ],
+        [
+          1240,
+          48
+        ]
+      ],
+      "largura_jogo": 600.0
+    }
+  }
+}

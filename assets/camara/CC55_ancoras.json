@@ -1,0 +1,634 @@
+{
+  "id": "CC55",
+  "fator_no_jogo": 0.5,
+  "origem": "canto superior esquerdo; fins exclusivos",
+  "tela_alvo": [
+    1280,
+    720
+  ],
+  "seletor": {
+    "centro_relativo": [
+      "w-96",
+      "h-112"
+    ],
+    "ordem": [
+      "humano",
+      "lince",
+      "automato",
+      "yeti",
+      "espectro"
+    ],
+    "raio_icone_jogo": 44,
+    "origem_graus": -90,
+    "recarga_s": 0.8,
+    "eixo_rotulo_px": [
+      0,
+      -86
+    ],
+    "mapeamento": [
+      {
+        "forma": "humano",
+        "cor": "#39E6FF"
+      },
+      {
+        "forma": "lince",
+        "cor": "#A6E05A"
+      },
+      {
+        "forma": "automato",
+        "cor": "#F2B24C"
+      },
+      {
+        "forma": "yeti",
+        "cor": "#FF8FD0"
+      },
+      {
+        "forma": "espectro",
+        "cor": "#9D6BFF"
+      }
+    ]
+  },
+  "ciclo": {
+    "centro_relativo": [
+      "w-96",
+      "h-300"
+    ],
+    "ordem": [
+      "lince",
+      "espectro",
+      "automato",
+      "yeti"
+    ],
+    "raio_icone_jogo": 40,
+    "origem_graus": -90
+  },
+  "barra": {
+    "centro_relativo": [
+      "w/2",
+      "h-35"
+    ],
+    "janelas_px": [
+      [
+        24,
+        24,
+        397,
+        42
+      ],
+      [
+        414,
+        24,
+        786,
+        42
+      ],
+      [
+        803,
+        24,
+        1176,
+        42
+      ]
+    ],
+    "max_hp_por_ato": [
+      8,
+      12,
+      6
+    ]
+  },
+  "pecas": {
+    "CC55_humano_apagado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "humano",
+      "estado": "apagado",
+      "retangulo_retrato": [
+        25.5,
+        20.5,
+        45.0,
+        57.0
+      ]
+    },
+    "CC55_humano_disponivel.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "humano",
+      "estado": "disponivel",
+      "retangulo_retrato": [
+        25.5,
+        20.5,
+        45.0,
+        57.0
+      ]
+    },
+    "CC55_humano_selecionado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        3,
+        3,
+        94,
+        94
+      ],
+      "tipo": "icone",
+      "forma": "humano",
+      "estado": "selecionado",
+      "retangulo_retrato": [
+        25.5,
+        20.5,
+        45.0,
+        57.0
+      ]
+    },
+    "CC55_lince_apagado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "lince",
+      "estado": "apagado",
+      "retangulo_retrato": [
+        26.38,
+        20.5,
+        43.25,
+        57.0
+      ]
+    },
+    "CC55_lince_disponivel.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "lince",
+      "estado": "disponivel",
+      "retangulo_retrato": [
+        26.38,
+        20.5,
+        43.25,
+        57.0
+      ]
+    },
+    "CC55_lince_selecionado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        3,
+        3,
+        94,
+        94
+      ],
+      "tipo": "icone",
+      "forma": "lince",
+      "estado": "selecionado",
+      "retangulo_retrato": [
+        26.38,
+        20.5,
+        43.25,
+        57.0
+      ]
+    },
+    "CC55_automato_apagado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "automato",
+      "estado": "apagado",
+      "retangulo_retrato": [
+        19.0,
+        21.0,
+        58.0,
+        56.0
+      ]
+    },
+    "CC55_automato_disponivel.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "automato",
+      "estado": "disponivel",
+      "retangulo_retrato": [
+        19.0,
+        21.0,
+        58.0,
+        56.0
+      ]
+    },
+    "CC55_automato_selecionado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        3,
+        3,
+        94,
+        94
+      ],
+      "tipo": "icone",
+      "forma": "automato",
+      "estado": "selecionado",
+      "retangulo_retrato": [
+        19.0,
+        21.0,
+        58.0,
+        56.0
+      ]
+    },
+    "CC55_yeti_apagado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "yeti",
+      "estado": "apagado",
+      "retangulo_retrato": [
+        19.0,
+        21.75,
+        58.0,
+        54.5
+      ]
+    },
+    "CC55_yeti_disponivel.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "yeti",
+      "estado": "disponivel",
+      "retangulo_retrato": [
+        19.0,
+        21.75,
+        58.0,
+        54.5
+      ]
+    },
+    "CC55_yeti_selecionado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        3,
+        3,
+        94,
+        94
+      ],
+      "tipo": "icone",
+      "forma": "yeti",
+      "estado": "selecionado",
+      "retangulo_retrato": [
+        19.0,
+        21.75,
+        58.0,
+        54.5
+      ]
+    },
+    "CC55_espectro_apagado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "espectro",
+      "estado": "apagado",
+      "retangulo_retrato": [
+        23.75,
+        20.5,
+        48.5,
+        57.0
+      ]
+    },
+    "CC55_espectro_disponivel.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        5,
+        92,
+        92
+      ],
+      "tipo": "icone",
+      "forma": "espectro",
+      "estado": "disponivel",
+      "retangulo_retrato": [
+        23.75,
+        20.5,
+        48.5,
+        57.0
+      ]
+    },
+    "CC55_espectro_selecionado.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        3,
+        3,
+        94,
+        94
+      ],
+      "tipo": "icone",
+      "forma": "espectro",
+      "estado": "selecionado",
+      "retangulo_retrato": [
+        23.75,
+        20.5,
+        48.5,
+        57.0
+      ]
+    },
+    "CC55_roda.png": {
+      "celula": [
+        384,
+        384
+      ],
+      "pivo": [
+        192,
+        192
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        50,
+        49,
+        335,
+        335
+      ],
+      "tipo": "base",
+      "raio_dos_icones": 88,
+      "raio_indicador_recarga": 28
+    },
+    "CC55_ciclo.png": {
+      "celula": [
+        384,
+        384
+      ],
+      "pivo": [
+        192,
+        192
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        62,
+        62,
+        323,
+        323
+      ],
+      "tipo": "base",
+      "raio_dos_icones": 80,
+      "sentido": "horario",
+      "ordem": [
+        "lince",
+        "espectro",
+        "automato",
+        "yeti"
+      ]
+    },
+    "CC55_eco_alvo.png": {
+      "celula": [
+        96,
+        96
+      ],
+      "pivo": [
+        48,
+        48
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        4,
+        4,
+        92,
+        92
+      ],
+      "tipo": "sobreposicao",
+      "cor": "#C04BFF"
+    },
+    "CC55_barra_eco_base.png": {
+      "celula": [
+        1200,
+        64
+      ],
+      "pivo": [
+        600,
+        32
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        5,
+        7,
+        1196,
+        58
+      ],
+      "tipo": "base",
+      "janelas": [
+        [
+          24,
+          24,
+          397,
+          42
+        ],
+        [
+          414,
+          24,
+          786,
+          42
+        ],
+        [
+          803,
+          24,
+          1176,
+          42
+        ]
+      ],
+      "eixo_label": [
+        600,
+        -10
+      ]
+    },
+    "CC55_barra_eco_carga.png": {
+      "celula": [
+        1200,
+        64
+      ],
+      "pivo": [
+        600,
+        32
+      ],
+      "quadros": 1,
+      "caixa_alfa_ge_24": [
+        24,
+        24,
+        1177,
+        43
+      ],
+      "tipo": "enchimento",
+      "janelas": [
+        [
+          24,
+          24,
+          397,
+          42
+        ],
+        [
+          414,
+          24,
+          786,
+          42
+        ],
+        [
+          803,
+          24,
+          1176,
+          42
+        ]
+      ],
+      "preenchimento": "da esquerda para a direita"
+    }
+  }
+}

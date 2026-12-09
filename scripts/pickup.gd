@@ -3,16 +3,16 @@ extends Area2D
 ## Coletáveis: Célula de Fase (moeda) e Célula de Energia (cura 1).
 
 var main
-var kind := "cell"
-var pid := ""
+@export var kind := "cell"
+@export var pid := ""
 var vel := Vector2.ZERO
 var dropped := false
 var t := 0.0
 var base_y := 0.0
 var taken := false
 var g: Sprite2D
-var art: Sprite2D = null
-var respawn := 0.0   # >0: reaparece depois desse tempo (ex.: Célula de Energia ao lado da trava)
+var art: Node2D = null
+@export var respawn := 0.0   # >0: reaparece depois desse tempo (ex.: Célula de Energia ao lado da trava)
 
 
 func _ready() -> void:
@@ -33,10 +33,41 @@ func _ready() -> void:
 	add_child(g)
 	if kind == "registro":
 		g.modulate = Color(0.45, 0.9, 1.0, 0.45)
-	if kind in ["modulo", "nucleo"]:
+	var tema: String = main.level.data.get("theme", "") if main.level != null else ""
+	if tema == "deserto" and kind in ["cell", "nucleo", "registro"]:
+		# DF210: célula (6 quadros) e núcleo (6) dos coletáveis, registro (4) dos objetos; centro (256, 256)
+		var an := AnimatedSprite2D.new()
+		an.sprite_frames = SpriteFrames.new()
+		if kind == "registro":
+			DFArt.add_anim(an.sprite_frames, "default", "DF210_objetos", [4, 5, 6, 7], 6.0, true, 4, 2)
+		else:
+			DFArt.add_anim(an.sprite_frames, "default", "DF210_coletaveis", range(6) if kind == "cell" else range(6, 12),
+				10.0, true, 4, 3)
+		an.scale = Vector2.ONE * DFArt.NODE
+		an.play()
+		add_child(an)
+		art = an
+		if kind == "nucleo":
+			g.modulate = Color(1.0, 0.85, 0.45, 0.8)
+	elif tema in ["umbra", "camara"] and kind in ["cell", "nucleo", "registro"]:
+		# UM71_coletaveis: linha 1 núcleo (6), linha 2 registro (4), linha 3 célula (6); centro (256, 256)
+		var an := AnimatedSprite2D.new()
+		an.sprite_frames = SpriteFrames.new()
+		an.sprite_frames.remove_animation("default")
+		var linha: int = {"nucleo": 0, "registro": 1, "cell": 2}[kind]
+		UmArt.add_anim(an.sprite_frames, "default", "UM71_coletaveis", 4 if kind == "registro" else 6, 512, 512, 6, 8.0, true, linha)
+		an.centered = false
+		an.offset = -Vector2(256, 256) * UmArt.IMPORT
+		an.scale = Vector2.ONE * UmArt.NODE
+		an.play("default")
+		add_child(an)
+		art = an
+		if kind == "nucleo":
+			g.modulate = Color(UmArt.UNIVERSO, 0.7)
+	elif kind in ["modulo", "nucleo"]:
 		g.modulate = Color(0.35, 0.92, 1.0, 0.8) if kind == "modulo" else Color(1.0, 0.85, 0.45, 0.8)
 		g.scale = Vector2.ONE * 70.0 * 2.0 / 128.0
-	elif main.level != null and main.level.data.get("theme", "") == "lab" and kind in ["heal", "energy"]:
+	elif tema in ["lab", "deserto", "nivaria", "umbra"] and kind in ["heal", "energy"]:
 		art = Props.centered("kit_reparo" if kind == "heal" else "celula_energia", 0.42 if kind == "heal" else 0.4)
 		add_child(art)
 	z_index = 2
@@ -55,6 +86,10 @@ func _physics_process(dt: float) -> void:
 			position = position.move_toward(tgt, (500.0 + t * 400.0) * dt)
 	else:
 		position.y = base_y + sin(t * 2.5) * 5.0
+		if art is AnimatedSprite2D and kind in ["cell", "nucleo"]:
+			# a DF210 tem os quadros iguais: o brilho pulsa para o coletável não parecer parado
+			g.modulate.a = (0.55 if kind == "cell" else 0.8) * (0.7 + 0.3 * sin(t * 4.0))
+			art.modulate = Color.WHITE.lerp(Color(1.25, 1.2, 1.1), 0.5 + 0.5 * sin(t * 4.0))
 		if p != null and kind == "cell" and global_position.distance_to(p.global_position + Vector2(0, -24)) < 110.0:
 			position = position.move_toward(p.global_position + Vector2(0, -24), 500.0 * dt)
 			base_y = position.y

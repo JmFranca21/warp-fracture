@@ -1,7 +1,12 @@
 """Gera todos os efeitos sonoros (WAV) e músicas (OGG) do Warp Fracture por síntese.
 Sem amostras externas: tudo é oscilador + ruído + filtro + envelope.
-uso: python gen_audio.py <pasta_projeto> [--so-fuga]
+uso: python gen_audio.py <pasta_projeto> [--so-fuga | --so-fase2]
    --so-fuga: gera só os sons e a trilha da Fuga do Eco (v0.7), sem regravar o resto.
+   --so-fase2: gera só os sons e a trilha da Fase 2 (Deserto, portais e Forja-Mãe, v0.8).
+   --so-umbra: gera só os sons e a trilha de Umbra (Fase 4). A trilha é o tema do Laboratório tocado ao
+               contrário, mais grave e com eco (roteiro da Fase 4, seção 11); precisa do laboratorio.ogg.
+   --so-final: gera só os sons e as camadas do tema final (Câmara Central): uma base e um instrumento por
+               universo, todas com a mesma duração (tocam juntas e entram uma a uma), e o piano da Inversão.
 """
 import os, sys, subprocess
 import numpy as np
@@ -11,6 +16,9 @@ SR = 44100
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 OUT = ARGS[0] if ARGS else "."
 SO_FUGA = "--so-fuga" in sys.argv
+SO_FASE2 = "--so-fase2" in sys.argv
+SO_UMBRA = "--so-umbra" in sys.argv
+SO_FINAL = "--so-final" in sys.argv
 SFX = os.path.join(OUT, "assets/audio/sfx")
 MUS = os.path.join(OUT, "assets/audio/music")
 os.makedirs(SFX, exist_ok=True)
@@ -457,8 +465,192 @@ def fuga():
     ], master=0.8)
 
 
+# ------------------------------------------------------------------ Fase 2 (v0.8)
+def fase2():
+    global rng
+    rng = np.random.default_rng(2808)   # semente própria: não altera os sons anteriores
+    d = 0.9
+    save_wav("portal_abre", mix(sweep(180, 900, d, "saw", 0.7) * env(int(SR * d), 0.05, 0.3, 0.4, 0.3) * 0.3,
+                                osc(110, d) * env(int(SR * d), 0.1, 0.3, 0.6, 0.3) * 0.6,
+                                bp(noise(d), 800, 5000) * env(int(SR * d), 0.2, 0.2, 0.3, 0.3) * 0.4))
+    d = 1.0
+    save_wav("fenda_abre", mix(sweep(2600, 400, d, "saw", 0.5) * env(int(SR * d), 0.02, 0.3, 0.3, 0.4) * 0.3,
+                               osc(65, d) * env(int(SR * d), 0.1, 0.3, 0.7, 0.4) * 0.8,
+                               bp(noise(d), 1200, 7000) * env(int(SR * d), 0.01, 0.2, 0.2, 0.4) * 0.5))
+    d = 0.3
+    save_wav("arranque", mix(bp(noise(d), 300, 2500) * np.sin(np.linspace(0, np.pi, int(SR * d))) * 0.8,
+                             sweep(140, 260, d, "square", 0.8) * env(int(SR * d), 0.01, 0.2) * 0.2))
+    d = 0.45
+    save_wav("ima", mix(sweep(300, 1200, d, "sine", 0.6) * env(int(SR * d), 0.01, 0.2, 0.5, 0.15) * 0.5,
+                        osc(60, d, "square") * env(int(SR * d), 0.02, 0.2, 0.4, 0.15) * 0.2,
+                        osc(1800, d) * (0.5 + 0.5 * np.sin(np.linspace(0, 60, int(SR * d)))) * expdec(int(SR * d), 0.2) * 0.15))
+    d = 0.7
+    save_wav("pulso", mix(sweep(900, 80, d, "sine", 0.4) * expdec(int(SR * d), 0.25),
+                          lp(noise(d), 1200) * expdec(int(SR * d), 0.2) * 0.5,
+                          osc(55, d) * expdec(int(SR * d), 0.3) * 0.6))
+    d = 0.12
+    save_wav("rebite", mix(bp(noise(d), 1500, 6000) * expdec(int(SR * d), 0.02) * 0.7,
+                           sweep(900, 300, d, "square", 0.5) * expdec(int(SR * d), 0.03) * 0.3,
+                           osc(3200, d) * expdec(int(SR * d), 0.015) * 0.3))
+    d = 1.0
+    save_wav("esteira", mix(lp(noise(d), 700) * env(int(SR * d), 0.2, 0.3, 0.6, 0.2) * 0.6,
+                            osc(48, d, "saw") * env(int(SR * d), 0.2, 0.3, 0.6, 0.2) * 0.3))
+    d = 0.6
+    save_wav("trilho", mix(bp(noise(d), 2500, 8000) * env(int(SR * d), 0.02, 0.2, 0.5, 0.2) * 0.4,
+                           osc(220, d, "square") * env(int(SR * d), 0.05, 0.2, 0.3, 0.2) * 0.08))
+    d = 0.7
+    save_wav("martelo_carga", mix(sweep(120, 500, d, "saw", 1.5) * env(int(SR * d), 0.05, 0.3, 0.5, 0.1) * 0.35,
+                                  osc(60, d) * env(int(SR * d), 0.05, 0.3, 0.5, 0.1) * 0.5))
+    d = 0.9
+    save_wav("martelo", mix(sweep(140, 30, d) * expdec(int(SR * d), 0.2) * 1.2,
+                            lp(noise(d), 2500) * expdec(int(SR * d), 0.12),
+                            osc(410, d) * expdec(int(SR * d), 0.25) * 0.15,
+                            bp(noise(0.08), 3000, 8000) * expdec(int(SR * 0.08), 0.02) * 0.5), 0.95)
+    d = 1.0
+    save_wav("feixe_carga", mix(sweep(200, 2400, d, "saw", 1.4) * env(int(SR * d), 0.05, 0.1, 0.8, 0.05) * 0.25,
+                                osc(70, d) * env(int(SR * d), 0.1, 0.1, 0.7, 0.05) * 0.5))
+    d = 0.6
+    parts = [osc(f, d) * expdec(int(SR * d), tau) * a for f, tau, a in [(520, 0.15, 0.5), (1170, 0.1, 0.4), (2300, 0.06, 0.3)]]
+    save_wav("placas", mix(*parts, bp(noise(0.3), 600, 4000) * expdec(int(SR * 0.3), 0.06)))
+    # trilha do Deserto: lenta e quente, com percussão metálica (fábrica ao longe)
+    render_track("deserto", 92, 2, [
+        L_pad(0.24, 3, 1000, "tri"), L_bass(0.28, (1, 0, 0, 1, 0, 0, 1, 0), "saw", 420), L_marimba(0.10),
+        L_drums(0.32, kick=(1, 0, 0, 0, 1, 0, 0, 0), hat=(0, 0, 1, 0, 0, 1, 1, 0), shaker=True),
+    ], master=0.72)
+
+
+def umbra():
+    global rng
+    rng = np.random.default_rng(4404)   # semente própria: não altera os sons anteriores
+    d = 0.32   # Inversão: prato invertido (cresce e corta) com um grave que sobe
+    rev = (bp(noise(d), 2500, 9000) * expdec(int(SR * d), 0.08))[::-1]
+    save_wav("inversao", mix(rev * 0.6, sweep(70, 180, d, "sine", 0.6) * env(int(SR * d), 0.2, 0.05, 0.0, 0.02) * 0.7))
+    d = 0.22   # Atravessar: sopro rápido e abafado
+    save_wav("atravessar", mix(lp(noise(d), 1800) * np.sin(np.linspace(0, np.pi, int(SR * d))) * 0.8,
+                               sweep(600, 200, d, "sine", 0.6) * env(int(SR * d), 0.01, 0.15) * 0.25))
+    d = 0.3    # Toque Drenante: sucção para dentro (ruído que fecha) e um brilho que cai
+    save_wav("drenar", mix(lp_sweep(noise(d), 6000, 400) * env(int(SR * d), 0.01, 0.2, 0.3, 0.08) * 0.6,
+                           sweep(1400, 300, d, "tri", 0.7) * env(int(SR * d), 0.01, 0.2, 0.2, 0.08) * 0.25))
+    d = 1.2    # Eclipse: o mundo escurece (grave que desce, ruído que some)
+    save_wav("eclipse", mix(sweep(220, 45, d, "saw", 0.5) * env(int(SR * d), 0.02, 0.4, 0.4, 0.4) * 0.45,
+                            lp_sweep(noise(d), 4000, 200) * env(int(SR * d), 0.01, 0.3, 0.3, 0.4) * 0.5,
+                            osc(55, d) * env(int(SR * d), 0.05, 0.5, 0.5, 0.4) * 0.5))
+    d = 0.12   # Exposição: chiado curto (toca em pulsos enquanto a luz pega)
+    save_wav("exposicao", hp(noise(d), 3500) * np.sin(np.linspace(0, np.pi, int(SR * d))) * 0.6)
+    d = 0.35   # Lâmpada apagando e acendendo
+    save_wav("lampada_apaga", mix(sweep(1800, 200, d, "sine", 0.5) * expdec(int(SR * d), 0.12) * 0.5,
+                                  bp(noise(0.06), 2000, 8000) * expdec(int(SR * 0.06), 0.02) * 0.4))
+    save_wav("lampada_acende", mix(sweep(200, 1600, d, "sine", 1.5) * env(int(SR * d), 0.02, 0.1, 0.4, 0.15) * 0.35,
+                                   osc(3200, d) * env(int(SR * d), 0.2, 0.05, 0.3, 0.1) * 0.08))
+    d = 0.6    # Sombra Imitadora surgindo do chão e se desfazendo na luz
+    save_wav("sombra_surge", mix(sweep(60, 160, d, "saw", 0.8) * env(int(SR * d), 0.2, 0.2, 0.3, 0.2) * 0.4,
+                                 lp(noise(d), 900) * env(int(SR * d), 0.1, 0.3, 0.2, 0.2) * 0.5))
+    save_wav("sombra_desfaz", mix(hp(noise(d), 2000) * expdec(int(SR * d), 0.2) * 0.5,
+                                  sweep(900, 2600, d, "sine", 0.7) * expdec(int(SR * d), 0.18) * 0.25))
+    d = 0.4    # Olho Farol vendo o Espectro: dois toques agudos
+    a1 = osc(1320, 0.12) * expdec(int(SR * 0.12), 0.05)
+    save_wav("olho_alerta", mix(pad(a1, d), np.concatenate([np.zeros(int(SR * 0.14)), osc(1760, 0.12) * expdec(int(SR * 0.12), 0.05)]) * 0.9))
+    d = 0.5    # Espelho de Fase: grava (sino que sobe) e toca (sino que desce)
+    save_wav("espelho_grava", mix(sweep(600, 1400, d, "tri", 0.8) * env(int(SR * d), 0.01, 0.2, 0.3, 0.2) * 0.4,
+                                  osc(2400, d) * expdec(int(SR * d), 0.15) * 0.15))
+    save_wav("espelho_toca", mix(sweep(1400, 600, d, "tri", 0.8) * env(int(SR * d), 0.01, 0.2, 0.3, 0.2) * 0.4,
+                                 osc(1200, d) * expdec(int(SR * d), 0.2) * 0.15))
+    d = 0.45   # Porta de laje: arrasta (abre) e bate (fecha)
+    save_wav("porta_abre", mix(lp(noise(d), 900) * env(int(SR * d), 0.05, 0.3, 0.4, 0.1) * 0.6,
+                               osc(80, d, "saw") * env(int(SR * d), 0.05, 0.3, 0.3, 0.1) * 0.2))
+    save_wav("porta_fecha", mix(sweep(120, 40, 0.3) * expdec(int(SR * 0.3), 0.08) * 0.9,
+                                lp(noise(0.3), 1500) * expdec(int(SR * 0.3), 0.06) * 0.6))
+    d = 0.6    # Rasgo: brilho de aviso (chiado que cresce) e o bote (estalo grave)
+    save_wav("rasgo_aviso", mix(hp(noise(d), 1500) * env(int(SR * d), 0.5, 0.05, 0.0, 0.05) * 0.4,
+                                sweep(200, 900, d, "saw", 1.5) * env(int(SR * d), 0.5, 0.05, 0.0, 0.05) * 0.2))
+    save_wav("rasgo_bote", mix(sweep(300, 60, 0.35) * expdec(int(SR * 0.35), 0.1) * 0.9,
+                               bp(noise(0.35), 400, 3000) * expdec(int(SR * 0.35), 0.05) * 0.6))
+    # trilha de Umbra: o tema do Laboratório ao contrário, ~3 semitons abaixo, mais lento e com eco
+    src = os.path.join(MUS, "laboratorio.ogg")
+    if os.path.exists(src):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
+                        "areverse,asetrate=44100*0.84,aresample=44100,lowpass=f=2600,aecho=0.8:0.7:420|900:0.35|0.22,"
+                        "volume=0.85,afade=t=in:d=2", "-c:a", "libvorbis", "-q:a", "4",
+                        os.path.join(MUS, "umbra.ogg")], check=True)
+
+
+# ------------------------------------------------------------------ Câmara Central (final)
+def L_piano(vol=0.2, octv=4):
+    """O tema (MELODY) num piano simples, desde o começo, com a mão esquerda nos acordes."""
+    def f(out, beat, bar, bpc):
+        total = bar * bpc * len(PROG) * 2
+        t = 0.0
+        base = hz("A", octv)
+        while t < total - 1e-6:
+            for semi, b in MELODY:
+                d = b * beat
+                if t + d > total:
+                    break
+                fr = base * 2 ** (semi / 12)
+                n = int(SR * (d + 1.2))
+                sig = (osc(fr, n / SR) + 0.35 * osc(fr * 2, n / SR) + 0.12 * osc(fr * 3, n / SR)) * expdec(n, 0.55)
+                sig *= env(n, 0.004, 0.2, 0.6, 0.4)
+                add(out, t, sig * vol)
+                t += d
+        for t0, root, ints, dd in chords_iter(beat, bar, bpc):
+            for k, fr in enumerate(chord_freqs(root, ints, 3)):
+                n = int(SR * (dd + 0.8))
+                add(out, t0 + k * 0.05, osc(fr, n / SR) * expdec(n, 0.9) * vol * 0.35)
+    return f
+
+
+def final_():
+    global rng
+    rng = np.random.default_rng(5505)   # semente própria: não altera os sons anteriores
+    # troca de forma no Seletor de Dobra: um acorde por universo (roteiro, seção 11)
+    def acorde(freqs, d, kind="sine", tau=0.35):
+        return mix(*[osc(f, d, kind) * expdec(int(SR * d), tau) * 0.5 for f in freqs])
+    d = 0.55
+    save_wav("forma_human", mix(acorde([hz("A", 4), hz("C#", 5), hz("E", 5)], d, "tri", 0.25),
+                                sweep(800, 2400, 0.12, "sine") * expdec(int(SR * 0.12), 0.04) * 0.2))
+    save_wav("forma_lince", mix(acorde([hz("E", 5), hz("G#", 5), hz("B", 5)], d, "sine", 0.3),
+                                bp(noise(d), 4000, 9000) * expdec(int(SR * d), 0.08) * 0.2))
+    save_wav("forma_automato", mix(acorde([hz("D", 4), hz("F#", 4), hz("A", 4)], d, "square", 0.12) * 0.6,
+                                   bp(noise(0.08), 600, 3000) * expdec(int(SR * 0.08), 0.02) * 0.8))
+    save_wav("forma_yeti", mix(acorde([hz("F", 3), hz("A", 3), hz("C", 4)], d, "tri", 0.4),
+                               osc(hz("C", 6), d) * expdec(int(SR * d), 0.2) * 0.2))
+    rev = acorde([hz("G", 4), hz("B", 4), hz("D", 5)], d, "saw", 0.3)[::-1]
+    save_wav("forma_espectro", mix(lp(rev, 2500) * 0.7, sweep(90, 60, d) * env(int(SR * d), 0.3, 0.1, 0.4, 0.1) * 0.4))
+    # bolhas (o quinto sinal, depois dos créditos)
+    d = 1.2
+    b = np.zeros(int(SR * d))
+    for k in range(9):
+        i = int(rng.uniform(0, d * 0.85) * SR)
+        f0 = rng.uniform(300, 900)
+        x = sweep(f0, f0 * 2.2, 0.07) * expdec(int(SR * 0.07), 0.03)
+        b[i:i + len(x)] += x[: len(b) - i]
+    save_wav("bolhas", lp(b, 4000))
+    # camadas do tema final: todas com a mesma progressão, andamento e duração
+    bpm, bpc = 96, 2
+    render_track("final_base", bpm, bpc, [L_pad(0.3, 3, 1100), L_bass(0.32, (1, 0, 0, 1, 0, 0, 1, 0)),
+                                         L_drums(0.28, kick=(1, 0, 0, 0, 1, 0, 0, 0), hat=(0, 0, 0, 0, 0, 0, 0, 0))], master=0.7)
+    render_track("final_verd", bpm, bpc, [L_marimba(0.13), L_melody(0.2, 5)], master=0.6)
+    render_track("final_def", bpm, bpc, [L_drums(0.6, kick=(1, 0, 1, 0, 1, 0, 1, 1), hat=(1, 1, 1, 1, 1, 1, 1, 1),
+                                                 snare=(0, 0, 1, 0, 0, 0, 1, 0))], master=0.55)
+    render_track("final_niv", bpm, bpc, [L_arp(0.14, 6, "sine", 4, 0.4)], master=0.5)
+    render_track("final_umb", bpm, bpc, [L_pad(0.4, 4, 1800, "tri")], master=0.5)
+    render_track("final_piano", 72, bpc, [L_piano(0.25, 4)], master=0.6)
+
+
+if SO_FINAL:
+    final_()
+    sys.exit(0)
+if SO_UMBRA:
+    umbra()
+    sys.exit(0)
+if SO_FASE2:
+    fase2()
+    sys.exit(0)
 if not SO_FUGA:
     sfx()
     print("efeitos:", len(os.listdir(SFX)))
     music()
 fuga()
+fase2()
+umbra()
+final_()

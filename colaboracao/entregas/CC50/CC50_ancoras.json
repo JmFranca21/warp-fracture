@@ -1,0 +1,27 @@
+{
+  "id": "CC50",
+  "referencia": "UM05/ENTREGA.md e UM05/UM05_esquema_arena.png",
+  "convencao": "Coordenadas inteiras nas bordas dos pixels, origem no canto superior esquerdo. Retângulo com limite direito e inferior exclusivos.",
+  "variacoes": ["CC50_camara.png", "CC50_ato_iii.png"],
+  "dimensoes_png": [3200, 1800],
+  "escala_uniforme_no_jogo": 0.5,
+  "origem_global_jogo": [1760, -900],
+  "centro_anel_png": [1600, 840],
+  "centro_anel_global_jogo": [2560, -480],
+  "bordas_png": {
+    "esquerda": [[0, 0], [0, 1800]],
+    "direita": [[3200, 0], [3200, 1800]],
+    "topo": [[0, 0], [3200, 0]],
+    "apoio": [[0, 1800], [3200, 1800]]
+  },
+  "apoio_global_y": 0,
+  "plataformas_face_superior_png": [[460, 1200], [2220, 1200]],
+  "poleiros_face_superior_png": [[0, 680], [2920, 680]],
+  "entrada_esquerda_vertice_alto_png": [0, 1480],
+  "encaixe_lampadas_png": [[720, 960], [2480, 960]],
+  "encaixe_farol_png": [1600, 40],
+  "alinhamento_horizontal_poco_png": [700, 2500],
+  "vao_vertical_ate_base_do_poco_jogo": 60,
+  "repetir_x": false,
+  "repetir_y": false
+}

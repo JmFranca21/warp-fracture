@@ -1,0 +1,1395 @@
+[gd_scene load_steps=86 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_ejhud"]
+[ext_resource type="Script" path="res://scripts/sign.gd" id="2_nm50m"]
+[ext_resource type="Script" path="res://scripts/rift.gd" id="3_wplc2"]
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="4_mgonp"]
+[ext_resource type="Script" path="res://scripts/um_lampada.gd" id="5_wdqgp"]
+[ext_resource type="Script" path="res://scripts/um_farol.gd" id="6_ljaxs"]
+[ext_resource type="Script" path="res://scripts/um_membrana.gd" id="7_51rhp"]
+[ext_resource type="Script" path="res://scripts/um_lanterna.gd" id="8_1bmcb"]
+[ext_resource type="Script" path="res://scripts/um_relogio.gd" id="9_o47uj"]
+[ext_resource type="Script" path="res://scripts/um_ponteiro.gd" id="10_al6ee"]
+[ext_resource type="Script" path="res://scripts/um_sombra.gd" id="11_e23kn"]
+[ext_resource type="Script" path="res://scripts/um_rasga.gd" id="12_c8q0h"]
+[ext_resource type="Script" path="res://scripts/um_olho.gd" id="13_e0nep"]
+[ext_resource type="Script" path="res://scripts/umbra.gd" id="14_igbqe"]
+[ext_resource type="Shader" path="res://scripts/borda_suave.gdshader" id="15_2rxg1"]
+[ext_resource type="Texture2D" path="res://assets/umbra/UM53_instante.webp" id="16_p23hk"]
+[ext_resource type="Texture2D" path="res://assets/umbra/UM53_anel.webp" id="17_yqekm"]
+[ext_resource type="Texture2D" path="res://assets/umbra/UM54_coracao.webp" id="18_f6ygi"]
+[ext_resource type="Script" path="res://scripts/um_terreno.gd" id="19_rd5as"]
+[ext_resource type="Script" path="res://scripts/um_ponte.gd" id="20_6pfwm"]
+[ext_resource type="Script" path="res://scripts/um_instante.gd" id="21_bnr2v"]
+[ext_resource type="Script" path="res://scripts/um_destroco.gd" id="22_65qjq"]
+[ext_resource type="Script" path="res://scripts/previa_editor.gd" id="23_cwjyg"]
+
+[sub_resource type="Gradient" id="Gradient_kksf1"]
+colors = PackedColorArray(0.00784314, 0.0392157, 0.054902, 1, 0.0627451, 0.219608, 0.227451, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_e6hbb"]
+gradient = SubResource("Gradient_kksf1")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_doufg"]
+size = Vector2(1100, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6c03w"]
+size = Vector2(260, 210)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k5pol"]
+size = Vector2(240, 270)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kylil"]
+size = Vector2(1400, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_opd4c"]
+size = Vector2(2200, 130)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ylofn"]
+size = Vector2(400, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cmrt7"]
+size = Vector2(1600, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tqxki"]
+size = Vector2(450, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w2cd6"]
+size = Vector2(400, 220)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qw2jj"]
+size = Vector2(1900, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ncygr"]
+size = Vector2(750, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h1mr7"]
+size = Vector2(1250, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5nmo4"]
+size = Vector2(160, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uuwto"]
+size = Vector2(1700, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mlpf0"]
+size = Vector2(160, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6mxtd"]
+size = Vector2(300, 110)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vbs6x"]
+size = Vector2(900, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gdg6b"]
+size = Vector2(500, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4wu15"]
+size = Vector2(90, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ilvi1"]
+size = Vector2(120, 110)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fk5pk"]
+size = Vector2(400, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qtgga"]
+size = Vector2(90, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ojyaw"]
+size = Vector2(80, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mra4x"]
+size = Vector2(90, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p3rqo"]
+size = Vector2(600, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oum2f"]
+size = Vector2(400, 110)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7nhq2"]
+size = Vector2(120, 110)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sbnfx"]
+size = Vector2(250, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m5o83"]
+size = Vector2(130, 290)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5j4cn"]
+size = Vector2(120, 420)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qrkqa"]
+size = Vector2(360, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_my46c"]
+size = Vector2(500, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uca4x"]
+size = Vector2(240, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_56ojk"]
+size = Vector2(900, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nh0n2"]
+size = Vector2(800, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2sheu"]
+size = Vector2(700, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ekfq5"]
+size = Vector2(700, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ln35i"]
+size = Vector2(2300, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1ccu0"]
+size = Vector2(500, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vct32"]
+size = Vector2(500, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ust02"]
+size = Vector2(700, 40)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81mqd"]
+shader = ExtResource("15_2rxg1")
+shader_parameter/borda_x = null
+shader_parameter/borda_y = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xmmes"]
+shader = ExtResource("15_2rxg1")
+shader_parameter/borda_x = null
+shader_parameter/borda_y = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_01bv2"]
+shader = ExtResource("15_2rxg1")
+shader_parameter/borda_x = null
+shader_parameter/borda_y = null
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uuvhd"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(0, 0, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bv17t"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(800, 0, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mqm4s"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(0, 800, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8ij4n"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(800, 800, 800, 800)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wsxna"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uuvhd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bv17t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mqm4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8ij4n")
+}],
+"loop": true,
+"name": &"anel",
+"speed": 5.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r6fol"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(0, 0, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ps88o"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(800, 0, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qeqpt"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(0, 800, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bgvc0"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(800, 800, 800, 800)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_j23e0"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r6fol")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ps88o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qeqpt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bgvc0")
+}],
+"loop": true,
+"name": &"anel",
+"speed": 5.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ulc20"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(0, 0, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_opy40"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(800, 0, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_00f6d"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(0, 800, 800, 800)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8xik8"]
+atlas = ExtResource("17_yqekm")
+region = Rect2(800, 800, 800, 800)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_x5be7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ulc20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_opy40")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_00f6d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8xik8")
+}],
+"loop": true,
+"name": &"anel",
+"speed": 5.0
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j5q0y"]
+shader = ExtResource("15_2rxg1")
+shader_parameter/borda_x = null
+shader_parameter/borda_y = null
+
+[node name="Umbra" type="Node2D"]
+script = ExtResource("1_ejhud")
+montada = true
+nome = "UMBRA"
+subtitulo = "O Avesso"
+tema = "umbra"
+forma = "espectro"
+limites = Rect2(-300, -700, 27400, 1800)
+kill_y = 1050.0
+salas = [["chegada", Rect2(-300, -400, 2850, 1500), "Chegada"], ["inversao", Rect2(2550, -400, 3150, 1500), "Inversão"], ["luz", Rect2(5700, -400, 3100, 1500), "A luz"], ["sombra", Rect2(8800, -400, 2650, 1500), "A Sombra"], ["atravessar", Rect2(11450, -400, 2600, 1500), "Atravessar"], ["farois", Rect2(14050, -400, 4550, 1500), "Os Faróis"], ["instante", Rect2(18600, -700, 5400, 1800), "O Instante"], ["coracao", Rect2(24000, -700, 3100, 1800), "O Coração"]]
+porta_requer = []
+chefe = {}
+
+[node name="Ceu" type="CanvasLayer" parent="."]
+layer = -20
+
+[node name="Gradiente" type="TextureRect" parent="Ceu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("GradientTexture2D_e6hbb")
+expand_mode = 1
+
+[node name="Solido_01" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_01"]
+position = Vector2(250, 780)
+shape = SubResource("RectangleShape2D_doufg")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_02" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_02"]
+position = Vector2(1130, 755)
+shape = SubResource("RectangleShape2D_6c03w")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_03" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_03"]
+position = Vector2(1570, 725)
+shape = SubResource("RectangleShape2D_k5pol")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_04" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_04"]
+position = Vector2(2750, 780)
+shape = SubResource("RectangleShape2D_kylil")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_05" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_05"]
+position = Vector2(3800, 315)
+shape = SubResource("RectangleShape2D_opd4c")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_06" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_06"]
+position = Vector2(4350, 780)
+shape = SubResource("RectangleShape2D_ylofn")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_07" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_07"]
+position = Vector2(5800, 780)
+shape = SubResource("RectangleShape2D_cmrt7")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_08" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_08"]
+position = Vector2(6975, 780)
+shape = SubResource("RectangleShape2D_tqxki")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_09" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_09"]
+position = Vector2(7550, 750)
+shape = SubResource("RectangleShape2D_w2cd6")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_10" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_10"]
+position = Vector2(8850, 780)
+shape = SubResource("RectangleShape2D_qw2jj")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_11" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_11"]
+position = Vector2(10325, 780)
+shape = SubResource("RectangleShape2D_ncygr")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_12" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_12"]
+position = Vector2(11475, 780)
+shape = SubResource("RectangleShape2D_h1mr7")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_13" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_13"]
+position = Vector2(11810, 340)
+shape = SubResource("RectangleShape2D_5nmo4")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_14" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_14"]
+position = Vector2(13100, 780)
+shape = SubResource("RectangleShape2D_uuwto")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_15" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_15"]
+position = Vector2(13160, 340)
+shape = SubResource("RectangleShape2D_mlpf0")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_16" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_16"]
+position = Vector2(13600, 355)
+shape = SubResource("RectangleShape2D_6mxtd")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_17" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_17"]
+position = Vector2(14550, 780)
+shape = SubResource("RectangleShape2D_vbs6x")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_18" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_18"]
+position = Vector2(15250, 930)
+shape = SubResource("RectangleShape2D_gdg6b")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_19" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_19"]
+position = Vector2(15045, 840)
+shape = SubResource("RectangleShape2D_4wu15")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_20" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_20"]
+position = Vector2(15250, 395)
+shape = SubResource("RectangleShape2D_ilvi1")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_21" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_21"]
+position = Vector2(15700, 780)
+shape = SubResource("RectangleShape2D_fk5pk")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_22" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_22"]
+position = Vector2(16300, 410)
+shape = SubResource("RectangleShape2D_qtgga")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_23" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_23"]
+position = Vector2(16120, 580)
+shape = SubResource("RectangleShape2D_ojyaw")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_24" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_24"]
+position = Vector2(16525, 580)
+shape = SubResource("RectangleShape2D_mra4x")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_25" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_25"]
+position = Vector2(17100, 780)
+shape = SubResource("RectangleShape2D_p3rqo")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_26" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_26"]
+position = Vector2(17100, 315)
+shape = SubResource("RectangleShape2D_oum2f")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_27" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_27"]
+position = Vector2(17750, 195)
+shape = SubResource("RectangleShape2D_7nhq2")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_28" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_28"]
+position = Vector2(18225, 780)
+shape = SubResource("RectangleShape2D_sbnfx")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_29" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_29"]
+position = Vector2(18415, 715)
+shape = SubResource("RectangleShape2D_m5o83")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_30" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_30"]
+position = Vector2(18540, 650)
+shape = SubResource("RectangleShape2D_5j4cn")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_31" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_31"]
+position = Vector2(18780, 380)
+shape = SubResource("RectangleShape2D_qrkqa")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_32" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_32"]
+position = Vector2(19210, 320)
+shape = SubResource("RectangleShape2D_my46c")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_33" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_33"]
+position = Vector2(19580, -100)
+shape = SubResource("RectangleShape2D_uca4x")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_34" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_34"]
+position = Vector2(20850, -100)
+shape = SubResource("RectangleShape2D_56ojk")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_35" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_35"]
+position = Vector2(21700, -100)
+shape = SubResource("RectangleShape2D_nh0n2")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_36" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_36"]
+position = Vector2(23650, -100)
+shape = SubResource("RectangleShape2D_2sheu")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_37" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_37"]
+position = Vector2(24350, -100)
+shape = SubResource("RectangleShape2D_ekfq5")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_38" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_38"]
+position = Vector2(25850, -445)
+shape = SubResource("RectangleShape2D_ln35i")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_39" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_39"]
+position = Vector2(24950, -100)
+shape = SubResource("RectangleShape2D_1ccu0")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_40" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_40"]
+position = Vector2(25750, -100)
+shape = SubResource("RectangleShape2D_vct32")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Solido_41" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Colisao" type="CollisionShape2D" parent="Solido_41"]
+position = Vector2(26650, -100)
+shape = SubResource("RectangleShape2D_ust02")
+debug_color = Color(0.3, 0.85, 1, 0.12)
+
+[node name="Objetos" type="Node2D" parent="."]
+z_index = 2
+
+[node name="Placa_01" type="Area2D" parent="Objetos"]
+position = Vector2(500, 690)
+script = ExtResource("2_nm50m")
+text = "Espaço: pular.
+Segure no ar: planar."
+theme = "umbra"
+
+[node name="Placa_02" type="Area2D" parent="Objetos"]
+position = Vector2(2780, 690)
+script = ExtResource("2_nm50m")
+text = "K / clique direito: Inversão.
+Uma no ar; recarrega ao pousar."
+theme = "umbra"
+
+[node name="Placa_03" type="Area2D" parent="Objetos"]
+position = Vector2(5950, 690)
+script = ExtResource("2_nm50m")
+text = "J / clique: Toque Drenante.
+Apaga a Lâmpada por 6 s e dá energia."
+theme = "umbra"
+
+[node name="Placa_04" type="Area2D" parent="Objetos"]
+position = Vector2(11550, 690)
+script = ExtResource("2_nm50m")
+text = "Shift: Atravessar.
+Passa pelas Membranas e ignora a luz."
+theme = "umbra"
+
+[node name="Placa_05" type="Area2D" parent="Objetos"]
+position = Vector2(14200, 690)
+script = ExtResource("2_nm50m")
+text = "F: Eclipse (1/3 da energia).
+Apaga a luz em volta por 4 s."
+theme = "umbra"
+
+[node name="Placa_06" type="Area2D" parent="Objetos"]
+position = Vector2(18720, 290)
+script = ExtResource("2_nm50m")
+text = "Relógio: E para usar.
+A / D: voltar e avançar o tempo."
+theme = "umbra"
+
+[node name="Placa_07" type="Area2D" parent="Objetos"]
+position = Vector2(20200, -130)
+script = ExtResource("2_nm50m")
+text = "Com o Ponteiro: segure E
+para voltar o tempo."
+theme = "umbra"
+
+[node name="Placa_08" type="Area2D" parent="Objetos"]
+position = Vector2(21400, -130)
+script = ExtResource("2_nm50m")
+text = "A Contagem: no fim, o clarão.
+Atrás de um destroço, ou volte o tempo."
+theme = "umbra"
+
+[node name="Placa_09" type="Area2D" parent="Objetos"]
+position = Vector2(23850, -130)
+script = ExtResource("2_nm50m")
+text = "O ponto zero. Aqui a explosão começou."
+theme = "umbra"
+
+[node name="FendaDeChegada_01" type="Area2D" parent="Objetos"]
+position = Vector2(40, 690)
+script = ExtResource("3_wplc2")
+target = "lab"
+theme = "lab"
+
+[node name="Item_um_c0" type="Area2D" parent="Objetos"]
+position = Vector2(1130, 620)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c0"
+respawn = 0.0
+
+[node name="Item_um_c1" type="Area2D" parent="Objetos"]
+position = Vector2(1570, 560)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c1"
+respawn = 0.0
+
+[node name="Item_um_c2" type="Area2D" parent="Objetos"]
+position = Vector2(1870, 480)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c2"
+respawn = 0.0
+
+[node name="Item_um_c3" type="Area2D" parent="Objetos"]
+position = Vector2(3000, 408)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c3"
+respawn = 0.0
+
+[node name="Item_um_c4" type="Area2D" parent="Objetos"]
+position = Vector2(3800, 408)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c4"
+respawn = 0.0
+
+[node name="Item_um_c5" type="Area2D" parent="Objetos"]
+position = Vector2(4350, 670)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c5"
+respawn = 0.0
+
+[node name="Item_um_c6" type="Area2D" parent="Objetos"]
+position = Vector2(4750, 408)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c6"
+respawn = 0.0
+
+[node name="Item_um_c7" type="Area2D" parent="Objetos"]
+position = Vector2(6680, 600)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c7"
+respawn = 0.0
+
+[node name="Item_um_c8" type="Area2D" parent="Objetos"]
+position = Vector2(7275, 560)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c8"
+respawn = 0.0
+
+[node name="Item_um_c9" type="Area2D" parent="Objetos"]
+position = Vector2(7825, 560)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c9"
+respawn = 0.0
+
+[node name="Item_um_c10" type="Area2D" parent="Objetos"]
+position = Vector2(10550, 670)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c10"
+respawn = 0.0
+
+[node name="Item_um_c11" type="Area2D" parent="Objetos"]
+position = Vector2(11700, 670)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c11"
+respawn = 0.0
+
+[node name="Item_um_c12" type="Area2D" parent="Objetos"]
+position = Vector2(12450, 670)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c12"
+respawn = 0.0
+
+[node name="Item_um_c13" type="Area2D" parent="Objetos"]
+position = Vector2(13400, 670)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c13"
+respawn = 0.0
+
+[node name="Item_um_c14" type="Area2D" parent="Objetos"]
+position = Vector2(14700, 670)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c14"
+respawn = 0.0
+
+[node name="Item_um_c15" type="Area2D" parent="Objetos"]
+position = Vector2(16300, 640)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c15"
+respawn = 0.0
+
+[node name="Item_um_c16" type="Area2D" parent="Objetos"]
+position = Vector2(17650, 640)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c16"
+respawn = 0.0
+
+[node name="Item_um_c17" type="Area2D" parent="Objetos"]
+position = Vector2(18800, 270)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c17"
+respawn = 0.0
+
+[node name="Item_um_c18" type="Area2D" parent="Objetos"]
+position = Vector2(19200, 270)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c18"
+respawn = 0.0
+
+[node name="Item_um_c19" type="Area2D" parent="Objetos"]
+position = Vector2(20050, -150)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c19"
+respawn = 0.0
+
+[node name="Item_um_c20" type="Area2D" parent="Objetos"]
+position = Vector2(20850, -150)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c20"
+respawn = 0.0
+
+[node name="Item_um_c21" type="Area2D" parent="Objetos"]
+position = Vector2(21900, -150)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c21"
+respawn = 0.0
+
+[node name="Item_um_c22" type="Area2D" parent="Objetos"]
+position = Vector2(22700, -260)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c22"
+respawn = 0.0
+
+[node name="Item_um_c23" type="Area2D" parent="Objetos"]
+position = Vector2(23600, -150)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c23"
+respawn = 0.0
+
+[node name="Item_um_c24" type="Area2D" parent="Objetos"]
+position = Vector2(25350, -390)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c24"
+respawn = 0.0
+
+[node name="Item_um_c25" type="Area2D" parent="Objetos"]
+position = Vector2(26150, -390)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c25"
+respawn = 0.0
+
+[node name="Item_um_c26" type="Area2D" parent="Objetos"]
+position = Vector2(26600, -150)
+script = ExtResource("4_mgonp")
+kind = "cell"
+pid = "um_c26"
+respawn = 0.0
+
+[node name="Item_um_nucleo1" type="Area2D" parent="Objetos"]
+position = Vector2(4880, 408)
+script = ExtResource("4_mgonp")
+kind = "nucleo"
+pid = "um_nucleo1"
+respawn = 0.0
+
+[node name="Item_um_nucleo2" type="Area2D" parent="Objetos"]
+position = Vector2(13720, 438)
+script = ExtResource("4_mgonp")
+kind = "nucleo"
+pid = "um_nucleo2"
+respawn = 0.0
+
+[node name="Item_um_nucleo3" type="Area2D" parent="Objetos"]
+position = Vector2(17250, 398)
+script = ExtResource("4_mgonp")
+kind = "nucleo"
+pid = "um_nucleo3"
+respawn = 0.0
+
+[node name="Item_log_14" type="Area2D" parent="Objetos"]
+position = Vector2(7660, 610)
+script = ExtResource("4_mgonp")
+kind = "registro"
+pid = "log_14"
+respawn = 0.0
+
+[node name="Item_log_15" type="Area2D" parent="Objetos"]
+position = Vector2(20990, -420)
+script = ExtResource("4_mgonp")
+kind = "registro"
+pid = "log_15"
+respawn = 0.0
+
+[node name="Item_log_16" type="Area2D" parent="Objetos"]
+position = Vector2(23460, -150)
+script = ExtResource("4_mgonp")
+kind = "registro"
+pid = "log_16"
+respawn = 0.0
+
+[node name="Lampada_01" type="Node2D" parent="Objetos"]
+position = Vector2(6250, 625)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_02" type="Node2D" parent="Objetos"]
+position = Vector2(7000, 625)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_03" type="Node2D" parent="Objetos"]
+position = Vector2(7550, 565)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_04" type="Node2D" parent="Objetos"]
+position = Vector2(8050, 625)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_05" type="Node2D" parent="Objetos"]
+position = Vector2(8350, 625)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_06" type="Node2D" parent="Objetos"]
+position = Vector2(9500, 625)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_07" type="Node2D" parent="Objetos"]
+position = Vector2(11200, 470)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_08" type="Node2D" parent="Objetos"]
+position = Vector2(12000, 625)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Lampada_09" type="Node2D" parent="Objetos"]
+position = Vector2(14350, 625)
+script = ExtResource("5_wdqgp")
+t_max = 0.0
+sala_id = ""
+
+[node name="Farol_01" type="Node2D" parent="Objetos"]
+position = Vector2(15250, 468)
+script = ExtResource("6_ljaxs")
+cfg = {
+"abertura": 6.0,
+"alcance": 420.0,
+"amplitude": 35.0,
+"modo": "pendulo",
+"pendurado": true,
+"periodo": 5.0,
+"pos": Vector2(15250, 468)
+}
+
+[node name="Farol_02" type="Node2D" parent="Objetos"]
+position = Vector2(16300, 360)
+script = ExtResource("6_ljaxs")
+cfg = {
+"abertura": 7.0,
+"alcance": 720.0,
+"fase": 0.15,
+"modo": "gira",
+"periodo": 8.0,
+"pos": Vector2(16300, 360)
+}
+
+[node name="Farol_03" type="Node2D" parent="Objetos"]
+position = Vector2(17750, 268)
+script = ExtResource("6_ljaxs")
+cfg = {
+"abertura": 6.0,
+"alcance": 560.0,
+"amplitude": 52.0,
+"modo": "pendulo",
+"pendurado": true,
+"periodo": 7.0,
+"pos": Vector2(17750, 268)
+}
+
+[node name="Membrana_01" type="StaticBody2D" parent="Objetos"]
+script = ExtResource("7_51rhp")
+rect = Rect2(11800, 400, 24, 300)
+oculta = false
+
+[node name="Membrana_02" type="StaticBody2D" parent="Objetos"]
+script = ExtResource("7_51rhp")
+rect = Rect2(13150, 400, 24, 300)
+oculta = false
+
+[node name="LanternaNegra_01" type="Area2D" parent="Objetos"]
+position = Vector2(2300, 700)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_02" type="Area2D" parent="Objetos"]
+position = Vector2(5450, 700)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_03" type="Area2D" parent="Objetos"]
+position = Vector2(8650, 700)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_04" type="Area2D" parent="Objetos"]
+position = Vector2(11420, 700)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_05" type="Area2D" parent="Objetos"]
+position = Vector2(13850, 700)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_06" type="Area2D" parent="Objetos"]
+position = Vector2(18200, 700)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_07" type="Area2D" parent="Objetos"]
+position = Vector2(20500, -120)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_08" type="Area2D" parent="Objetos"]
+position = Vector2(23660, -120)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="LanternaNegra_09" type="Area2D" parent="Objetos"]
+position = Vector2(24100, -120)
+script = ExtResource("8_1bmcb")
+theme = "umbra"
+
+[node name="RelogioDoInstante_c1" type="Area2D" parent="Objetos"]
+position = Vector2(18880, 300)
+script = ExtResource("9_o47uj")
+sala_id = "c1"
+theme = "umbra"
+
+[node name="PonteiroDoRelogio" type="Area2D" parent="Objetos"]
+position = Vector2(19600, -120)
+script = ExtResource("10_al6ee")
+theme = "umbra"
+
+[node name="Entidades" type="Node2D" parent="."]
+z_index = 5
+
+[node name="Sombra_01" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(9000, 700)
+script = ExtResource("11_e23kn")
+atraso = 1.0
+ensaio = true
+
+[node name="Sombra_02" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(10050, 700)
+script = ExtResource("11_e23kn")
+atraso = 1.0
+ensaio = false
+
+[node name="Sombra_03" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(10250, 700)
+script = ExtResource("11_e23kn")
+atraso = 1.6
+ensaio = false
+
+[node name="RasgaVao_01" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(12650, 700)
+script = ExtResource("12_c8q0h")
+dir = Vector2(0, -1)
+
+[node name="RasgaVao_02" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(13600, 410)
+script = ExtResource("12_c8q0h")
+dir = Vector2(0, 1)
+
+[node name="RasgaVao_03" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(25300, -420)
+script = ExtResource("12_c8q0h")
+dir = Vector2(0, 1)
+
+[node name="RasgaVao_04" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(26600, -120)
+script = ExtResource("12_c8q0h")
+dir = Vector2(0, -1)
+
+[node name="OlhoFarol_01" type="CharacterBody2D" parent="Entidades"]
+position = Vector2(17100, 432)
+script = ExtResource("13_e0nep")
+base_deg = 100.0
+
+[node name="Efeitos" type="Node2D" parent="."]
+z_index = 8
+
+[node name="Umbra" type="Node2D" parent="."]
+script = ExtResource("14_igbqe")
+montada = true
+cfg = {
+"coracao": {
+"dobras": [[Rect2(25080, -420, 100, 300), -1.0], [Rect2(25520, -420, 100, 300), 1.0], [Rect2(25880, -420, 100, 300), -1.0], [Rect2(26320, -420, 100, 300), 1.0]],
+"fim": 26750.0,
+"fragmento": Vector2(24460, -165),
+"fundo": Vector2(23660.5, -503.5),
+"lampadas": [Vector2(25750, -230), Vector2(26480, -300)],
+"membranas": [Rect2(25400, -420, 24, 300), Rect2(26120, -420, 24, 300)],
+"paradas": [25660.0, 26450.0, 26750.0]
+},
+"correntes": [],
+"falas": [[-300, 1900, "um_f_chegada", ["IRIS: \"Umbra, o avesso dos mundos. Aqui você é o Espectro.\"", "IRIS: \"Segure o pulo no ar para planar. Vamos com calma: cada coisa nova, eu explico.\""], "Siga em frente (segure o pulo para planar)"], [1900, 2650, "um_f_lanterna", ["IRIS: \"Uma Lanterna Negra. Ela cura, guarda o caminho e tira a luz que ficou em você. Use com E.\""], "Acenda a Lanterna Negra (E)"], [2650, 4100, "um_f_inversao", ["IRIS: \"Aqui o teto também é chão. Aperte K: a gravidade vira e você cai para cima.\"", "IRIS: \"K de novo volta ao normal. Uma Inversão por salto: ela recarrega quando você pousa.\""], "Inverta (K) e cruze o abismo pelo teto"], [4100, 5000, "um_f_inversao2", ["IRIS: \"O teto acaba logo ali. Saia andando e inverta no ar para cair do outro lado.\""], "No fim do teto, inverta no ar (K)"], [5000, 5750, "", [], "Descanse na Lanterna Negra (E)"], [5750, 6650, "um_f_luz", ["IRIS: \"Uma Lâmpada de Fase. A luz dela te desfaz: veja o olho no canto da tela encher.\"", "IRIS: \"Encoste e use o Toque Drenante (J). Ela apaga por seis segundos e te dá energia. Aqui é seguro: pode testar.\""], "Apague a Lâmpada com o Toque (J)"], [6650, 8450, "um_f_luz2", ["IRIS: \"Daqui em diante a luz fere de verdade. As Lâmpadas voltam a acender: apague e passe sem parar.\""], "Atravesse o campo de Lâmpadas"], [8450, 8800, "", [], "Descanse na Lanterna Negra (E)"], [8800, 9800, "um_f_sombra", ["IRIS: \"Uma Sombra Imitadora. Ela repete o que você faz, um segundo depois.\"", "IRIS: \"No escuro o Toque não pega nela. Só a luz a desfaz: passe pela Lâmpada sem parar e deixe ela vir atrás.\"", "IRIS: \"Esta é só um eco fraco, não machuca. As próximas machucam.\""], "Leve a Sombra até a luz"], [9800, 11250, "um_f_sombra2", ["IRIS: \"Duas Sombras. Se você parar, elas te alcançam. A Lâmpada está mais à frente.\""], "Leve as duas Sombras até a Lâmpada"], [11250, 11450, "", [], "Descanse na Lanterna Negra (E)"], [11450, 12150, "um_f_atravessar", ["IRIS: \"Uma Membrana. Andando, ela segura você.\"", "IRIS: \"Shift: Atravessar. Por um instante você vira sombra: passa pela Membrana, e a luz não pega.\""], "Atravesse a Membrana (Shift)"], [12150, 14050, "um_f_rasga", ["IRIS: \"Um Rasga-Vão mora naquele rasgo. Quando ele brilhar, saia da linha ou Atravesse.\"", "IRIS: \"Depois do bote ele fica preso uns segundos. É a hora de drenar.\""], "Passe pelos Rasga-Vãos"], [14050, 15500, "um_f_farol", ["IRIS: \"A Ponte de Sombra só existe onde a luz não bate. O Farol abre buracos nela.\"", "IRIS: \"F: Eclipse. Gasta um terço da energia e apaga toda a luz em volta por quatro segundos. Sem energia? Drene a Lâmpada.\""], "Use o Eclipse (F) e cruze a Ponte"], [15500, 16800, "um_f_farol2", ["IRIS: \"Agora não tem chão embaixo. Passe no escuro, ou faça o escuro.\""], "Cruze a Ponte sob o Farol"], [16800, 17400, "um_f_olho", ["IRIS: \"Um Olho Farol. De frente, ele te prende na luz. Chegue por cima, invertida no teto, e drene.\""], "Drene o Olho Farol por cima"], [17400, 18350, "", [], "Cruze a última Ponte"], [18350, 18600.0, "um_f_instante", ["IRIS: \"Ali dentro é o Instante: o segundo da explosão do Hélix, parado no ar. Cada sala tem o próprio tempo.\""], "Entre no Instante"], [18600.0, 19460.0, "um_f_relogio", ["IRIS: \"O Relógio manda no tempo desta sala. E para usar; A e D voltam e avançam; E ou pulo para soltar.\"", "IRIS: \"Volte o tempo até os destroços formarem uma escada. A barra no alto mostra o tempo da sala.\""], "Use o Relógio (E) e monte a escada de destroços"], [19460.0, 21300.0, "um_f_ponteiro", ["IRIS: \"A bancada caiu no vão. Pegue o Ponteiro, suba nela e segure E: ela volta para onde estava e te leva junto.\""], "Pegue o Ponteiro e volte no tempo em cima da bancada (segure E)"], [21300.0, 22100.0, "um_f_contagem", ["IRIS: \"A gravação dos últimos dez segundos antes da explosão. Eu contava a potência... e no fim vem o clarão.\"", "IRIS: \"Quando a contagem chegar perto de cem, fique atrás de um destroço, ou segure E para empurrar o clarão para trás.\""], "Atravesse a Contagem sem pegar o clarão"], [22100.0, 24000.0, "", [], "Atravesse a Contagem sem pegar o clarão"], [24000.0, 27100.0, "", [], "Toque o fragmento no ponto zero"]],
+"seguras": [Rect2(2650, -100, 820, 1000), Rect2(5750, 200, 900, 700), Rect2(8800, 200, 1000, 700), Rect2(11450, 200, 700, 700), Rect2(14050, 200, 1450, 800), Rect2(21300, -500, 800, 500)]
+}
+
+[node name="FundoInstante_c1" type="Sprite2D" parent="Umbra"]
+z_index = -4
+material = SubResource("ShaderMaterial_81mqd")
+position = Vector2(18460, -313)
+texture = ExtResource("16_p23hk")
+centered = false
+
+[node name="FundoInstante_c2" type="Sprite2D" parent="Umbra"]
+z_index = -4
+material = SubResource("ShaderMaterial_xmmes")
+position = Vector2(20300, -653)
+texture = ExtResource("16_p23hk")
+centered = false
+
+[node name="FundoInstante_c5" type="Sprite2D" parent="Umbra"]
+z_index = -4
+material = SubResource("ShaderMaterial_01bv2")
+position = Vector2(22460, -613)
+texture = ExtResource("16_p23hk")
+centered = false
+
+[node name="AnelPontoZero_c1" type="AnimatedSprite2D" parent="Umbra"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -3
+position = Vector2(19260, 40)
+sprite_frames = SubResource("SpriteFrames_wsxna")
+animation = &"anel"
+autoplay = "anel"
+
+[node name="AnelPontoZero_c2" type="AnimatedSprite2D" parent="Umbra"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -3
+position = Vector2(21100, -300)
+sprite_frames = SubResource("SpriteFrames_j23e0")
+animation = &"anel"
+autoplay = "anel"
+
+[node name="AnelPontoZero_c5" type="AnimatedSprite2D" parent="Umbra"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -3
+position = Vector2(23260, -260)
+sprite_frames = SubResource("SpriteFrames_x5be7")
+animation = &"anel"
+autoplay = "anel"
+
+[node name="FundoCoracao" type="Sprite2D" parent="Umbra"]
+z_index = -4
+material = SubResource("ShaderMaterial_j5q0y")
+position = Vector2(23660.5, -503.5)
+texture = ExtResource("18_f6ygi")
+centered = false
+
+[node name="Terreno" type="Node2D" parent="Umbra"]
+z_index = 1
+script = ExtResource("19_rd5as")
+blocos = [Rect2(-300, 700, 1100, 160), Rect2(1000, 650, 260, 210), Rect2(1450, 590, 240, 270), Rect2(2050, 700, 1400, 160), Rect2(2700, 250, 2200, 130), Rect2(4150, 700, 400, 160), Rect2(5000, 700, 1600, 160), Rect2(6750, 700, 450, 160), Rect2(7350, 640, 400, 220), Rect2(7900, 700, 1900, 160), Rect2(9950, 700, 750, 160), Rect2(10850, 700, 1250, 160), Rect2(11730, 280, 160, 120), Rect2(12250, 700, 1700, 160), Rect2(13080, 280, 160, 120), Rect2(13450, 300, 300, 110), Rect2(14100, 700, 900, 160), Rect2(15000, 900, 500, 60), Rect2(15000, 780, 90, 120), Rect2(15190, 340, 120, 110), Rect2(15500, 700, 400, 160), Rect2(16255, 380, 90, 60), Rect2(16080, 560, 80, 40), Rect2(16480, 560, 90, 40), Rect2(16800, 700, 600, 160), Rect2(16900, 260, 400, 110), Rect2(17690, 140, 120, 110), Rect2(18100, 700, 250, 160), Rect2(18350, 570, 130, 290), Rect2(18480, 440, 120, 420), Rect2(18600, 300, 360, 160), Rect2(18960, 300, 500, 40), Rect2(19460, -120, 240, 40), Rect2(20400, -120, 900, 40), Rect2(21300, -120, 800, 40), Rect2(23300, -120, 700, 40), Rect2(24000, -120, 700, 40), Rect2(24700, -470, 2300, 50), Rect2(24700, -120, 500, 40), Rect2(25500, -120, 500, 40), Rect2(26300, -120, 700, 40)]
+decorar = true
+
+[node name="PonteDeSombra_01" type="StaticBody2D" parent="."]
+script = ExtResource("20_6pfwm")
+rect = Rect2(15000, 700, 500, 22)
+
+[node name="PonteDeSombra_02" type="StaticBody2D" parent="."]
+script = ExtResource("20_6pfwm")
+rect = Rect2(15900, 700, 900, 22)
+
+[node name="PonteDeSombra_03" type="StaticBody2D" parent="."]
+script = ExtResource("20_6pfwm")
+rect = Rect2(17400, 700, 700, 22)
+
+[node name="SalaDoInstante_c1" type="Node2D" parent="."]
+script = ExtResource("21_bnr2v")
+rid = "c1"
+rect = Rect2(18600, -700, 1100, 1300)
+modo = "relogio"
+zero = Vector2(19260, 40)
+t0 = 1.0
+memorias = []
+
+[node name="Destroco_c1_01" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "laje"
+p0 = Vector2(19173.3, 400)
+p1 = Vector2(18940, -100)
+rect_size = Vector2(110, 24)
+giro = 0.0
+t = 1.0
+sala_id = "c1"
+
+[node name="Destroco_c1_02" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "bancada"
+p0 = Vector2(19056.7, 320)
+p1 = Vector2(19440, -230)
+rect_size = Vector2(110, 24)
+giro = 0.0
+t = 1.0
+sala_id = "c1"
+
+[node name="Destroco_c1_03" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "monitor"
+p0 = Vector2(19513.3, 106.667)
+p1 = Vector2(19080, -160)
+rect_size = Vector2(110, 24)
+giro = 0.0
+t = 1.0
+sala_id = "c1"
+
+[node name="Destroco_c1_04" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "porta"
+p0 = Vector2(19406.7, 43.3333)
+p1 = Vector2(19840, 310)
+rect_size = Vector2(110, 24)
+giro = 0.0
+t = 1.0
+sala_id = "c1"
+
+[node name="SalaDoInstante_c2" type="Node2D" parent="."]
+script = ExtResource("21_bnr2v")
+rid = "c2"
+rect = Rect2(19700, -700, 1600, 1300)
+modo = "ponteiro"
+zero = Vector2(21100, -300)
+t0 = 1.0
+memorias = [[Vector2(20780, -120), "tecnico"], [Vector2(20900, -120), "tecnico"], [Vector2(21180, -120), "iris"]]
+
+[node name="Destroco_c2_01" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "bancada"
+p0 = Vector2(20290, -120)
+p1 = Vector2(19702, -120)
+rect_size = Vector2(110, 22)
+giro = 0.0
+t = 1.0
+sala_id = "c2"
+
+[node name="Destroco_c2_02" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "porta"
+p0 = Vector2(20940, -410)
+p1 = Vector2(20940, -170)
+rect_size = Vector2(120, 26)
+giro = 0.0
+t = 1.0
+sala_id = "c2"
+
+[node name="SalaDoInstante_c5" type="Node2D" parent="."]
+script = ExtResource("21_bnr2v")
+rid = "c5"
+rect = Rect2(22100, -700, 1200, 1300)
+modo = "contagem"
+zero = Vector2(23260, -260)
+t0 = 0.0
+memorias = [[Vector2(23420, -120), "daymon"]]
+
+[node name="Destroco_c5_01" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "laje"
+p0 = Vector2(23170, -210)
+p1 = Vector2(22030, -210)
+rect_size = Vector2(120, 24)
+giro = 0.0
+t = 0.0
+sala_id = "c5"
+
+[node name="Destroco_c5_02" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "parede"
+p0 = Vector2(23170, -360)
+p1 = Vector2(22420, -300)
+rect_size = Vector2(130, 26)
+giro = 0.0
+t = 0.0
+sala_id = "c5"
+
+[node name="Destroco_c5_03" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "bancada"
+p0 = Vector2(23140, -20)
+p1 = Vector2(22680, -60)
+rect_size = Vector2(110, 22)
+giro = 0.0
+t = 0.0
+sala_id = "c5"
+
+[node name="Destroco_c5_04" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "tubo"
+p0 = Vector2(23180, -470)
+p1 = Vector2(22930, -330)
+rect_size = Vector2(110, 22)
+giro = 0.0
+t = 0.0
+sala_id = "c5"
+
+[node name="Destroco_c5_05" type="AnimatableBody2D" parent="."]
+script = ExtResource("22_65qjq")
+tipo = "porta"
+p0 = Vector2(23160, 60)
+p1 = Vector2(23120, -40)
+rect_size = Vector2(120, 24)
+giro = 0.0
+t = 0.0
+sala_id = "c5"
+
+[node name="Marcadores" type="Node2D" parent="."]
+
+[node name="Inicio" type="Marker2D" parent="Marcadores"]
+position = Vector2(110, 690)
+
+[node name="FendaDeRetorno" type="Marker2D" parent="Marcadores"]
+position = Vector2(26900, -125)
+
+[node name="PreviaEditor" type="Node2D" parent="Marcadores"]
+script = ExtResource("23_cwjyg")
+mostrar = true
+mostrar_salas = true

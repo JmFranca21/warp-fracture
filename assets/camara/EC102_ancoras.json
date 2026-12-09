@@ -1,0 +1,541 @@
+{
+  "celula": [
+    384,
+    512
+  ],
+  "apoio": [
+    192,
+    472
+  ],
+  "orientacao": "direita",
+  "escala_para_jogo": 0.214,
+  "braco": {
+    "arquivo": "EC102_braco.png",
+    "pivo": [
+      60,
+      256
+    ],
+    "quadros": 4
+  },
+  "placa": {
+    "arquivo": "EC102_placa.png",
+    "pivo": [
+      192,
+      256
+    ],
+    "quadros": 5,
+    "ordem": [
+      "montada",
+      "giro_1",
+      "giro_2",
+      "giro_3",
+      "giro_4"
+    ]
+  },
+  "animacoes": {
+    "idle": {
+      "fileira": 1,
+      "loop": true,
+      "quadros": [
+        {
+          "quadro": 1,
+          "corpo_fonte": "DF90:1",
+          "origem_atlas": [
+            0,
+            0
+          ],
+          "nucleo": [
+            252,
+            290
+          ],
+          "ombro": [
+            178,
+            279
+          ],
+          "angulo_braco_graus": 6,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            255,
+            295
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 2,
+          "corpo_fonte": "DF90:2",
+          "origem_atlas": [
+            384,
+            0
+          ],
+          "nucleo": [
+            253,
+            289
+          ],
+          "ombro": [
+            178,
+            278
+          ],
+          "angulo_braco_graus": 7,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            294
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 3,
+          "corpo_fonte": "DF90:3",
+          "origem_atlas": [
+            768,
+            0
+          ],
+          "nucleo": [
+            253,
+            288
+          ],
+          "ombro": [
+            178,
+            277
+          ],
+          "angulo_braco_graus": 8,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            293
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 4,
+          "corpo_fonte": "DF90:4",
+          "origem_atlas": [
+            1152,
+            0
+          ],
+          "nucleo": [
+            253,
+            289
+          ],
+          "ombro": [
+            178,
+            278
+          ],
+          "angulo_braco_graus": 7,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            294
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 5,
+          "corpo_fonte": "DF90:5",
+          "origem_atlas": [
+            1536,
+            0
+          ],
+          "nucleo": [
+            253,
+            289
+          ],
+          "ombro": [
+            178,
+            278
+          ],
+          "angulo_braco_graus": 6,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            294
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 6,
+          "corpo_fonte": "DF90:6",
+          "origem_atlas": [
+            1920,
+            0
+          ],
+          "nucleo": [
+            253,
+            290
+          ],
+          "ombro": [
+            178,
+            278
+          ],
+          "angulo_braco_graus": 5,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            295
+          ],
+          "placa_montada": true
+        }
+      ]
+    },
+    "chamar_martelos": {
+      "fileira": 2,
+      "loop": false,
+      "quadros": [
+        {
+          "quadro": 1,
+          "corpo_fonte": "DF90:3",
+          "origem_atlas": [
+            0,
+            512
+          ],
+          "nucleo": [
+            253,
+            288
+          ],
+          "ombro": [
+            178,
+            277
+          ],
+          "angulo_braco_graus": 12,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            293
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 2,
+          "corpo_fonte": "DF92:1",
+          "origem_atlas": [
+            384,
+            512
+          ],
+          "nucleo": [
+            239,
+            330
+          ],
+          "ombro": [
+            159,
+            313
+          ],
+          "angulo_braco_graus": 45,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            242,
+            335
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 3,
+          "corpo_fonte": "DF90:2",
+          "origem_atlas": [
+            768,
+            512
+          ],
+          "nucleo": [
+            253,
+            287
+          ],
+          "ombro": [
+            178,
+            276
+          ],
+          "angulo_braco_graus": 74,
+          "quadro_braco": 4,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            292
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 4,
+          "corpo_fonte": "DF90:3",
+          "origem_atlas": [
+            1152,
+            512
+          ],
+          "nucleo": [
+            249,
+            285
+          ],
+          "ombro": [
+            174,
+            274
+          ],
+          "angulo_braco_graus": 90,
+          "quadro_braco": 4,
+          "braco_atras": false,
+          "encaixe_placa": [
+            252,
+            290
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 5,
+          "corpo_fonte": "DF90:4",
+          "origem_atlas": [
+            1536,
+            512
+          ],
+          "nucleo": [
+            253,
+            290
+          ],
+          "ombro": [
+            178,
+            279
+          ],
+          "angulo_braco_graus": 73,
+          "quadro_braco": 4,
+          "braco_atras": false,
+          "encaixe_placa": [
+            256,
+            295
+          ],
+          "placa_montada": true
+        },
+        {
+          "quadro": 6,
+          "corpo_fonte": "DF90:1",
+          "origem_atlas": [
+            1920,
+            512
+          ],
+          "nucleo": [
+            252,
+            290
+          ],
+          "ombro": [
+            178,
+            279
+          ],
+          "angulo_braco_graus": 30,
+          "quadro_braco": 1,
+          "braco_atras": false,
+          "encaixe_placa": [
+            255,
+            295
+          ],
+          "placa_montada": true
+        }
+      ]
+    },
+    "placa_arrancada": {
+      "fileira": 3,
+      "loop": false,
+      "quadros": [
+        {
+          "quadro": 1,
+          "corpo_fonte": "DF90:2",
+          "origem_atlas": [
+            0,
+            1024
+          ],
+          "nucleo": [
+            250,
+            289
+          ],
+          "ombro": [
+            175,
+            278
+          ],
+          "angulo_braco_graus": -43,
+          "quadro_braco": 2,
+          "braco_atras": true,
+          "encaixe_placa": [
+            253,
+            294
+          ],
+          "placa_montada": false
+        },
+        {
+          "quadro": 2,
+          "corpo_fonte": "DF95:1",
+          "origem_atlas": [
+            384,
+            1024
+          ],
+          "nucleo": [
+            203,
+            254
+          ],
+          "ombro": [
+            128,
+            262
+          ],
+          "angulo_braco_graus": -45,
+          "quadro_braco": 3,
+          "braco_atras": true,
+          "encaixe_placa": [
+            206,
+            259
+          ],
+          "placa_montada": false
+        },
+        {
+          "quadro": 3,
+          "corpo_fonte": "DF90:4",
+          "origem_atlas": [
+            768,
+            1024
+          ],
+          "nucleo": [
+            250,
+            289
+          ],
+          "ombro": [
+            175,
+            278
+          ],
+          "angulo_braco_graus": -42,
+          "quadro_braco": 1,
+          "braco_atras": true,
+          "encaixe_placa": [
+            253,
+            294
+          ],
+          "placa_montada": false
+        },
+        {
+          "quadro": 4,
+          "corpo_fonte": "DF90:5",
+          "origem_atlas": [
+            1152,
+            1024
+          ],
+          "nucleo": [
+            253,
+            289
+          ],
+          "ombro": [
+            178,
+            278
+          ],
+          "angulo_braco_graus": -41,
+          "quadro_braco": 1,
+          "braco_atras": true,
+          "encaixe_placa": [
+            256,
+            294
+          ],
+          "placa_montada": false
+        }
+      ]
+    },
+    "nucleo_exposto": {
+      "fileira": 4,
+      "loop": true,
+      "quadros": [
+        {
+          "quadro": 1,
+          "corpo_fonte": "DF90:1",
+          "origem_atlas": [
+            0,
+            1536
+          ],
+          "nucleo": [
+            252,
+            290
+          ],
+          "ombro": [
+            178,
+            279
+          ],
+          "angulo_braco_graus": -41,
+          "quadro_braco": 1,
+          "braco_atras": true,
+          "encaixe_placa": [
+            255,
+            295
+          ],
+          "placa_montada": false
+        },
+        {
+          "quadro": 2,
+          "corpo_fonte": "DF90:2",
+          "origem_atlas": [
+            384,
+            1536
+          ],
+          "nucleo": [
+            253,
+            289
+          ],
+          "ombro": [
+            178,
+            278
+          ],
+          "angulo_braco_graus": -43,
+          "quadro_braco": 1,
+          "braco_atras": true,
+          "encaixe_placa": [
+            256,
+            294
+          ],
+          "placa_montada": false
+        },
+        {
+          "quadro": 3,
+          "corpo_fonte": "DF90:3",
+          "origem_atlas": [
+            768,
+            1536
+          ],
+          "nucleo": [
+            253,
+            288
+          ],
+          "ombro": [
+            178,
+            277
+          ],
+          "angulo_braco_graus": -42,
+          "quadro_braco": 1,
+          "braco_atras": true,
+          "encaixe_placa": [
+            256,
+            293
+          ],
+          "placa_montada": false
+        },
+        {
+          "quadro": 4,
+          "corpo_fonte": "DF90:2",
+          "origem_atlas": [
+            1152,
+            1536
+          ],
+          "nucleo": [
+            253,
+            289
+          ],
+          "ombro": [
+            178,
+            278
+          ],
+          "angulo_braco_graus": -43,
+          "quadro_braco": 1,
+          "braco_atras": true,
+          "encaixe_placa": [
+            256,
+            294
+          ],
+          "placa_montada": false
+        }
+      ]
+    }
+  }
+}

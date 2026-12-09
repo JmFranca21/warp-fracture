@@ -8,6 +8,7 @@ const LIST := {
 	"energia": ["Condensador de Fase", "Acertos rendem +40% de Energia de Fase por nível.", [10, 24]],
 	"esquiva": ["Propulsor de Esquiva", "A esquiva recarrega quase duas vezes mais rápido.", [18]],
 	"disparo": ["Gatilho Rápido", "O Estabilizador dispara 30% mais rápido.", [15]],
+	"penumbra": ["Filtro de Penumbra", "Em Umbra, a luz enche a Exposição 40% mais devagar.", [25]],
 }
 
 
@@ -39,3 +40,8 @@ static func dash_cd(main) -> float:
 
 static func fire_cd(main) -> float:
 	return 0.14 if level(main, "disparo") > 0 else 0.2
+
+
+## Umbra: velocidade com que a luz enche o medidor de Exposição (Filtro de Penumbra).
+static func expo_mult(main) -> float:
+	return 0.6 if level(main, "penumbra") > 0 else 1.0

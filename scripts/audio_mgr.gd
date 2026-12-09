@@ -35,9 +35,9 @@ func _exit_tree() -> void:
 		inst = null
 
 
-static func sfx(name: String, pos: Vector2 = Vector2.INF, vol_db := 0.0, pitch_var := 0.06) -> void:
+static func sfx(nome: String, pos: Vector2 = Vector2.INF, vol_db := 0.0, pitch_var := 0.06) -> void:
 	if inst != null:
-		inst._play(name, pos, vol_db, pitch_var)
+		inst._play(nome, pos, vol_db, pitch_var)
 
 
 static func music(track: String) -> void:
@@ -84,15 +84,15 @@ func _stream(path: String) -> AudioStream:
 	return cache[path]
 
 
-func _play(name: String, pos: Vector2, vol_db: float, pitch_var: float) -> void:
-	var st := _stream(SFX_DIR + name + ".wav")
+func _play(nome: String, pos: Vector2, vol_db: float, pitch_var: float) -> void:
+	var st := _stream(SFX_DIR + nome + ".wav")
 	if st == null:
 		return
 	# evita empilhar o mesmo som no mesmo instante (ex.: 6 células coletadas juntas)
 	var now := Time.get_ticks_msec()
-	if last_play.has(name) and now - int(last_play[name]) < 35:
+	if last_play.has(nome) and now - int(last_play[nome]) < 35:
 		return
-	last_play[name] = now
+	last_play[nome] = now
 	var v := vol_db
 	if pos != Vector2.INF and main != null and main.cam != null:
 		var d: float = pos.distance_to(main.cam.get_screen_center_position())

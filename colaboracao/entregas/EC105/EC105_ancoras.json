@@ -1,0 +1,821 @@
+{
+  "celula": [
+    1280,
+    1280
+  ],
+  "grade": [
+    6,
+    5
+  ],
+  "apoio": [
+    640,
+    1024
+  ],
+  "linha_saida_torso": 1024,
+  "escala_autoria_para_atlas": 0.8,
+  "escala_atlas_para_jogo": 0.284375,
+  "escala_autoria_para_jogo": 0.2275,
+  "orientacao": "frontal",
+  "animacoes": {
+    "flutuar": {
+      "fileira": 1,
+      "loop": true,
+      "fps_previa": 10,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            0
+          ],
+          "bbox_alpha": [
+            91,
+            355,
+            1190,
+            1157
+          ],
+          "bbox_solido": [
+            92,
+            356,
+            1188,
+            1156
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            1280,
+            0
+          ],
+          "bbox_alpha": [
+            95,
+            352,
+            1188,
+            1146
+          ],
+          "bbox_solido": [
+            96,
+            353,
+            1187,
+            1145
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            2560,
+            0
+          ],
+          "bbox_alpha": [
+            97,
+            348,
+            1186,
+            1149
+          ],
+          "bbox_solido": [
+            97,
+            350,
+            1186,
+            1148
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            3840,
+            0
+          ],
+          "bbox_alpha": [
+            98,
+            351,
+            1198,
+            1161
+          ],
+          "bbox_solido": [
+            99,
+            352,
+            1197,
+            1160
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 5,
+          "origem_atlas": [
+            5120,
+            0
+          ],
+          "bbox_alpha": [
+            87,
+            355,
+            1198,
+            1161
+          ],
+          "bbox_solido": [
+            87,
+            356,
+            1197,
+            1160
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 6,
+          "origem_atlas": [
+            6400,
+            0
+          ],
+          "bbox_alpha": [
+            87,
+            357,
+            1193,
+            1157
+          ],
+          "bbox_solido": [
+            87,
+            359,
+            1193,
+            1156
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        }
+      ]
+    },
+    "arremessar": {
+      "fileira": 2,
+      "loop": false,
+      "fps_previa": 15,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            1280
+          ],
+          "bbox_alpha": [
+            97,
+            355,
+            1193,
+            1157
+          ],
+          "bbox_solido": [
+            98,
+            356,
+            1193,
+            1156
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            1280,
+            1280
+          ],
+          "bbox_alpha": [
+            134,
+            351,
+            1191,
+            1146
+          ],
+          "bbox_solido": [
+            134,
+            352,
+            1190,
+            1145
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            2560,
+            1280
+          ],
+          "bbox_alpha": [
+            130,
+            250,
+            1183,
+            1138
+          ],
+          "bbox_solido": [
+            131,
+            251,
+            1181,
+            1137
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            3840,
+            1280
+          ],
+          "bbox_alpha": [
+            159,
+            360,
+            1186,
+            1149
+          ],
+          "bbox_solido": [
+            160,
+            361,
+            1186,
+            1148
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ],
+          "soltar_destroco": [
+            379,
+            955
+          ]
+        },
+        {
+          "quadro": 5,
+          "origem_atlas": [
+            5120,
+            1280
+          ],
+          "bbox_alpha": [
+            137,
+            365,
+            1196,
+            1162
+          ],
+          "bbox_solido": [
+            138,
+            367,
+            1195,
+            1161
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        },
+        {
+          "quadro": 6,
+          "origem_atlas": [
+            6400,
+            1280
+          ],
+          "bbox_alpha": [
+            110,
+            357,
+            1197,
+            1172
+          ],
+          "bbox_solido": [
+            111,
+            358,
+            1196,
+            1171
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            775
+          ]
+        }
+      ],
+      "quadro_soltar": 4
+    },
+    "cair": {
+      "fileira": 3,
+      "loop": false,
+      "fps_previa": 12,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            2560
+          ],
+          "bbox_alpha": [
+            143,
+            357,
+            1142,
+            1027
+          ],
+          "bbox_solido": [
+            143,
+            359,
+            1141,
+            1026
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            776
+          ]
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            1280,
+            2560
+          ],
+          "bbox_alpha": [
+            135,
+            367,
+            1150,
+            1027
+          ],
+          "bbox_solido": [
+            135,
+            369,
+            1149,
+            1026
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            776
+          ]
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            2560,
+            2560
+          ],
+          "bbox_alpha": [
+            126,
+            394,
+            1146,
+            1124
+          ],
+          "bbox_solido": [
+            127,
+            396,
+            1145,
+            1122
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            782
+          ]
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            3840,
+            2560
+          ],
+          "bbox_alpha": [
+            97,
+            454,
+            1175,
+            1097
+          ],
+          "bbox_solido": [
+            97,
+            456,
+            1174,
+            1095
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            800
+          ]
+        },
+        {
+          "quadro": 5,
+          "origem_atlas": [
+            5120,
+            2560
+          ],
+          "bbox_alpha": [
+            98,
+            466,
+            1186,
+            1116
+          ],
+          "bbox_solido": [
+            99,
+            467,
+            1186,
+            1114
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            803
+          ]
+        },
+        {
+          "quadro": 6,
+          "origem_atlas": [
+            6400,
+            2560
+          ],
+          "bbox_alpha": [
+            102,
+            445,
+            1182,
+            1109
+          ],
+          "bbox_solido": [
+            103,
+            446,
+            1181,
+            1107
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ]
+        }
+      ]
+    },
+    "nucleo_exposto": {
+      "fileira": 4,
+      "loop": true,
+      "fps_previa": 10,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            3840
+          ],
+          "bbox_alpha": [
+            105,
+            445,
+            1181,
+            1104
+          ],
+          "bbox_solido": [
+            105,
+            446,
+            1179,
+            1102
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ]
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            1280,
+            3840
+          ],
+          "bbox_alpha": [
+            105,
+            443,
+            1179,
+            1103
+          ],
+          "bbox_solido": [
+            105,
+            445,
+            1178,
+            1101
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ]
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            2560,
+            3840
+          ],
+          "bbox_alpha": [
+            106,
+            441,
+            1178,
+            1102
+          ],
+          "bbox_solido": [
+            106,
+            442,
+            1177,
+            1100
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ]
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            3840,
+            3840
+          ],
+          "bbox_alpha": [
+            107,
+            443,
+            1177,
+            1106
+          ],
+          "bbox_solido": [
+            107,
+            445,
+            1176,
+            1105
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ]
+        },
+        {
+          "quadro": 5,
+          "origem_atlas": [
+            5120,
+            3840
+          ],
+          "bbox_alpha": [
+            108,
+            445,
+            1179,
+            1106
+          ],
+          "bbox_solido": [
+            108,
+            446,
+            1178,
+            1105
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ]
+        },
+        {
+          "quadro": 6,
+          "origem_atlas": [
+            6400,
+            3840
+          ],
+          "bbox_alpha": [
+            106,
+            446,
+            1181,
+            1104
+          ],
+          "bbox_solido": [
+            106,
+            447,
+            1179,
+            1102
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ]
+        }
+      ]
+    },
+    "tiro_recebido": {
+      "fileira": 5,
+      "loop": false,
+      "fps_previa": 14,
+      "quadros": [
+        {
+          "quadro": 1,
+          "origem_atlas": [
+            0,
+            5120
+          ],
+          "bbox_alpha": [
+            106,
+            442,
+            1176,
+            1108
+          ],
+          "bbox_solido": [
+            107,
+            444,
+            1175,
+            1106
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ],
+          "cor_impacto": "#A6E05A"
+        },
+        {
+          "quadro": 2,
+          "origem_atlas": [
+            1280,
+            5120
+          ],
+          "bbox_alpha": [
+            108,
+            438,
+            1172,
+            1111
+          ],
+          "bbox_solido": [
+            109,
+            439,
+            1170,
+            1110
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ],
+          "cor_impacto": "#F2B24C"
+        },
+        {
+          "quadro": 3,
+          "origem_atlas": [
+            2560,
+            5120
+          ],
+          "bbox_alpha": [
+            113,
+            441,
+            1178,
+            1114
+          ],
+          "bbox_solido": [
+            114,
+            442,
+            1177,
+            1112
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ],
+          "cor_impacto": "#FF8FD0"
+        },
+        {
+          "quadro": 4,
+          "origem_atlas": [
+            3840,
+            5120
+          ],
+          "bbox_alpha": [
+            106,
+            437,
+            1179,
+            1113
+          ],
+          "bbox_solido": [
+            107,
+            438,
+            1178,
+            1112
+          ],
+          "apoio": [
+            640,
+            1024
+          ],
+          "nucleo": [
+            642,
+            798
+          ],
+          "cor_impacto": "#9D6BFF"
+        }
+      ]
+    }
+  }
+}

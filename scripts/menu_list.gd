@@ -67,7 +67,7 @@ func _activate(dir: int) -> String:
 	return it["id"]
 
 
-func draw(ci: CanvasItem, center_x: float, top_y: float, width := 420.0, t := 0.0) -> void:
+func draw(ci: CanvasItem, center_x: float, top_y: float, width := 420.0, _t := 0.0) -> void:
 	rects.clear()
 	for i in items.size():
 		var it: Dictionary = items[i]

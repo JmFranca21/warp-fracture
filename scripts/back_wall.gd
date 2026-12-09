@@ -1,14 +1,15 @@
+@tool
 class_name BackWall
 extends Node2D
 ## Parede de fundo do laboratório: painéis, colunas, rodapé, tubulações e brechas.
 ## Serve de "apoio" para a decoração (janelas, válvulas, tanques), para nada parecer flutuando.
 
-var spans: Array = []      # [x0, x1, y_topo, y_base]
-var columns: Array = []    # x das colunas
-var breaches: Array = []   # [x, y, raio]  (rombos na parede com vista para fora)
-var pipes: Array = []      # [x0, x1, y]   (cano horizontal preso na parede)
-var drops: Array = []      # [x, y0, y1]   (cano vertical: do tanque até o cano da parede)
-var rails: Array = []      # [a, b]        (trilho de plataforma móvel)
+@export var spans: Array = []      # [x0, x1, y_topo, y_base]
+@export var columns: Array = []    # x das colunas
+@export var breaches: Array = []   # [x, y, raio]  (rombos na parede com vista para fora)
+@export var pipes: Array = []      # [x0, x1, y]   (cano horizontal preso na parede)
+@export var drops: Array = []      # [x, y0, y1]   (cano vertical: do tanque até o cano da parede)
+@export var rails: Array = []      # [a, b]        (trilho de plataforma móvel)
 var t := 0.0
 
 const PANEL := Color("0e1622")
@@ -26,6 +27,8 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
+	if Engine.is_editor_hint():     # no editor: só o desenho parado
+		return
 	t += dt
 	if int(t * 10.0) != int((t - dt) * 10.0):
 		queue_redraw()
@@ -94,13 +97,11 @@ func _draw_span(s: Array) -> void:
 						draw_colored_polygon(piece, PANEL)
 		# painéis: faixas horizontais e costuras
 		var y := y0 + 70.0
-		var k := 0
 		while y < y1 - 40.0:
 			var band := Rect2(bx0 + 6, y, bx1 - bx0 - 12, 3)
 			if hole.is_empty() or not Geometry2D.is_point_in_polygon(band.get_center(), hole):
 				draw_rect(band, SEAM)
 			y += 120.0
-			k += 1
 		if hole.is_empty():
 			draw_rect(Rect2(bx0 + 10, y0 + 20, bx1 - bx0 - 20, 30), PANEL2)
 		else:
